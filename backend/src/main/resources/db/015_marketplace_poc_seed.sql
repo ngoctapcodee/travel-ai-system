@@ -15,6 +15,6 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO ad_banners (id, campaign_id, title, subtitle, image_url, target_url, placement, label, status)
 VALUES
-  (2001, 1001, 'Bay thẳng Đà Nẵng — Ưu đãi đối tác hè 2026', 'Đặt tour miền Trung cùng đối tác lữ hành được tài trợ', 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80', '/booking/tours', 'HOME_TOP', 'Quảng cáo', 'ACTIVE'),
-  (2002, 1002, 'Combo Phố Cổ Hội An 3N2Đ — Được tài trợ', 'Khám phá di sản với lịch trình trọn gói', 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80', '/booking/tours', 'TOUR_LIST', 'Được tài trợ', 'ACTIVE')
+  (2001, 1001, 'Bay thẳng Đà Nẵng — Ưu đãi đối tác hè 2026', 'Đặt tour miền Trung cùng đối tác lữ hành được tài trợ', '/images/immersive/destinations/da-nang-hero-desktop.webp', '/booking/tours', 'HOME_TOP', 'Quảng cáo', 'ACTIVE'),
+  (2002, 1002, 'Combo Phố Cổ Hội An 3N2Đ — Được tài trợ', 'Khám phá di sản với lịch trình trọn gói', '/images/immersive/destinations/hoi-an-hero-desktop.webp', '/booking/tours', 'TOUR_LIST', 'Được tài trợ', 'ACTIVE')
 ON CONFLICT (id) DO NOTHING;

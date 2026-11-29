@@ -40,9 +40,33 @@ public class LandmarkCatalog {
         provinces.forEach((current,aliases)-> { if(aliases.stream().anyMatch(alias->parts.contains(normalize(alias)))) matches.add(current); });
         return matches.size()==1?matches.iterator().next():null;
     }
+    private static final Map<String, String> LOCAL_PLACE_IMAGES = Map.ofEntries(
+        Map.entry("vinh ha long", "/images/immersive/destinations/ha-long-hero-desktop.webp"),
+        Map.entry("ba na hills", "/images/journey/02-ba-na-clouds.jpg"),
+        Map.entry("hoi an", "/images/immersive/destinations/hoi-an-hero-desktop.webp"),
+        Map.entry("phu quoc", "/images/immersive/destinations/phu-quoc-hero-desktop.webp"),
+        Map.entry("ho guom", "/images/landmarks/ho_hoan_kiem.jpg"),
+        Map.entry("ha noi", "/images/immersive/destinations/ha-noi-hero-desktop.webp"),
+        Map.entry("nha tho", "/images/landmarks/nha_tho_duc_ba.jpg"),
+        Map.entry("nha tho duc ba", "/images/landmarks/nha_tho_duc_ba.jpg"),
+        Map.entry("dinh fansipan", "/images/journey/04-fansipan-clouds.jpg"),
+        Map.entry("kinh thanh hue", "/images/immersive/destinations/hue-hero-desktop.webp"),
+        Map.entry("cau rong da nang", "/images/landmarks/cau_rong.jpg"),
+        Map.entry("vinwonders nha trang", "/images/immersive/destinations/phu-quoc-hero-desktop.webp")
+    );
     @Bean ApplicationRunner synchronizeLandmarks(LandmarkCatalog service) { return args -> service.synchronize(); }
     @Transactional
     public void synchronize() {
+        for(Place existing:places.findAll()) {
+            String url=Objects.toString(existing.getImageUrl(),"");
+            if(url.isBlank() || url.startsWith("https://images.unsplash.com/")) {
+                String replacement=LOCAL_PLACE_IMAGES.get(normalize(existing.getName()));
+                if(replacement!=null && !replacement.equals(url)) {
+                    existing.setImageUrl(replacement);
+                    places.save(existing);
+                }
+            }
+        }
         for(JsonNode row:data.path("landmarks")) {
             String code=row.path("code").asText();
             Place place=places.findByLandmarkCode(code).orElse(null);
