@@ -2,6 +2,7 @@
 
 # Local build, test and private runtime artifacts
 node_modules/
+build/
 dist/
 target/
 coverage/
@@ -17,13 +18,22 @@ __pycache__/
 .secrets/
 .local-backups/
 
-# Credentials must never enter the public repository
+# Credentials and mobile signing keystores must never enter the public repository
 *service-account*.json
+credentials*.json
+*.keystore
+*.jks
 *.pem
 *.key
 *.p12
 *.pfx
 
-# Downloaded model artifact; provision with scripts/download-landmark-model.py.
-ai-service/models/*.onnx
+# Downloaded model artifacts and Python virtual environments
+.venv/
 ai-service/.venv/
+ai-service/models/*.onnx
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.bin
