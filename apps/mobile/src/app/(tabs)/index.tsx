@@ -11,11 +11,18 @@ import {
 import { Footer } from "@/components/footer";
 import { HomepageHeroShell } from "@/components/HomepageHeroJourney";
 import { HydrationSafeIonicon as Ionicons } from "@/components/hydration-safe-icon";
+import { SponsoredStrip } from "@/components/sponsored-strip";
+import { useAuth } from "@/context/auth";
+import { useMembership } from "@/context/membership";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useResource } from "@/hooks/use-resource";
+import { getTierPalette } from "@/services/monetization-helpers";
 import type { CatalogItem, Offer } from "@/services/types";
 
 export default function Home() {
+  const { user } = useAuth();
+  const membership = useMembership();
+  const palette = getTierPalette(membership.tier);
   const offers = useResource<Offer[]>("/booking/offers", 0, true);
   const tours = useResource<CatalogItem[]>("/tours", 0, true);
   const hotels = useResource<CatalogItem[]>("/hotels", 0, true);
@@ -52,11 +59,65 @@ export default function Home() {
       return item ? [{ offer, item, sale }] : [];
     })
     .slice(0, 4);
-
   return (
     <HomepageHeroShell>
       <View style={[styles.container, compact && styles.containerCompact]}>
         {/* TRAVELAI SYSTEM MAIN CONTENT (after hero pin releases) */}
+        {membership.isPremium && (
+          <View
+            style={{
+              backgroundColor: palette.heroBg,
+              borderRadius: 24,
+              borderWidth: 2,
+              borderColor: palette.heroBorder,
+              padding: 20,
+              gap: 8,
+            }}
+          >
+            <Text style={{ color: palette.heroEyebrow, fontSize: 12, fontWeight: "900", letterSpacing: 0.6 }}>
+              👑 ĐẶC QUYỀN HỘI VIÊN ĐANG KÍCH HOẠT · {membership.planName.toUpperCase()}
+            </Text>
+            <Text style={{ color: palette.heroTitle, fontSize: 19, fontWeight: "800", lineHeight: 27 }}>
+              Xin chào {user?.name || "Hội viên"}, mọi Tour & Khách sạn trên hệ thống đều đang giảm trực tiếp {membership.discountPercent}% cho riêng bạn!
+            </Text>
+            <Text style={{ color: palette.heroBody, fontSize: 14, lineHeight: 21 }}>
+              Không giới hạn lượt nhận diện & hỏi đáp AI · Đã mở khóa Lập lịch trình AI VIP Concierge & Phòng chờ Ưu đãi VIP.
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/ai-chat")}
+                style={{
+                  backgroundColor: palette.heroCtaBg,
+                  paddingHorizontal: 15,
+                  paddingVertical: 11,
+                  borderRadius: 12,
+                }}
+              >
+                <Text style={{ color: palette.heroCtaText, fontWeight: "900", fontSize: 13 }}>
+                  ✨ Mở AI VIP Concierge →
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/subscriptions")}
+                style={{
+                  backgroundColor: palette.heroSubBg,
+                  borderWidth: 1,
+                  borderColor: palette.heroBorder,
+                  paddingHorizontal: 15,
+                  paddingVertical: 11,
+                  borderRadius: 12,
+                }}
+              >
+                <Text style={{ color: palette.heroTitle, fontWeight: "800", fontSize: 13 }}>
+                  👑 Vào Phòng chờ VIP →
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
         <View style={styles.servicesSection}>
           <View style={styles.sectionHeader}>
             <View style={styles.headerTextCol}>
@@ -113,6 +174,8 @@ export default function Home() {
             />
           </View>
         </View>
+
+        <SponsoredStrip placement="HOME" title="Đề xuất nổi bật được tài trợ" />
 
         {featuredOffers.length > 0 && (
           <View style={styles.offersSection}>

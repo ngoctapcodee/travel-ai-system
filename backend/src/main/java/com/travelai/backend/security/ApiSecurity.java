@@ -28,8 +28,8 @@ public class ApiSecurity implements WebMvcConfigurer {
         registry.addInterceptor(new HandlerInterceptor() {
             @Override public boolean preHandle(HttpServletRequest request, HttpServletResponse response,Object handler) {
                 String path=request.getRequestURI(), method=request.getMethod();
-                if (method.equals("OPTIONS") || path.equals("/api/auth/login") || path.equals("/api/auth/register") || (method.equals("POST") && (path.equals("/api/auth/password-reset/request") || path.equals("/api/auth/password-reset/verify") || path.equals("/api/auth/password-reset/confirm")))) return true;
-                if (method.equals("GET") && (path.matches("/api/(places|tours|hotels)(/.*)?") || path.matches("/api/ratings/(TOUR|HOTEL)/[0-9]+") || path.equals("/api/booking/offers") || path.equals("/api/system-settings"))) return true;
+                if (method.equals("OPTIONS") || path.equals("/api/auth/login") || path.equals("/api/auth/register") || (method.equals("POST") && (path.equals("/api/auth/password-reset/request") || path.equals("/api/auth/password-reset/verify") || path.equals("/api/auth/password-reset/confirm") || path.matches("/api/monetization/sponsored/[a-zA-Z0-9-]+/(impression|click)")))) return true;
+                if (method.equals("GET") && (path.matches("/api/(places|tours|hotels)(/.*)?") || path.matches("/api/ratings/(TOUR|HOTEL)/[0-9]+") || path.equals("/api/booking/offers") || path.equals("/api/system-settings") || path.equals("/api/monetization/catalog") || path.equals("/api/monetization/sponsored"))) return true;
                 if (path.equals("/api/marketplace/payments/vnpay/ipn") || path.equals("/api/marketplace/payments/vnpay/return") || path.equals("/api/marketplace/payments/momo/ipn")) return true;
                 if (method.equals("GET") && (path.equals("/api/marketplace/subscriptions/plans") || path.matches("/api/marketplace/shops(/\\d+)?"))) return true;
                 if ((method.equals("GET") && path.equals("/api/marketplace/ads")) || (method.equals("POST") && path.equals("/api/marketplace/ads/events"))) {

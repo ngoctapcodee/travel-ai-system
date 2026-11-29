@@ -21,6 +21,7 @@ import {
   type Href,
 } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import {
   Platform,
   Pressable,
@@ -34,10 +35,12 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/context/auth";
+import { MembershipProvider, useMembership } from "@/context/membership";
 import { Support } from "@/components/support";
 import { Nav, ui } from "@/components/ui";
 import { useRealtime } from "@/hooks/use-realtime";
 import { useResource } from "@/hooks/use-resource";
+import { TIER_PALETTES, headerProfileLabel } from "@/services/monetization-helpers";
 import type { Settings } from "@/services/types";
 
 const navigation = primaryTabs.map((tab) => ({
@@ -87,8 +90,13 @@ function NotificationBell({ light = false }: { light?: boolean }) {
 
 function AppShell() {
   const { user } = useAuth();
+  const membership = useMembership();
+  const [upgradeHoveredPath, setUpgradeHoveredPath] = useState<string | null>(null);
+  const [profileHoveredPath, setProfileHoveredPath] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
+  const upgradeHovered = upgradeHoveredPath === pathname;
+  const profileHovered = profileHoveredPath === pathname;
   const { width } = useWindowDimensions();
   const settings = useResource<Settings>("/system-settings", 30_000);
   const maintenance =
@@ -252,6 +260,41 @@ function AppShell() {
                   </Pressable>
                 )}
                 {user && (
+                  <Link href={"/subscriptions" as Href} asChild>
+                    <Pressable
+                      accessibilityRole="link"
+                      onHoverIn={() => setUpgradeHoveredPath(pathname)}
+                      onHoverOut={() => setUpgradeHoveredPath(null)}
+                      onFocus={() => setUpgradeHoveredPath(pathname)}
+                      onBlur={() => setUpgradeHoveredPath(null)}
+                      style={StyleSheet.flatten([
+                        styles.navItem,
+                        pathname === "/subscriptions" && styles.navActive,
+                        !heroNav &&
+                          upgradeHovered &&
+                          (membership.isPremium && !membership.isVip
+                            ? styles.navPlusHover
+                            : styles.navVipHover),
+                      ])}
+                    >
+                      <Text
+                        style={[
+                          styles.navText,
+                          pathname === "/subscriptions" && styles.navTextActive,
+                          heroNav && styles.navTextOverHero,
+                          !heroNav &&
+                            upgradeHovered &&
+                            (membership.isPremium && !membership.isVip
+                              ? styles.navPlusHoverText
+                              : styles.navVipHoverText),
+                        ]}
+                      >
+                        {membership.isPremium ? "VIP Lounge" : "Nâng cấp VIP"}
+                      </Text>
+                    </Pressable>
+                  </Link>
+                )}
+                {user && (
                   <Link href="/settings" asChild>
                     <Pressable
                       style={StyleSheet.flatten([
@@ -314,10 +357,22 @@ function AppShell() {
               <Link href={user ? "/profile" : "/login"} asChild>
                 <Pressable
                   accessibilityRole="link"
-                  accessibilityLabel={user ? "Hồ sơ" : "Đăng nhập"}
+                  accessibilityLabel={
+                    user
+                      ? headerProfileLabel(true, membership.tier, membership.planName)
+                      : "Đăng nhập"
+                  }
+                  onHoverIn={() => setProfileHoveredPath(pathname)}
+                  onHoverOut={() => setProfileHoveredPath(null)}
+                  onFocus={() => setProfileHoveredPath(pathname)}
+                  onBlur={() => setProfileHoveredPath(null)}
                   style={StyleSheet.flatten([
                     styles.profileButton,
                     heroNav && styles.profileButtonOverHero,
+                    !heroNav &&
+                      profileHovered &&
+                      membership.isPremium &&
+                      (membership.isVip ? styles.profileButtonVip : styles.profileButtonPlus),
                   ])}
                 >
                   {user?.avatar ? (
@@ -325,14 +380,39 @@ function AppShell() {
                       key={user.avatar}
                       source={{ uri: user.avatar }}
                       contentFit="cover"
-                      style={{ width: 26, height: 26, borderRadius: 13 }}
+                      style={[
+                        { width: 26, height: 26, borderRadius: 13 },
+                        profileHovered &&
+                          membership.isPremium && {
+                            borderWidth: 2,
+                            borderColor: membership.isVip
+                              ? TIER_PALETTES.VIP.heroBorder
+                              : TIER_PALETTES.PLUS.heroBorder,
+                          },
+                      ]}
                       accessibilityLabel="Ảnh đại diện của bạn"
                     />
                   ) : (
                     <Ionicons
-                      name="person-outline"
+                      name={
+                        membership.isVip
+                          ? "diamond-outline"
+                          : membership.isPremium
+                            ? "star-outline"
+                            : "person-outline"
+                      }
                       size={18}
-                      color={heroNav ? "#FFF6E6" : "#075782"}
+                      color={
+                        heroNav
+                          ? membership.isVip
+                            ? "#F2B863"
+                            : "#FFF6E6"
+                          : profileHovered && membership.isPremium
+                            ? membership.isVip
+                              ? TIER_PALETTES.VIP.badgeText
+                              : TIER_PALETTES.PLUS.heroTitle
+                            : "#075782"
+                      }
                     />
                   )}
                   {!compact && (
@@ -340,9 +420,13 @@ function AppShell() {
                       style={[
                         styles.profileText,
                         heroNav && styles.profileTextOverHero,
+                        !heroNav &&
+                          profileHovered &&
+                          membership.isPremium &&
+                          (membership.isVip ? styles.profileTextVip : styles.profileTextPlus),
                       ]}
                     >
-                      {user ? "Hồ sơ" : "Đăng nhập"}
+                      {headerProfileLabel(Boolean(user), membership.tier, membership.planName)}
                     </Text>
                   )}
                 </Pressable>
@@ -396,7 +480,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <AppShell />
+        <MembershipProvider>
+          <AppShell />
+        </MembershipProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );
@@ -492,6 +578,14 @@ const styles = StyleSheet.create({
   },
   navTextActive: { color: "#103c5b", fontWeight: "700" },
   navTextActiveOverHero: { color: "#FFF6E6", fontWeight: "700" },
+  navPlusHover: {
+    backgroundColor: TIER_PALETTES.PLUS.heroBg,
+  },
+  navPlusHoverText: { color: TIER_PALETTES.PLUS.heroTitle, fontWeight: "800" },
+  navVipHover: {
+    backgroundColor: TIER_PALETTES.VIP.heroBg,
+  },
+  navVipHoverText: { color: TIER_PALETTES.VIP.badgeText, fontWeight: "800" },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   iconButton: {
     width: 42,
@@ -520,6 +614,18 @@ const styles = StyleSheet.create({
   },
   profileText: { color: "#075782", fontWeight: "700", fontSize: 13 },
   profileTextOverHero: { color: "#FFF6E6" },
+  profileButtonPlus: {
+    backgroundColor: TIER_PALETTES.PLUS.heroBg,
+    borderWidth: 1.5,
+    borderColor: TIER_PALETTES.PLUS.heroBorder,
+  },
+  profileTextPlus: { color: TIER_PALETTES.PLUS.heroTitle, fontWeight: "900" },
+  profileButtonVip: {
+    backgroundColor: TIER_PALETTES.VIP.heroBg,
+    borderWidth: 1.5,
+    borderColor: TIER_PALETTES.VIP.heroBorder,
+  },
+  profileTextVip: { color: TIER_PALETTES.VIP.badgeText, fontWeight: "900" },
   badge: {
     position: "absolute",
     right: 3,

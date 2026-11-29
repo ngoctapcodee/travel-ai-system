@@ -9,9 +9,11 @@ from pathlib import Path
 from difflib import SequenceMatcher
 
 from ai.landmark_model import model as landmark_model, LANDMARKS
+from ai.ui import LANDMARK_UI_HTML
 
 import requests
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from google.cloud import vision
 from google.cloud.vision_v1.services.image_annotator.transports import (
@@ -898,8 +900,54 @@ def place_summary(name: str):
         return {"found": False}
     return {"found": True, "title": article["title"], "description": article["description"], "url": article["url"]}
 
+ALLOWED_SAMPLE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+SAMPLE_CANDIDATES = (
+    ("cho_ben_thanh.jpg", "Chợ Bến Thành", "🏛️"),
+    ("cau_vang.jpg", "Cầu Vàng", "🌉"),
+    ("cau_rong.jpg", "Cầu Rồng", "🐉"),
+    ("cau_long_bien.jpg", "Cầu Long Biên", "🛤️"),
+)
+
+
+def _sample_search_dirs():
+    return [
+        (BASE_DIR / "samples").resolve(),
+        BASE_DIR.resolve(),
+        (BASE_DIR.parent.parent / "apps" / "mobile" / "public" / "images" / "landmarks").resolve(),
+    ]
+
+
+def _resolve_sample_file(filename: str):
+    safe_name = os.path.basename(filename)
+    ext = Path(safe_name).suffix.lower()
+    if not safe_name or safe_name != filename or ext not in ALLOWED_SAMPLE_EXTENSIONS:
+        return None
+    for directory in _sample_search_dirs():
+        candidate = (directory / safe_name).resolve()
+        if candidate.parent == directory and candidate.is_file():
+            return candidate
+    return None
+
+
+def available_samples():
+    items = []
+    seen = set()
+    for filename, label, icon in SAMPLE_CANDIDATES:
+        if _resolve_sample_file(filename) is not None:
+            items.append({"filename": filename, "label": label, "icon": icon})
+            seen.add(filename)
+    samples_dir = (BASE_DIR / "samples").resolve()
+    if samples_dir.is_dir():
+        for entry in sorted(samples_dir.iterdir()):
+            if entry.is_file() and entry.suffix.lower() in ALLOWED_SAMPLE_EXTENSIONS and entry.name not in seen:
+                items.append({"filename": entry.name, "label": entry.stem, "icon": "📷"})
+    return items
+
+
 @app.get("/")
-def home():
+def home(request: Request = None):
+    if request is not None and "text/html" in request.headers.get("accept", ""):
+        return HTMLResponse(content=LANDMARK_UI_HTML)
     return {
         "message": "TravelAI AI Service Running",
         "version": "7.4.0",
@@ -910,8 +958,22 @@ def home():
         "geminiLastError": gemini_last_error,
         "transport": "REST",
         "databaseRequired": False,
-        "localLandmarkModel": landmark_model.status()
+        "localLandmarkModel": landmark_model.status(),
+        "availableSamples": available_samples(),
     }
+
+
+@app.get("/ui", response_class=HTMLResponse)
+def get_ui():
+    return HTMLResponse(content=LANDMARK_UI_HTML)
+
+
+@app.get("/samples/{filename}")
+def get_sample_image(filename: str):
+    candidate = _resolve_sample_file(filename)
+    if candidate is None:
+        raise HTTPException(404, "Không tìm thấy ảnh mẫu.")
+    return FileResponse(candidate)
 
 
 # ============================================================

@@ -2,6 +2,7 @@ import { AdminBank } from "@/components/admin/bank";
 import { AdminBookings } from "@/components/admin/bookings";
 import { AdminCatalog } from "@/components/admin/catalog";
 import { AdminMarketplace } from "@/components/admin/marketplace";
+import { AdminMonetization } from "@/components/admin/monetization";
 import { AdminPosts } from "@/components/admin/moderation";
 import { AdminPolicies, AdminCalendar } from "@/components/admin/policies";
 import { AdminSettings } from "@/components/admin/settings";
@@ -22,7 +23,6 @@ import {
   View,
 } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-
 type Icon = ComponentProps<typeof Ionicons>["name"];
 const sections: { key: string; label: string; icon: Icon }[] = [
   { key: "stats", label: "Tổng quan", icon: "grid-outline" },
@@ -40,6 +40,7 @@ const sections: { key: string; label: string; icon: Icon }[] = [
   { key: "calendar", label: "Lịch lễ", icon: "today-outline" },
   { key: "bank", label: "Ngân hàng SIMULATED", icon: "card-outline" },
   { key: "marketplace", label: "Marketplace PoC", icon: "storefront-outline" },
+  { key: "monetization", label: "Gói & Quảng cáo", icon: "ribbon-outline" },
   { key: "settings", label: "Cài đặt", icon: "settings-outline" },
 ];
 const metrics: {
@@ -71,6 +72,18 @@ const metrics: {
     title: "Bài viết",
     icon: "document-text-outline",
     description: "Nội dung cộng đồng",
+  },
+  {
+    key: "activeSubscribers",
+    title: "Hội viên Plus/VIP",
+    icon: "ribbon-outline",
+    description: "Đang có gói hiệu lực",
+  },
+  {
+    key: "activeCampaigns",
+    title: "Quảng cáo đang chạy",
+    icon: "megaphone-outline",
+    description: "Chiến dịch đã duyệt",
   },
 ];
 
@@ -387,6 +400,7 @@ export default function Admin() {
               {section === "calendar" && <AdminCalendar />}
               {section === "bank" && <AdminBank />}
               {section === "marketplace" && <AdminMarketplace />}
+              {section === "monetization" && <AdminMonetization />}
               {section === "settings" && <AdminSettings />}
             </View>
           </View>

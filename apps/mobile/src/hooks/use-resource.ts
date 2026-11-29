@@ -2,11 +2,17 @@ import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { api } from "@/services/api";
 
-export function useResource<T>(path: string | null, pollMs = 0, retainOnFocus = false) {
+export function useResource<T>(
+  path: string | null,
+  pollMs = 0,
+  retainOnFocus = false,
+  refreshKey?: unknown,
+) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const previousPath = useRef<string | null | undefined>(undefined);
+  const previousKey = useRef<unknown>(undefined);
   const refresh = useRef<() => void>(() => {});
   const reload = useCallback(() => refresh.current(), []);
   useFocusEffect(
@@ -14,8 +20,15 @@ export function useResource<T>(path: string | null, pollMs = 0, retainOnFocus = 
       const controller = new AbortController();
       let pending = false;
       let refreshRequested = false;
-      if (!retainOnFocus || previousPath.current !== path) setData(null);
+      if (
+        !retainOnFocus ||
+        previousPath.current !== path ||
+        previousKey.current !== refreshKey
+      ) {
+        setData(null);
+      }
       previousPath.current = path;
+      previousKey.current = refreshKey;
       if (!path) return () => controller.abort();
       async function load() {
         if (pending) {
@@ -58,7 +71,7 @@ export function useResource<T>(path: string | null, pollMs = 0, retainOnFocus = 
         clearInterval(interval);
         refresh.current = () => {};
       };
-    }, [path, pollMs, retainOnFocus]),
+    }, [path, pollMs, retainOnFocus, refreshKey]),
   );
   return { data, error, loading, reload };
 }

@@ -24,17 +24,42 @@ public class AiController {
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final String key;
     private final String model;
+    private final String geminiBaseUrl;
+    private final com.travelai.backend.booking.MonetizationService monetization;
     private final Map<Long, Long> lastRequest = new ConcurrentHashMap<>();
-    public AiController(ObjectMapper json, @Value("${GEMINI_API_KEY:}") String key,
-                        @Value("${GEMINI_MODEL:gemini-3.5-flash-lite}") String model) {
-        this.json = json; this.key = key.trim(); this.model = model.trim();
+    public AiController(ObjectMapper json, String key, String model) {
+        this(json, key, model, null, "https://generativelanguage.googleapis.com");
+    }
+    public AiController(ObjectMapper json, String key, String model,
+                        com.travelai.backend.booking.MonetizationService monetization) {
+        this(json, key, model, monetization, "https://generativelanguage.googleapis.com");
+    }
+    public AiController(ObjectMapper json, String key, String model,
+                        com.travelai.backend.booking.MonetizationService monetization,
+                        String geminiBaseUrl) {
+        this.json = json;
+        this.key = key == null ? "" : key.trim();
+        this.model = model == null ? "" : model.trim();
+        this.monetization = monetization;
+        String base = (geminiBaseUrl == null || geminiBaseUrl.isBlank())
+                ? "https://generativelanguage.googleapis.com"
+                : geminiBaseUrl.trim();
+        this.geminiBaseUrl = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+    }
+    @org.springframework.beans.factory.annotation.Autowired
+    public AiController(@Value("${GEMINI_API_KEY:}") String key,
+                        @Value("${GEMINI_MODEL:gemini-3.5-flash-lite}") String model,
+                        ObjectMapper json,
+                        @org.springframework.beans.factory.annotation.Autowired(required = false) com.travelai.backend.booking.MonetizationService monetization) {
+        this(json, key, model, monetization, "https://generativelanguage.googleapis.com");
     }
     public record Turn(String role, String text) {}
     public record ChatInput(List<Turn> messages) {}
 
     @PostMapping("/chat")
     public Map<String, String> chat(@RequestBody ChatInput input, HttpServletRequest request) {
-        long userId = ApiSecurity.actor(request).id();
+        var actor = ApiSecurity.actor(request);
+        long userId = actor.id();
         if (input == null || input.messages() == null || input.messages().isEmpty() || input.messages().size() > 12)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hội thoại không hợp lệ.");
         List<Map<String, Object>> contents = new ArrayList<>();
@@ -44,31 +69,54 @@ public class AiController {
             contents.add(Map.of("role", turn.role(), "parts", List.of(Map.of("text", turn.text()))));
         }
         if (!"user".equals(input.messages().getLast().role())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu câu hỏi.");
-        return generate(userId, contents);
+        validateProviderReady();
+        if (monetization != null) monetization.assertAiQuotaAvailable(actor);
+        Map<String, String> answer = generate(userId, contents);
+        if (monetization != null) monetization.consumeAiQuota(actor);
+        return answer;
     }
     public record VoiceInput(String audio) {}
     @PostMapping("/voice")
     public Map<String,String> voice(@RequestBody VoiceInput input, HttpServletRequest request) {
-        long userId=ApiSecurity.actor(request).id();
+        var actor = ApiSecurity.actor(request);
+        long userId = actor.id();
         VoiceFormat.Audio audio=VoiceFormat.parse(input == null ? null : input.audio());
-        List<Map<String,Object>> contents=List.of(Map.of("role","user","parts",List.of(
-            Map.of("text","Hãy nghe câu hỏi bằng giọng nói và trả lời bằng tiếng Việt. Nếu không nghe rõ, hãy nói rõ."),
-            Map.of("inlineData",Map.of("mimeType",audio.mime(),"data",audio.base64())))));
-        return generate(userId, contents);
+        List<Map<String,Object>> contents=voiceContents(audio);
+        validateProviderReady();
+        if (monetization != null) monetization.assertAiQuotaAvailable(actor);
+        Map<String, String> answer = generate(userId, contents);
+        if (monetization != null) monetization.consumeAiQuota(actor);
+        return answer;
     }
-    private Map<String,String> generate(long userId,List<Map<String,Object>> contents) {
+    /** Audio first, then the instruction: Gemini answers the spoken question directly this way. */
+    public static List<Map<String,Object>> voiceContents(VoiceFormat.Audio audio) {
+        return List.of(Map.of("role","user","parts",List.of(
+            Map.of("inlineData",Map.of("mimeType",audio.mime(),"data",audio.base64())),
+            Map.of("text","Người dùng gửi một câu hỏi bằng giọng nói (tệp âm thanh đính kèm). Hãy nghe và trả lời trực tiếp bằng tiếng Việt, ngắn gọn. Chỉ khi thật sự không nghe được nội dung mới nói rõ điều đó."))));
+    }
+    private void validateProviderReady() {
         if (key.isEmpty()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chat AI chưa được cấu hình khóa Gemini trên máy chủ.");
         if (!model.matches("[a-zA-Z0-9._-]{1,80}")) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Cấu hình mô hình Gemini không hợp lệ.");
+    }
+    private Map<String,String> generate(long userId,List<Map<String,Object>> contents) {
+        validateProviderReady();
         long now = System.currentTimeMillis();
-        Long before = lastRequest.put(userId, now);
-        if (before != null && now - before < 2000) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Vui lòng chờ trước khi gửi tiếp.");
+        boolean[] throttled = {false};
+        lastRequest.compute(userId, (id, before) -> {
+            if (before != null && now - before < 2000) {
+                throttled[0] = true;
+                return before;
+            }
+            return now;
+        });
+        if (throttled[0]) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Vui lòng chờ trước khi gửi tiếp.");
         if (lastRequest.size() > 10000) lastRequest.entrySet().removeIf(entry -> now - entry.getValue() > 3600000);
         try {
             Map<String, Object> payload = Map.of(
                 "systemInstruction", Map.of("parts", List.of(Map.of("text", "Bạn là trợ lý du lịch TravelAI. Trả lời bằng tiếng Việt; không tự bịa giá, ưu đãi, lịch hay tình trạng đặt chỗ. Nói rõ khi không chắc. Không yêu cầu thông tin thẻ ngân hàng."))),
                 "contents", contents,
                 "generationConfig", Map.of("maxOutputTokens", 1024));
-            HttpRequest outgoing = HttpRequest.newBuilder(URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
+            HttpRequest outgoing = HttpRequest.newBuilder(URI.create(geminiBaseUrl + "/v1beta/models/" + model + ":generateContent"))
                 .timeout(Duration.ofSeconds(45)).header("x-goog-api-key", key).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload))).build();
             HttpResponse<String> response = client.send(outgoing, HttpResponse.BodyHandlers.ofString());

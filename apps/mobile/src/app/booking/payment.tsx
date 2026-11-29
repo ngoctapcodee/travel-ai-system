@@ -262,8 +262,24 @@ export default function Payment() {
                   label="Giá đặt ban đầu"
                   value={money(data.quote.originalAmount)}
                 />
+                {!!data.quote.memberDiscount && data.quote.memberDiscount > 0 && (
+                  <View style={s.receiptRow}>
+                    <Text style={[s.receiptKey, { color: "#047857", fontWeight: "700" }]}>
+                      Ưu đãi hội viên {data.quote.memberTier} (-{data.quote.memberDiscountPercent}%)
+                    </Text>
+                    <Text style={[s.receiptVal, { color: "#047857", fontWeight: "800" }]}>
+                      -{money(data.quote.memberDiscount)}
+                    </Text>
+                  </View>
+                )}
                 <ReceiptRow
-                  label="Phí đổi lịch 20% giá ban đầu"
+                  label={
+                    data.originalItinerary &&
+                    data.quote.fee === 0 &&
+                    data.quote.memberTier === "VIP"
+                      ? "Phí đổi lịch 20% giá ban đầu (Miễn phí lần đầu cho VIP)"
+                      : "Phí đổi lịch 20% giá ban đầu"
+                  }
                   value={money(data.quote.fee)}
                 />
                 <ReceiptRow

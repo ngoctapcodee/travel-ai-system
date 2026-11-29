@@ -10,12 +10,14 @@ import {
   ui,
   useAction,
 } from "@/components/ui";
+import { SponsoredStrip } from "@/components/sponsored-strip";
 import { useAuth } from "@/context/auth";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useRealtime } from "@/hooks/use-realtime";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/services/api";
 import { heartReactionFrame } from "@/services/heart-reaction";
+import { getTierPalette } from "@/services/monetization-helpers";
 import type { Post, User } from "@/services/types";
 import { Image } from "expo-image";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
@@ -76,8 +78,21 @@ function PostCard({
     reload();
   }
   const initial = post.authorName?.trim().charAt(0).toUpperCase() || "T";
-
+  const authorPalette = getTierPalette(post.authorTier);
   return (
+    <View
+      style={
+        post.authorTier === "VIP" || post.authorTier === "PLUS"
+          ? {
+              borderWidth: post.authorTier === "VIP" ? 2 : 1.5,
+              borderColor: authorPalette.cardBorder,
+              borderRadius: 26,
+              backgroundColor: authorPalette.cardBg,
+              padding: 3,
+            }
+          : undefined
+      }
+    >
     <Card>
       <View style={feedStyles.postHeader}>
         <View style={feedStyles.author}>
@@ -93,13 +108,43 @@ function PostCard({
             </View>
           )}
           <View style={feedStyles.authorMeta}>
-            <Nav
-              href={{ pathname: "/people/[id]", params: { id: post.authorId } }}
-            >
-              {post.authorName}
-            </Nav>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              <Nav
+                href={{ pathname: "/people/[id]", params: { id: post.authorId } }}
+              >
+                {post.authorName}
+              </Nav>
+              {!!post.authorBadge && (
+                <View
+                  style={{
+                    backgroundColor: authorPalette.badgeBg,
+                    borderWidth: 1,
+                    borderColor: authorPalette.badgeBorder,
+                    paddingHorizontal: 9,
+                    paddingVertical: 3,
+                    borderRadius: 999,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: "900",
+                      color: authorPalette.badgeText,
+                    }}
+                  >
+                    {post.authorBadge}
+                  </Text>
+                </View>
+              )}
+            </View>
             <View style={feedStyles.bylineSub}>
-              <Text style={feedStyles.meta}>Thành viên TravelAI</Text>
+              <Text style={feedStyles.meta}>
+                {post.authorTier === "VIP"
+                  ? "Hội viên Đặc quyền Explorer VIP"
+                  : post.authorTier === "PLUS"
+                    ? "Hội viên TravelAI Plus"
+                    : "Thành viên TravelAI"}
+              </Text>
               {!!post.status && (
                 <View style={feedStyles.statusChip}>
                   <Text style={feedStyles.statusChipText}>{post.status}</Text>
@@ -341,6 +386,7 @@ function PostCard({
         </View>
       )}
     </Card>
+    </View>
   );
 }
 
@@ -486,6 +532,7 @@ export default function Feed() {
           </View>
 
           <View style={[feedStyles.streamCol, compact && feedStyles.colFull]}>
+            <SponsoredStrip placement="FEED" title="Đề xuất được tài trợ trên bảng tin" />
             <MotionEntry section="feed-stories">
               <View style={feedStyles.streamHeader}>
                 <View style={{ flex: 1, minWidth: 0 }}>

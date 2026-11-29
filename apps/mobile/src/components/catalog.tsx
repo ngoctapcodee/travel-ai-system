@@ -22,10 +22,19 @@ import {
   money,
   ui,
 } from "@/components/ui";
+import { useMembership } from "@/context/membership";
 import { useResource } from "@/hooks/use-resource";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { api } from "@/services/api";
+import {
+  MONETIZATION_ACCENTS,
+  computeMemberPrice,
+  getTierPalette,
+  prioritizeSponsoredCatalog,
+  vipTeaserPrice,
+} from "@/services/monetization-helpers";
 import { provinceFor, provinces } from "@/services/provinces";
-import type { CatalogItem, Place } from "@/services/types";
+import type { CatalogItem, Place, PublicSponsoredCampaign } from "@/services/types";
 
 const DEST_SLUG_QUERY: Record<string, string> = {
   "hoi-an": "Hội An",
@@ -38,6 +47,8 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
   const hydrated = useHydrated();
   const compact = !hydrated || width < 720;
   const searchParams = useLocalSearchParams<{ dest?: string; q?: string }>();
+  const membership = useMembership();
+  const palette = getTierPalette(membership.tier);
 
   const resolveParamQuery = () => {
     if (typeof searchParams.q === "string" && searchParams.q.trim()) {
@@ -49,8 +60,8 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
     }
     return "";
   };
-
   const resource = useResource<CatalogItem[]>(`/${kind}`);
+  const sponsored = useResource<PublicSponsoredCampaign[]>("/monetization/sponsored?placement=EXPLORE");
   const places = useResource<Place[]>(kind === "tours" ? "/places" : null);
   const [query, setQuery] = useState(resolveParamQuery);
   useEffect(() => {
@@ -292,42 +303,72 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
             </View>
           )}
           <View style={styles.grid}>
-            {matches
-              ?.filter(
+            {prioritizeSponsoredCatalog(
+              matches?.filter(
                 (item) =>
                   !group ||
                   (itemProvince(item) || "Chưa xác định tỉnh/thành") === group,
-              )
-              .map((item) => (
-                <View
-                  key={item.id}
-                  style={[styles.cardCol, compact && styles.cardColCompact]}
-                >
-                  <Card hoverSurface>
-                    <CatalogPhoto
-                      key={`${item.id}:${item.image || ""}`}
-                      source={item.image}
-                      fallback={
-                        kind === "tours"
-                          ? destinationFor(item.location, places.data || [])
-                              ?.imageUrl
-                          : undefined
-                      }
-                      label={item.name}
-                    />
-                    <View style={styles.cardBody}>
-                      <View style={styles.cardTopMeta}>
-                        <Text style={styles.cardLocation} numberOfLines={1}>
-                          {item.location}
+              ) || [],
+              sponsored.data,
+              kind === "tours" ? "TOUR" : "HOTEL",
+            ).map(({ item, campaign }) => (
+              <View
+                key={item.id}
+                style={[styles.cardCol, compact && styles.cardColCompact]}
+              >
+                <Card hoverSurface>
+                  {campaign && (
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                      <View
+                        style={{
+                          backgroundColor: MONETIZATION_ACCENTS.sponsoredBg,
+                          borderColor: MONETIZATION_ACCENTS.sponsoredBorder,
+                          borderWidth: 1,
+                          paddingHorizontal: 10,
+                          paddingVertical: 4,
+                          borderRadius: 999,
+                        }}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: "800", color: MONETIZATION_ACCENTS.sponsoredText }}>
+                          ✦ {campaign.sponsoredLabel}
                         </Text>
-                        {item.rating != null && (
-                          <View style={styles.ratingBadge}>
-                            <Text style={styles.ratingText}>
-                              Điểm danh mục: {item.rating} ★
-                            </Text>
-                          </View>
-                        )}
                       </View>
+                      <Text style={{ fontSize: 12, color: "#075985", fontWeight: "700", flexShrink: 1 }} numberOfLines={1}>
+                        {campaign.headline}
+                      </Text>
+                    </View>
+                  )}
+                  <CatalogPhoto
+                    key={`${item.id}:${item.image || ""}`}
+                    source={item.image}
+                    fallback={
+                      kind === "tours"
+                        ? destinationFor(item.location, places.data || [])
+                            ?.imageUrl
+                        : undefined
+                    }
+                    label={item.name}
+                  />
+                  <View style={styles.cardBody}>
+                    <View style={styles.cardTopMeta}>
+                      <Text style={styles.cardLocation} numberOfLines={1}>
+                        {item.location}
+                      </Text>
+                      {item.rating != null && (
+                        <View style={styles.ratingBadge}>
+                          <Text style={styles.ratingText}>
+                            Điểm danh mục: {item.rating} ★
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                    <Pressable
+                      onPress={() => {
+                        if (campaign) {
+                          void api(`/monetization/sponsored/${encodeURIComponent(campaign.id)}/click`, { method: "POST" }).catch(() => {});
+                        }
+                      }}
+                    >
                       <Nav
                         href={{
                           pathname:
@@ -339,20 +380,63 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                       >
                         {item.name}
                       </Nav>
-                    </View>
-                    <View style={styles.cardFooter}>
-                      {item.price != null && (
-                        <Text style={styles.price}>
-                          Giá tham khảo: {money(item.price)}
-                        </Text>
-                      )}
-                      <Text style={styles.hint}>
-                        Giá và chỗ trống được xác nhận khi chọn lịch.
-                      </Text>
-                    </View>
-                  </Card>
-                </View>
-              ))}
+                    </Pressable>
+                  </View>
+                  <View style={styles.cardFooter}>
+                    {item.price != null && (() => {
+                      const memberPricing = computeMemberPrice(
+                        item.price,
+                        membership.discountPercent,
+                      );
+                      const teaser = vipTeaserPrice(item.price);
+                      if (membership.isPremium && memberPricing.hasDiscount) {
+                        return (
+                          <View
+                            style={[
+                              styles.vipPriceBox,
+                              {
+                                backgroundColor: palette.cardBg,
+                                borderColor: palette.cardBorder,
+                              },
+                            ]}
+                          >
+                            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
+                              <Text style={styles.strikePrice}>
+                                Giá gốc: {money(memberPricing.originalPrice)}
+                              </Text>
+                              <View style={styles.saveBadge}>
+                                <Text style={styles.saveBadgeText}>
+                                  Tiết kiệm {money(memberPricing.savedAmount)}
+                                </Text>
+                              </View>
+                            </View>
+                            <Text style={[styles.vipPriceText, { color: palette.priceText }]}>
+                              {membership.badge} (-{membership.discountPercent}%):{" "}
+                              {money(memberPricing.memberPrice)}
+                            </Text>
+                          </View>
+                        );
+                      }
+                      return (
+                        <View style={{ gap: 6 }}>
+                          <Text style={styles.price}>
+                            Giá tham khảo: {money(item.price)}
+                          </Text>
+                          {teaser.savedAmount > 0 && (
+                            <Nav href="/subscriptions">
+                              {`🔒 Giá VIP chỉ ${money(teaser.vipPrice)} (-10%) →`}
+                            </Nav>
+                          )}
+                        </View>
+                      );
+                    })()}
+                    <Text style={styles.hint}>
+                      Giá và chỗ trống được xác nhận khi chọn lịch.
+                    </Text>
+                  </View>
+                </Card>
+              </View>
+            ))}
           </View>
         </View>
       ))}
@@ -451,4 +535,30 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   price: { color: "#103c5b", fontWeight: "800", fontSize: 15 },
+  vipPriceBox: {
+    borderWidth: 1.5,
+    borderRadius: 14,
+    padding: 12,
+    gap: 6,
+  },
+  strikePrice: {
+    color: "#64748b",
+    fontSize: 12,
+    fontWeight: "600",
+    textDecorationLine: "line-through",
+  },
+  saveBadge: {
+    backgroundColor: MONETIZATION_ACCENTS.savingsBg,
+    borderColor: MONETIZATION_ACCENTS.savingsBorder,
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  saveBadgeText: {
+    color: MONETIZATION_ACCENTS.savingsText,
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  vipPriceText: { fontSize: 16, fontWeight: "900" },
 });

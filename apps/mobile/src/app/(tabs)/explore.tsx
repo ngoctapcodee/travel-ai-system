@@ -1,4 +1,5 @@
 import { MotionEntry } from "@/components/motion-entry";
+import { SponsoredStrip } from "@/components/sponsored-strip";
 import { landmarkImage } from "@/services/landmark-media";
 import { Image } from "expo-image";
 import { useState } from "react";
@@ -41,12 +42,15 @@ export default function Explore() {
             <View style={ui.row}>
               <Nav href="/booking/tours">Khám phá tour</Nav>
               <Nav href="/booking/hotels">Tìm khách sạn</Nav>
+              <Nav href="/subscriptions">Gói VIP & Quảng cáo</Nav>
               <Nav href="/ai-chat">Trợ lý du lịch AI</Nav>
               <Nav href="/policy">Chính sách</Nav>
             </View>
           </View>
         </View>
       </Card>
+
+      <SponsoredStrip placement="EXPLORE" title="Dịch vụ nổi bật được tài trợ" />
 
       <SearchBar
         loading={places.loading}

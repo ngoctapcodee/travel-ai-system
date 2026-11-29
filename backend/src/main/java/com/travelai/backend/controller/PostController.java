@@ -31,6 +31,7 @@ public class PostController {
     private final CommentRepository commentRepository;
     private final ShareRepository shareRepository;
     private final NotificationPublisher notificationPublisher;
+    private final com.travelai.backend.booking.MonetizationService monetization;
 
     public PostController(
             UserRepository users,
@@ -40,12 +41,26 @@ public class PostController {
             ShareRepository shareRepository,
             NotificationPublisher notificationPublisher
     ) {
+        this(users, postRepository, likeRepository, commentRepository, shareRepository, notificationPublisher, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public PostController(
+            UserRepository users,
+            PostRepository postRepository,
+            PostLikeRepository likeRepository,
+            CommentRepository commentRepository,
+            ShareRepository shareRepository,
+            NotificationPublisher notificationPublisher,
+            @org.springframework.beans.factory.annotation.Autowired(required = false) com.travelai.backend.booking.MonetizationService monetization
+    ) {
         this.users = users;
         this.postRepository = postRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
         this.shareRepository = shareRepository;
         this.notificationPublisher = notificationPublisher;
+        this.monetization = monetization;
     }
 
     @GetMapping
@@ -389,6 +404,11 @@ public class PostController {
         data.put("authorId", post.getAuthorId());
         data.put("authorName", post.getAuthorName());
         data.put("authorAvatar", post.getAuthorAvatar());
+        if (monetization != null && post.getAuthorId() != null) {
+            var badgeInfo = monetization.badgeForUser(post.getAuthorId());
+            data.put("authorTier", badgeInfo.get("tier"));
+            data.put("authorBadge", badgeInfo.get("badge").isEmpty() ? null : badgeInfo.get("badge"));
+        }
         data.put("content", post.getContent());
         data.put("image", post.getImage());
         data.put("status", post.getStatus());

@@ -12,7 +12,9 @@ import {
   useAction,
 } from "@/components/ui";
 import { useAuth } from "@/context/auth";
+import { useMembership } from "@/context/membership";
 import { api } from "@/services/api";
+import { VipConcierge } from "@/components/vip-concierge";
 import { VoiceRecorder } from "@/components/voice";
 
 type Turn = { role: "user" | "model"; text: string };
@@ -35,6 +37,7 @@ const DEST_PROMPTS: Record<string, string> = {
 
 export default function AiChat() {
   const { user } = useAuth();
+  const membership = useMembership();
   const params = useLocalSearchParams<{ prompt?: string; dest?: string }>();
   const resolveInitialMessage = () => {
     if (typeof params.prompt === "string" && params.prompt.trim()) {
@@ -86,15 +89,18 @@ export default function AiChat() {
       subtitle="Trao đổi trực tiếp để lên lịch trình Việt Nam, tìm hiểu phong tục địa phương và nghe đọc tiếng Việt."
       protected
     >
+      <VipConcierge />
       <View style={s.noticeBox}>
-        <Text style={s.noticeLabel}>LƯU Ý QUYỀN RIÊNG TƯ</Text>
+        <Text style={s.noticeLabel}>QUYỀN HẠN AI & LƯU Ý QUYỀN RIÊNG TƯ</Text>
+        <Text style={ui.text}>
+          {membership.isPremium
+            ? `${membership.badge} Bạn đang dùng Trợ lý AI không giới hạn lượt trong ngày.`
+            : "Tài khoản Free có 10 lượt hỏi đáp AI/ngày. Tin nhắn gửi ở đây được chuyển tới Google Gemini (không gửi mật khẩu hoặc thông tin thẻ)."}
+        </Text>
         <Text style={ui.muted}>
-          Tin nhắn bạn gửi ở đây được chuyển tới Google Gemini để trả lời. Không
-          gửi mật khẩu, thông tin thẻ hoặc dữ liệu riêng tư. Nội dung trả lời
-          có thể không chính xác.
+          Nội dung trả lời có thể không chính xác. Vui lòng kiểm tra lại thông tin thực tế trước khi khởi hành.
         </Text>
       </View>
-
       <Card>
         {turns.length === 0 && (
           <View style={s.emptyWrap}>

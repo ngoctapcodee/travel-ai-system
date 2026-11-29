@@ -16,7 +16,9 @@ import {
   useAction,
 } from "@/components/ui";
 import { api, operationKey } from "@/services/api";
+import { useMembership } from "@/context/membership";
 import { useResource } from "@/hooks/use-resource";
+import { computeMemberPrice, getTierPalette } from "@/services/monetization-helpers";
 import type { Booking, Offer, Review, Selection } from "@/services/types";
 
 export function BookingForm({
@@ -26,6 +28,8 @@ export function BookingForm({
   offer: Offer;
   current?: Booking;
 }) {
+  const membership = useMembership();
+  const palette = getTierPalette(membership.tier);
   const old = current?.itinerary.selection;
   const [now] = useState(() => Date.now());
   const [departure, setDeparture] = useState(old?.departure || "");
@@ -136,9 +140,28 @@ export function BookingForm({
         <View style={s.noticeBox}>
           <Text style={ui.text}>
             Lịch hiện tại {serviceTime(current.itinerary.start)}. Số người được
-            giữ nguyên {old?.guests}. Phí đổi lịch bằng 20% số tiền đặt ban
-            đầu. Chênh lệch dương chỉ áp dụng ngày lễ Việt Nam. Chênh lệch âm
+            giữ nguyên {old?.guests}.{" "}
+            {membership.waiveFirstRescheduleFee && current.revision === 1
+              ? "💎 Đặc quyền Explorer VIP: Bạn được MIỄN PHÍ 100% phí đổi lịch lần đầu!"
+              : "Phí đổi lịch bằng 20% số tiền đặt ban đầu."}{" "}
+            Chênh lệch dương chỉ áp dụng ngày lễ Việt Nam. Chênh lệch âm
             không được hoàn.
+          </Text>
+        </View>
+      )}
+
+      {!current && membership.isPremium && (
+        <View
+          style={{
+            backgroundColor: palette.cardBg,
+            borderColor: palette.cardBorder,
+            borderWidth: 1.5,
+            borderRadius: 14,
+            padding: 12,
+          }}
+        >
+          <Text style={{ color: palette.priceText, fontWeight: "800", fontSize: 14, lineHeight: 21 }}>
+            {membership.badge} Đặc quyền {membership.planName}: Giá bên dưới sẽ tự động giảm thêm {membership.discountPercent}% khi sang bước thanh toán!
           </Text>
         </View>
       )}
@@ -193,12 +216,15 @@ export function BookingForm({
           <View style={[s.summaryRow, s.summaryTotalRow]}>
             <Text style={s.summaryTotalKey}>Tạm tính tham khảo</Text>
             <Text style={s.summaryTotalVal}>
-              {estimatedSubtotal > 0 ? money(estimatedSubtotal) : "—"}
+              {estimatedSubtotal > 0
+                ? !current && membership.isPremium
+                  ? `${money(computeMemberPrice(estimatedSubtotal, membership.discountPercent).memberPrice)} (${membership.badge})`
+                  : money(estimatedSubtotal)
+                : "—"}
             </Text>
           </View>
         </View>
       </View>
-
       <Field
         label="Số khách"
         value={guests}
@@ -217,17 +243,23 @@ export function BookingForm({
           <View style={s.listGap}>
             {offer.departures
               ?.filter((item) => new Date(item.start).getTime() > now)
-              .map((item) => (
-                <Action
-                  key={item.start}
-                  secondary={departure !== item.start}
-                  title={`${departure === item.start ? "✓ " : ""}${serviceTime(item.start)} · ${money(item.price)}/khách`}
-                  onPress={() => {
-                    setDeparture(item.start);
-                    setSeats([]);
-                  }}
-                />
-              ))}
+              .map((item) => {
+                const mp = computeMemberPrice(item.price, current ? 0 : membership.discountPercent);
+                const priceLabel = mp.hasDiscount
+                  ? `${money(mp.memberPrice)}/khách (Giá ${membership.badge} -${membership.discountPercent}%, gốc ${money(item.price)})`
+                  : `${money(item.price)}/khách`;
+                return (
+                  <Action
+                    key={item.start}
+                    secondary={departure !== item.start}
+                    title={`${departure === item.start ? "✓ " : ""}${serviceTime(item.start)} · ${priceLabel}`}
+                    onPress={() => {
+                      setDeparture(item.start);
+                      setSeats([]);
+                    }}
+                  />
+                );
+              })}
           </View>
           {!!selectedDeparture?.seats?.length && (
             <View style={{ gap: 8 }}>
@@ -345,7 +377,10 @@ export function BookingForm({
                 />
                 <Text style={[ui.text, { flex: 1 }]}>
                   Phòng {room.number} · tối đa {room.maxGuests} khách ·{" "}
-                  {money(room.price)}/đêm ·{" "}
+                  {!current && membership.isPremium
+                    ? `${money(computeMemberPrice(room.price, membership.discountPercent).memberPrice)}/đêm (${membership.badge} -${membership.discountPercent}%, gốc ${money(room.price)})`
+                    : `${money(room.price)}/đêm`}{" "}
+                  ·{" "}
                   {roomOccupied(room.id)
                     ? "Đã có phòng được giữ trong khoảng ngày chọn"
                     : "Server chưa ghi nhận xung đột phòng với khoảng ngày chọn"}

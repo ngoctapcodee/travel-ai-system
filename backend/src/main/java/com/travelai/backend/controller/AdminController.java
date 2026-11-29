@@ -10,6 +10,7 @@ import com.travelai.backend.repository.HotelRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import jakarta.persistence.EntityManager;
 
@@ -51,19 +52,31 @@ public class AdminController {
         long tourBookings = tourBookingRepository.count() + canonicalCount("TOUR");
         long hotelBookings = hotelBookingRepository.count() + canonicalCount("HOTEL");
         long places = placeRepository.count();
+        long activeSubscribers = countSafe("select count(distinct user_id) from monetization_user_subscriptions where status='ACTIVE' and expires_at > now()");
+        long activeCampaigns = countSafe("select count(*) from monetization_ad_campaigns where status='ACTIVE' and ends_at > now()");
 
+        long canonicalBookings = canonicalCount("TOUR") + canonicalCount("HOTEL");
         long totalBookings = tourBookings + hotelBookings;
 
-        return ResponseEntity.ok(
-                Map.of(
-                        "users", users,
-                        "posts", posts,
-                        "tourBookings", tourBookings,
-                        "hotelBookings", hotelBookings,
-                        "totalBookings", totalBookings,
-                        "places", places
-                )
-        );
+        Map<String, Object> stats = new LinkedHashMap<>();
+        stats.put("users", users);
+        stats.put("posts", posts);
+        stats.put("canonicalBookings", canonicalBookings);
+        stats.put("totalBookings", totalBookings);
+        stats.put("tourBookings", tourBookings);
+        stats.put("hotelBookings", hotelBookings);
+        stats.put("places", places);
+        stats.put("activeSubscribers", activeSubscribers);
+        stats.put("activeCampaigns", activeCampaigns);
+        return ResponseEntity.ok(stats);
+    }
+
+    private long countSafe(String sql) {
+        try {
+            return ((Number) em.createNativeQuery(sql).getSingleResult()).longValue();
+        } catch (Exception ignored) {
+            return 0L;
+        }
     }
 
     private long canonicalCount(String kind) {

@@ -15,6 +15,8 @@ import {
 } from "react-native";
 import { MapsLink } from "@/components/maps-link";
 import { MotionEntry } from "@/components/motion-entry";
+import { SponsoredStrip } from "@/components/sponsored-strip";
+import { VipConcierge } from "@/components/vip-concierge";
 import { Card, ErrorText, Nav, Screen, ui } from "@/components/ui";
 import { useResource } from "@/hooks/use-resource";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -270,7 +272,16 @@ export default function Destination() {
           <Nav href="/booking/hotels">Tìm khách sạn →</Nav>
         </View>
       </Card>
-
+      {!!(place.data?.province || related.data?.province) && (
+        <VipConcierge defaultProvince={(place.data?.province || related.data?.province)!} />
+      )}
+      {!!related.data?.province && (
+        <SponsoredStrip
+          placement="DESTINATION"
+          province={related.data.province}
+          title={`Đề xuất tài trợ tại ${related.data.province}`}
+        />
+      )}
       {related.data &&
         relatedTours?.length === 0 &&
         relatedHotels?.length === 0 && (
@@ -278,7 +289,6 @@ export default function Destination() {
             Chưa có tour hoặc khách sạn phù hợp trong danh mục của tỉnh này.
           </Text>
         )}
-
       {!!relatedTours?.length && (
         <Card section="destination-tours">
           <Text style={s.sectionEyebrow}>
