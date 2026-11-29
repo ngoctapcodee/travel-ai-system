@@ -29,14 +29,18 @@ class SiteSmoothLenis {
     this._raf = this._tick.bind(this);
   }
 
-  bind({ wrapper, content, smoothWheel = true, duration = 1.15 } = {}) {
+  bind({ wrapper, content, smoothWheel, duration = 1.15 } = {}) {
     const nextWrapper = wrapper || (typeof window !== 'undefined' ? window : null);
     if (this.wrapper && this.wrapper !== nextWrapper) {
       this.unbind(this.wrapper);
     }
     this.wrapper = nextWrapper;
     this.content = content || null;
-    this.smoothWheel = smoothWheel;
+    const isCoarseTouch =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+    // Touch uses native momentum (syncTouch off); smooth wheel only on non-touch desktop
+    this.smoothWheel = typeof smoothWheel === 'boolean' ? smoothWheel && !isCoarseTouch : !isCoarseTouch;
     this.duration = duration;
     this.stopped = false;
 

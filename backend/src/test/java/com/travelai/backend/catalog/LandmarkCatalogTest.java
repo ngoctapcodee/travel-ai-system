@@ -15,6 +15,7 @@ class LandmarkCatalogTest {
     @Autowired LandmarkCatalog catalog;
     @Autowired TourRepository tours;
     @Autowired HotelRepository hotels;
+    @Autowired com.travelai.backend.controller.PlaceController placeController;
 
     @Test void resolvesCatalogAndKeepsOnlySameProvince() {
         var place = catalog.resolve("chua_cau_hoi_an");
@@ -33,5 +34,26 @@ class LandmarkCatalogTest {
         assertFalse(selectedTours.stream().map(Tour.class::cast).anyMatch(t -> t.getId().equals(other.getId())));
         assertTrue(selectedHotels.stream().map(Hotel.class::cast).anyMatch(h -> h.getId().equals(hotel.getId())));
         assertFalse(selectedHotels.stream().map(Hotel.class::cast).anyMatch(h -> h.getId().equals(inactive.getId())));
+    }
+
+    @Test void updatesHeroFieldsAndListsGroupedProvinces() {
+        var place = catalog.resolve("chua_cau_hoi_an");
+        var patch = Place.builder()
+                .name(place.getName())
+                .description(place.getDescription())
+                .imageUrl(place.getImageUrl())
+                .province("Hội An")
+                .heroOrder(1)
+                .heroTagline("Đèn lồng thắp sáng bên sông Hoài")
+                .heroAccent("#F2B863")
+                .build();
+        var updated = placeController.update(place.getId(), patch).getBody();
+        assertNotNull(updated);
+        assertEquals(1, updated.getHeroOrder());
+        assertEquals("#F2B863", updated.getHeroAccent());
+        assertEquals("Đèn lồng thắp sáng bên sông Hoài", updated.getHeroTagline());
+
+        var provinces = placeController.provinces();
+        assertTrue(provinces.stream().anyMatch(row -> "Hội An".equals(row.get("province")) && Integer.valueOf(1).equals(row.get("heroOrder"))));
     }
 }
