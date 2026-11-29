@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { AdminButton, AdminPanel, adminList } from "@/components/admin/list-ui";
+import { useTheme } from "@/context/theme";
 import { provinceFor } from "@/services/provinces";
 import {
   Action,
@@ -27,6 +28,7 @@ function dateParts(value?: string) {
   return { date: `${values.year}-${values.month}-${values.day}`, time: `${values.hour}:${values.minute}` };
 }
 export function AdminBookings() {
+  const { tokens } = useTheme();
   const resource = useResource<Booking[]>("/booking/bookings");
   const legacyTours = useResource<LegacyBooking[]>("/tour-bookings");
   const legacyHotels = useResource<LegacyBooking[]>("/hotel-bookings");
@@ -77,8 +79,8 @@ export function AdminBookings() {
   const error = resource.error || legacyTours.error || legacyHotels.error || offers.error || tours.error || hotels.error || users.error;
   return <>
     <ErrorText message={error ? `Một số dữ liệu không tải được: ${error}` : ""} />
-    <Card><Text style={ui.heading}>Đặt chỗ theo dịch vụ</Text><Text style={adminList.sub}>Chọn tour hoặc khách sạn để xem người đặt. Lọc theo giờ Việt Nam.</Text><View style={ui.row}>{(["TOUR", "HOTEL"] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: kind === value }} onPress={() => { setKind(value); setProvince(""); setStatusFilter(""); setOpen(""); }} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10, backgroundColor: kind === value ? "#27634c" : "#eaf0df" }}><Text style={{ color: kind === value ? "#fff" : "#27634c", fontWeight: "700" }}>{value === "TOUR" ? "Tour" : "Khách sạn"}</Text></Pressable>)}</View>
-      <View style={ui.row}><Text style={ui.label}>Trạng thái:</Text>{["", ...statuses].map(value => <Pressable key={value || "all"} accessibilityRole="button" accessibilityState={{ selected: statusFilter === value }} onPress={() => setStatusFilter(value)} style={{ paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: statusFilter === value ? "#dfe7ff" : "#f4f6fa" }}><Text style={adminList.sub}>{value || "Tất cả"}</Text></Pressable>)}</View>
+    <Card><Text style={ui.heading}>Đặt chỗ theo dịch vụ</Text><Text style={adminList.sub}>Chọn tour hoặc khách sạn để xem người đặt. Lọc theo giờ Việt Nam.</Text><View style={ui.row}>{(["TOUR", "HOTEL"] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: kind === value }} onPress={() => { setKind(value); setProvince(""); setStatusFilter(""); setOpen(""); }} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10, backgroundColor: kind === value ? tokens.accent : tokens.surfaceAlt }}><Text style={{ color: kind === value ? tokens.onAccent : tokens.accent, fontWeight: "700" }}>{value === "TOUR" ? "Tour" : "Khách sạn"}</Text></Pressable>)}</View>
+      <View style={ui.row}><Text style={ui.label}>Trạng thái:</Text>{["", ...statuses].map(value => <Pressable key={value || "all"} accessibilityRole="button" accessibilityState={{ selected: statusFilter === value }} onPress={() => setStatusFilter(value)} style={{ paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: statusFilter === value ? tokens.accentSoft : tokens.surfaceAlt }}><Text style={[adminList.sub, statusFilter === value && { color: tokens.accent, fontWeight: "700" }]}>{value || "Tất cả"}</Text></Pressable>)}</View>
       <Field label="Tìm dịch vụ, người đặt hoặc mã" value={query} onChangeText={setQuery} />
       <View style={ui.row}><AdminButton title={province === "unknown" ? "Chưa xác định tỉnh" : province || "Tất cả tỉnh/thành"} icon="location-outline" onPress={() => setShowProvinces(!showProvinces)} />{!!province && <AdminButton title="Xóa tỉnh" icon="close-outline" onPress={() => setProvince("")} />}</View>
       {showProvinces && <View style={ui.row}>{[...provinces, "unknown"].map(value => <AdminButton key={value} title={value === "unknown" ? "Chưa xác định" : value} icon="location-outline" onPress={() => {setProvince(value);setShowProvinces(false);}} />)}</View>}
@@ -88,7 +90,7 @@ export function AdminBookings() {
     </Card>
     <AdminPanel title={`${groups.size} dịch vụ · ${[...groups.values()].reduce((sum, group) => sum + group.length, 0)} hồ sơ`}>
       {[...groups.entries()].sort((a,b) => a[1][0].name.localeCompare(b[1][0].name,"vi")).map(([key, group]) => <View key={key}><View style={adminList.row}><View style={adminList.body}><Text style={adminList.name}>{group[0].name}</Text><Text style={adminList.sub}>{group[0].province || "Chưa xác định tỉnh/thành"}{group[0].legacy ? " · Hồ sơ cũ" : ""} · {group.length} hồ sơ</Text></View><AdminButton title={open === key ? "Thu gọn" : "Xem người đặt"} icon={open === key ? "chevron-up-outline" : "chevron-down-outline"} onPress={() => { setOpen(open === key ? "" : key); setSelectedBooking(""); }} /></View>
-        {open === key && group.map(row => <View key={row.key} style={[adminList.row, { backgroundColor: "#f7f7f0" }]}><View style={adminList.body}><Text style={adminList.name}>{row.customer}</Text><Text style={adminList.sub}>{row.date || "Chưa có ngày"} · {row.time || "Chưa có giờ"} · {row.guests ?? "—"} khách · {row.status}</Text><Text selectable style={adminList.hint}>Mã: {row.key}{row.legacy && row.legacy.price != null ? ` · Giá hồ sơ cũ ${money(row.legacy.price)}` : ""}</Text></View>{row.current && <AdminButton title={selectedBooking === row.key ? "Đóng" : "Chi tiết / xử lý"} icon="document-text-outline" onPress={() => setSelectedBooking(selectedBooking === row.key ? "" : row.key)} />}{row.current && selectedBooking === row.key && <View style={{ width: "100%" }}><BookingActions key={`${row.current.id}/${row.current.revision}`} booking={row.current} reload={resource.reload} /></View>}</View>)}
+        {open === key && group.map(row => <View key={row.key} style={[adminList.row, { backgroundColor: tokens.surfaceAlt }]}><View style={adminList.body}><Text style={adminList.name}>{row.customer}</Text><Text style={adminList.sub}>{row.date || "Chưa có ngày"} · {row.time || "Chưa có giờ"} · {row.guests ?? "—"} khách · {row.status}</Text><Text selectable style={adminList.hint}>Mã: {row.key}{row.legacy && row.legacy.price != null ? ` · Giá hồ sơ cũ ${money(row.legacy.price)}` : ""}</Text></View>{row.current && <AdminButton title={selectedBooking === row.key ? "Đóng" : "Chi tiết / xử lý"} icon="document-text-outline" onPress={() => setSelectedBooking(selectedBooking === row.key ? "" : row.key)} />}{row.current && selectedBooking === row.key && <View style={{ width: "100%" }}><BookingActions key={`${row.current.id}/${row.current.revision}`} booking={row.current} reload={resource.reload} /></View>}</View>)}
       </View>)}
       {!groups.size && <Text style={adminList.empty}>{resource.loading || legacyTours.loading || legacyHotels.loading ? "Đang tải…" : "Không tìm thấy đặt chỗ phù hợp."}</Text>}
     </AdminPanel>

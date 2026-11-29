@@ -14,15 +14,18 @@ import { HydrationSafeIonicon as Ionicons } from "@/components/hydration-safe-ic
 import { SponsoredStrip } from "@/components/sponsored-strip";
 import { useAuth } from "@/context/auth";
 import { useMembership } from "@/context/membership";
+import { useTheme } from "@/context/theme";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useResource } from "@/hooks/use-resource";
 import { getTierPalette } from "@/services/monetization-helpers";
+import type { TravelThemeTokens } from "@/services/theme-tokens";
 import type { CatalogItem, Offer } from "@/services/types";
 
 export default function Home() {
   const { user } = useAuth();
   const membership = useMembership();
-  const palette = getTierPalette(membership.tier);
+  const { mode, tokens } = useTheme();
+  const palette = getTierPalette(membership.tier, mode);
   const offers = useResource<Offer[]>("/booking/offers", 0, true);
   const tours = useResource<CatalogItem[]>("/tours", 0, true);
   const hotels = useResource<CatalogItem[]>("/hotels", 0, true);
@@ -62,13 +65,13 @@ export default function Home() {
   return (
     <HomepageHeroShell>
       <View style={[styles.container, compact && styles.containerCompact]}>
-        {/* TRAVELAI SYSTEM MAIN CONTENT (after hero pin releases) */}
+        {/* TRAVELAI SYSTEM MAIN CONTENT (seamless continuation from hero fade) */}
         {membership.isPremium && (
           <View
             style={{
               backgroundColor: palette.heroBg,
-              borderRadius: 24,
-              borderWidth: 2,
+              borderRadius: 14,
+              borderWidth: 1.5,
               borderColor: palette.heroBorder,
               padding: 20,
               gap: 8,
@@ -121,13 +124,21 @@ export default function Home() {
         <View style={styles.servicesSection}>
           <View style={styles.sectionHeader}>
             <View style={styles.headerTextCol}>
-              <Text style={styles.sectionOverline}>
+              <Text style={[styles.sectionOverline, { color: tokens.accent }]}>
                 HỆ SINH THÁI TRAVELAI · TRỰC TUYẾN
               </Text>
-              <Text style={styles.sectionTitle}>
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  {
+                    color: tokens.ink,
+                    ...(Platform.OS === "web" ? { fontFamily: "var(--font-display)" } : {}),
+                  },
+                ]}
+              >
                 Bắt đầu chuyến đi của riêng bạn
               </Text>
-              <Text style={styles.sectionDescription}>
+              <Text style={[styles.sectionDescription, { color: tokens.muted }]}>
                 Đặt tour trọn gói, chọn khách sạn nghỉ dưỡng, nhận diện công
                 trình qua ống kính AI hoặc trò chuyện cùng trợ lý hành trình.
               </Text>
@@ -141,6 +152,7 @@ export default function Home() {
               title="Khám phá tour"
               body="So sánh lịch khởi hành, điểm dừng văn hóa và đặt chỗ trực tuyến."
               cta="Mở danh mục tour →"
+              tokens={tokens}
               onPress={() => router.push("/booking/tours")}
             />
             <PortalLinkCard
@@ -149,6 +161,7 @@ export default function Home() {
               title="Tìm khách sạn"
               body="Lọc theo tỉnh thành, mức giá và xem tình trạng phòng theo ngày."
               cta="Xem nơi lưu trú →"
+              tokens={tokens}
               onPress={() => router.push("/booking/hotels")}
             />
             <PortalLinkCard
@@ -157,6 +170,7 @@ export default function Home() {
               title="Trợ lý du lịch AI"
               body="Gợi ý lộ trình Hội An, Huế, Hà Giang cá nhân hóa theo thời gian của bạn."
               cta="Lên lịch trình ngay →"
+              tokens={tokens}
               onPress={() =>
                 router.push({
                   pathname: "/ai-chat",
@@ -170,6 +184,7 @@ export default function Home() {
               title="Nhận diện qua ảnh"
               body="Tải ảnh hoặc chụp trực tiếp địa danh để tra cứu lịch sử tức thì."
               cta="Mở nhận diện AI →"
+              tokens={tokens}
               onPress={() => router.push("/detection")}
             />
           </View>
@@ -181,11 +196,21 @@ export default function Home() {
           <View style={styles.offersSection}>
             <View style={styles.sectionHeader}>
               <View style={styles.headerTextCol}>
-                <Text style={styles.sectionOverline}>ƯU ĐÃI THEO LỊCH</Text>
-                <Text style={styles.sectionTitle}>
+                <Text style={[styles.sectionOverline, { color: tokens.accent }]}>
+                  ƯU ĐÃI THEO LỊCH
+                </Text>
+                <Text
+                  style={[
+                    styles.sectionTitle,
+                    {
+                      color: tokens.ink,
+                      ...(Platform.OS === "web" ? { fontFamily: "var(--font-display)" } : {}),
+                    },
+                  ]}
+                >
                   Chuyến đi đang mở ưu đãi
                 </Text>
-                <Text style={styles.sectionDescription}>
+                <Text style={[styles.sectionDescription, { color: tokens.muted }]}>
                   Giảm giá áp dụng cho ngày sử dụng được ghi trên từng dịch vụ.
                 </Text>
               </View>
@@ -194,7 +219,13 @@ export default function Home() {
               {featuredOffers.map(({ offer, item, sale }) => (
                 <View
                   key={offer.id}
-                  style={styles.offerCard}
+                  style={[
+                    styles.offerCard,
+                    {
+                      backgroundColor: tokens.surface,
+                      borderColor: tokens.border,
+                    },
+                  ]}
                   {...(Platform.OS === "web"
                     ? { dataSet: { hoverSurface: "card" } }
                     : {})}
@@ -210,7 +241,7 @@ export default function Home() {
                     asChild
                   >
                     <Pressable style={styles.offerPressable}>
-                      <View style={styles.offerImage}>
+                      <View style={[styles.offerImage, { backgroundColor: tokens.surfaceAlt }]}>
                         {!!item.image && (
                           <Image
                             source={{ uri: item.image }}
@@ -218,19 +249,36 @@ export default function Home() {
                             style={StyleSheet.absoluteFill}
                           />
                         )}
-                        <View style={styles.offerTag}>
-                          <Text style={styles.offerTagText}>
+                        <View
+                          style={[
+                            styles.offerTag,
+                            { backgroundColor: tokens.surface, borderColor: tokens.border, borderWidth: 1 },
+                          ]}
+                        >
+                          <Text style={[styles.offerTagText, { color: tokens.accent }]}>
                             GIẢM {sale.percent}% · SIMULATED
                           </Text>
                         </View>
                       </View>
                       <View style={styles.offerBody}>
-                        <Text style={styles.offerTitle}>{item.name}</Text>
-                        <Text style={styles.offerMeta}>{item.location}</Text>
-                        <Text style={styles.offerMeta}>
+                        <Text
+                          style={[
+                            styles.offerTitle,
+                            {
+                              color: tokens.ink,
+                              ...(Platform.OS === "web" ? { fontFamily: "var(--font-display)" } : {}),
+                            },
+                          ]}
+                        >
+                          {item.name}
+                        </Text>
+                        <Text style={[styles.offerMeta, { color: tokens.muted }]}>{item.location}</Text>
+                        <Text style={[styles.offerMeta, { color: tokens.muted }]}>
                           Áp dụng {sale.from} – {sale.through}
                         </Text>
-                        <Text style={styles.offerCta}>Xem lịch và giá →</Text>
+                        <Text style={[styles.offerCta, { color: tokens.accent }]}>
+                          Xem lịch và giá →
+                        </Text>
                       </View>
                     </Pressable>
                   </Link>
@@ -252,6 +300,7 @@ function PortalLinkCard({
   title,
   body,
   cta,
+  tokens,
   onPress,
 }: {
   icon:
@@ -263,26 +312,44 @@ function PortalLinkCard({
   title: string;
   body: string;
   cta: string;
+  tokens: TravelThemeTokens;
   onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="link"
       onPress={onPress}
-      style={styles.portalCard}
+      style={[
+        styles.portalCard,
+        {
+          backgroundColor: tokens.surface,
+          borderColor: tokens.border,
+          borderRadius: tokens.radius,
+        },
+      ]}
       {...(Platform.OS === "web"
         ? { dataSet: { hoverSurface: "card" } }
         : {})}
     >
       <View style={styles.portalTop}>
-        <View style={styles.portalIcon}>
-          <Ionicons name={icon} size={20} color="#087fba" />
+        <View style={[styles.portalIcon, { backgroundColor: tokens.surfaceAlt }]}>
+          <Ionicons name={icon} size={20} color={tokens.accent} />
         </View>
-        <Text style={styles.portalEyebrow}>{eyebrow}</Text>
+        <Text style={[styles.portalEyebrow, { color: tokens.accent }]}>{eyebrow}</Text>
       </View>
-      <Text style={styles.portalTitle}>{title}</Text>
-      <Text style={styles.portalBody}>{body}</Text>
-      <Text style={styles.portalCta}>{cta}</Text>
+      <Text
+        style={[
+          styles.portalTitle,
+          {
+            color: tokens.ink,
+            ...(Platform.OS === "web" ? { fontFamily: "var(--font-display)" } : {}),
+          },
+        ]}
+      >
+        {title}
+      </Text>
+      <Text style={[styles.portalBody, { color: tokens.muted }]}>{body}</Text>
+      <Text style={[styles.portalCta, { color: tokens.accent }]}>{cta}</Text>
     </Pressable>
   );
 }
@@ -290,10 +357,10 @@ function PortalLinkCard({
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    maxWidth: 1440,
+    maxWidth: 1200,
     alignSelf: "center",
     paddingHorizontal: 28,
-    paddingTop: 72,
+    paddingTop: 48,
     paddingBottom: 90,
     gap: 48,
   },
@@ -324,17 +391,14 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1.6,
-    color: "#087fba",
   },
   sectionTitle: {
     fontSize: 34,
     fontWeight: "800",
     letterSpacing: -0.8,
-    color: "#103c5b",
     marginTop: 8,
   },
   sectionDescription: {
-    color: "#52667a",
     marginTop: 8,
     fontSize: 15,
     lineHeight: 24,
@@ -347,10 +411,7 @@ const styles = StyleSheet.create({
   portalCard: {
     flexGrow: 1,
     flexBasis: 270,
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#dde7f0",
     padding: 24,
     gap: 10,
   },
@@ -364,7 +425,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: "#eaf5fc",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -372,38 +432,32 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1.3,
-    color: "#087fba",
   },
   portalTitle: {
     fontSize: 20,
     fontWeight: "800",
-    color: "#103c5b",
     letterSpacing: -0.3,
   },
   portalBody: {
     fontSize: 14,
     lineHeight: 22,
-    color: "#52667a",
     flex: 1,
   },
   portalCta: {
     marginTop: 6,
     fontSize: 13,
     fontWeight: "700",
-    color: "#075782",
   },
   offerCard: {
     flexGrow: 1,
     flexBasis: 280,
     maxWidth: 420,
-    backgroundColor: "#ffffff",
-    borderColor: "#dde7f0",
     borderWidth: 1,
     borderRadius: 14,
     overflow: "hidden",
   },
   offerPressable: { flex: 1 },
-  offerImage: { height: 210, backgroundColor: "#e6effb", overflow: "hidden" },
+  offerImage: { height: 210, overflow: "hidden" },
   offerTag: {
     position: "absolute",
     left: 14,
@@ -411,11 +465,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    backgroundColor: "rgba(255,255,255,0.93)",
   },
-  offerTagText: { color: "#087fba", fontWeight: "700", fontSize: 11 },
+  offerTagText: { fontWeight: "700", fontSize: 11 },
   offerBody: { gap: 8, padding: 20 },
-  offerTitle: { color: "#14233b", fontSize: 18, fontWeight: "800" },
-  offerMeta: { color: "#64748b", fontSize: 13, lineHeight: 20 },
-  offerCta: { color: "#087fba", fontSize: 13, fontWeight: "700", marginTop: 4 },
+  offerTitle: { fontSize: 18, fontWeight: "800" },
+  offerMeta: { fontSize: 13, lineHeight: 20 },
+  offerCta: { fontSize: 13, fontWeight: "700", marginTop: 4 },
 });

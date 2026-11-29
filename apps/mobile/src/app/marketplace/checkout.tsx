@@ -9,6 +9,7 @@ import {
   ui,
   useAction,
 } from "@/components/ui";
+import { useTheme } from "@/context/theme";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/services/api";
@@ -40,6 +41,7 @@ interface BookingDetailResponse {
 }
 
 export default function MarketplaceCheckoutScreen() {
+  const { tokens } = useTheme();
   const params = useLocalSearchParams<{ tourId?: string; bookingId?: string }>();
   const { width } = useWindowDimensions();
   const compact = !useHydrated() || width < 960;
@@ -110,9 +112,13 @@ export default function MarketplaceCheckoutScreen() {
       <View style={[styles.layout, compact && styles.layoutCompact]}>
         <View style={[styles.leftCol, compact && styles.colFull]}>
           <Card>
-            <Text style={styles.kicker}>BƯỚC 1 · CHỌN HÀNH TRÌNH</Text>
-            <Text style={ui.heading}>1. Chọn tour & số lượng</Text>
-            <Text style={ui.text}>
+            <Text style={[styles.kicker, { color: tokens.accent }]}>
+              BƯỚC 1 · CHỌN HÀNH TRÌNH
+            </Text>
+            <Text style={[ui.heading, { color: tokens.ink }]}>
+              1. Chọn tour & số lượng
+            </Text>
+            <Text style={[ui.text, { color: tokens.ink }]}>
               Giá và tổng tiền luôn được xác thực phía server (NUMERIC/DECIMAL).
             </Text>
 
@@ -127,7 +133,11 @@ export default function MarketplaceCheckoutScreen() {
                     onPress={() => setSelectedTourId(tour.id)}
                     style={({ pressed }) => [
                       styles.tourOption,
-                      selected && styles.tourOptionActive,
+                      {
+                        borderColor: selected ? tokens.accent : tokens.border,
+                        backgroundColor: selected ? tokens.accentSoft : tokens.surface,
+                        borderRadius: tokens.radiusMd,
+                      },
                       pressed && { opacity: 0.85 },
                     ]}
                   >
@@ -135,7 +145,7 @@ export default function MarketplaceCheckoutScreen() {
                       <Text
                         style={[
                           styles.tourName,
-                          selected && { color: "#075782" },
+                          { color: selected ? tokens.accent : tokens.ink },
                         ]}
                       >
                         {tour.name}
@@ -144,11 +154,11 @@ export default function MarketplaceCheckoutScreen() {
                         <Ionicons
                           name="checkmark-circle"
                           size={18}
-                          color="#087fba"
+                          color={tokens.accent}
                         />
                       )}
                     </View>
-                    <Text style={styles.tourPrice}>
+                    <Text style={[styles.tourPrice, { color: tokens.inkMuted }]}>
                       {money(tour.price)} · tối đa {tour.maxGuests || 10} khách
                     </Text>
                   </Pressable>
@@ -156,7 +166,7 @@ export default function MarketplaceCheckoutScreen() {
               })}
             </View>
 
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: tokens.border }]} />
 
             <Field
               label="Số lượng khách"
@@ -175,7 +185,9 @@ export default function MarketplaceCheckoutScreen() {
               onChangeText={setContactPhone}
             />
 
-            <Text style={styles.sectionLabel}>Cổng thanh toán</Text>
+            <Text style={[styles.sectionLabel, { color: tokens.ink }]}>
+              Cổng thanh toán
+            </Text>
             <View style={ui.row}>
               {(["VNPAY", "MOMO"] as const).map((gw) => (
                 <Pressable
@@ -183,12 +195,18 @@ export default function MarketplaceCheckoutScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: provider === gw }}
                   onPress={() => setProvider(gw)}
-                  style={[styles.pill, provider === gw && styles.pillActive]}
+                  style={[
+                    styles.pill,
+                    {
+                      borderColor: provider === gw ? tokens.accent : tokens.border,
+                      backgroundColor: provider === gw ? tokens.accent : tokens.surfaceAlt,
+                    },
+                  ]}
                 >
                   <Text
                     style={[
                       styles.pillText,
-                      provider === gw && styles.pillTextActive,
+                      { color: provider === gw ? tokens.onAccent : tokens.ink },
                     ]}
                   >
                     {gw === "VNPAY"
@@ -200,11 +218,20 @@ export default function MarketplaceCheckoutScreen() {
             </View>
 
             {selectedTour && (
-              <View style={styles.subtotalBox}>
-                <Text style={styles.subtotalLabel}>
+              <View
+                style={[
+                  styles.subtotalBox,
+                  {
+                    backgroundColor: tokens.surfaceAlt,
+                    borderColor: tokens.border,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
+                <Text style={[styles.subtotalLabel, { color: tokens.inkMuted }]}>
                   Tạm tính (server sẽ tính lại)
                 </Text>
-                <Text style={styles.total}>
+                <Text style={[styles.total, { color: tokens.accent }]}>
                   {money(selectedTour.price * qtyNum)}
                 </Text>
               </View>
@@ -250,27 +277,46 @@ export default function MarketplaceCheckoutScreen() {
         <View style={[styles.rightCol, compact && styles.colFull]}>
           {activeBooking ? (
             <Card>
-              <Text style={styles.kicker}>XÁC THỰC ĐƠN HÀNG & IPN</Text>
-              <Text style={ui.heading}>
+              <Text style={[styles.kicker, { color: tokens.accent }]}>
+                XÁC THỰC ĐƠN HÀNG & IPN
+              </Text>
+              <Text style={[ui.heading, { color: tokens.ink }]}>
                 2. Trạng thái booking #{activeBooking.booking.bookingCode}
               </Text>
-              <View style={styles.statusBadge}>
-                <Text style={styles.statusBadgeText}>
+              <View
+                style={[
+                  styles.statusBadge,
+                  {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent,
+                  },
+                ]}
+              >
+                <Text style={[styles.statusBadgeText, { color: tokens.accent }]}>
                   {bookingStatusLabel(activeBooking.booking.status)}
                 </Text>
               </View>
-              <View style={styles.verifyBox}>
-                <Text style={styles.verifyLabel}>
+              <View
+                style={[
+                  styles.verifyBox,
+                  {
+                    backgroundColor: tokens.surfaceAlt,
+                    borderColor: tokens.border,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
+                <Text style={[styles.verifyLabel, { color: tokens.inkMuted }]}>
                   Tổng tiền xác thực server
                 </Text>
-                <Text style={styles.verifyAmount}>
+                <Text style={[styles.verifyAmount, { color: tokens.ink }]}>
                   {money(activeBooking.booking.totalAmount)}
                 </Text>
               </View>
-              <Text style={ui.text}>
+              <Text style={[ui.text, { color: tokens.ink }]}>
                 Lưu ý: Return URL chỉ hiển thị kết quả tạm thời. Hệ thống chỉ xác nhận CONFIRMED sau khi nhận IPN hợp lệ từ server.
               </Text>
-              <Text style={styles.muted}>
+              <Text style={[styles.muted, { color: tokens.inkMuted }]}>
                 Đang kiểm tra trạng thái tự động ({pollCount}/{MAX_POLL_ATTEMPTS})...
               </Text>
               <View style={ui.row}>
@@ -298,17 +344,23 @@ export default function MarketplaceCheckoutScreen() {
             </Card>
           ) : (
             <Card>
-              <Text style={styles.kicker}>XÁC THỰC THANH TOÁN</Text>
-              <Text style={ui.heading}>Quy trình IPN an toàn</Text>
-              <Text style={ui.text}>
+              <Text style={[styles.kicker, { color: tokens.accent }]}>
+                XÁC THỰC THANH TOÁN
+              </Text>
+              <Text style={[ui.heading, { color: tokens.ink }]}>
+                Quy trình IPN an toàn
+              </Text>
+              <Text style={[ui.text, { color: tokens.ink }]}>
                 Sau khi tạo đơn đặt tour, trạng thái đơn hàng và chữ ký thanh toán IPN từ cổng VNPay/MoMo Sandbox sẽ được đối soát tự động tại đây.
               </Text>
             </Card>
           )}
 
           <Card>
-            <Text style={styles.kicker}>SỔ ĐƠN HÀNG</Text>
-            <Text style={ui.heading}>Lịch sử booking Marketplace</Text>
+            <Text style={[styles.kicker, { color: tokens.accent }]}>SỔ ĐƠN HÀNG</Text>
+            <Text style={[ui.heading, { color: tokens.ink }]}>
+              Lịch sử booking Marketplace
+            </Text>
             {(myBookings.data || []).map((entry) => {
               const isSelected = activeBooking?.booking.id === entry.booking.id;
               return (
@@ -320,25 +372,31 @@ export default function MarketplaceCheckoutScreen() {
                   }}
                   style={[
                     styles.historyRow,
-                    isSelected && styles.historyRowActive,
+                    {
+                      borderTopColor: tokens.border,
+                      borderRadius: tokens.radiusSm,
+                    },
+                    isSelected && { backgroundColor: tokens.accentSoft },
                   ]}
                 >
                   <View style={styles.historyTop}>
-                    <Text style={styles.tourName}>
+                    <Text style={[styles.tourName, { color: tokens.ink }]}>
                       {entry.booking.bookingCode}
                     </Text>
-                    <Text style={styles.historyAmount}>
+                    <Text style={[styles.historyAmount, { color: tokens.accent }]}>
                       {money(entry.booking.totalAmount)}
                     </Text>
                   </View>
-                  <Text style={styles.muted}>
+                  <Text style={[styles.muted, { color: tokens.inkMuted }]}>
                     {bookingStatusLabel(entry.booking.status)}
                   </Text>
                 </Pressable>
               );
             })}
             {!(myBookings.data || []).length && (
-              <Text style={ui.text}>Chưa có booking marketplace nào.</Text>
+              <Text style={[ui.text, { color: tokens.ink }]}>
+                Chưa có booking marketplace nào.
+              </Text>
             )}
           </Card>
         </View>
@@ -348,161 +406,37 @@ export default function MarketplaceCheckoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  layout: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 24,
-    width: "100%",
-  },
-  layoutCompact: {
-    flexDirection: "column",
-    gap: 20,
-  },
-  leftCol: {
-    flex: 1.2,
-    minWidth: 0,
-  },
-  rightCol: {
-    flex: 0.9,
-    minWidth: 0,
-    gap: 20,
-  },
-  colFull: {
-    width: "100%",
-    flex: undefined,
-  },
-  kicker: {
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1.2,
-    color: "#087fba",
-  },
+  layout: { flexDirection: "row", alignItems: "flex-start", gap: 24, width: "100%" },
+  layoutCompact: { flexDirection: "column", gap: 20 },
+  leftCol: { flex: 1.2, minWidth: 0 },
+  rightCol: { flex: 0.9, minWidth: 0, gap: 20 },
+  colFull: { width: "100%", flex: undefined },
+  kicker: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
   list: { gap: 10 },
-  tourOption: {
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
-    padding: 14,
-    backgroundColor: "#ffffff",
-    gap: 4,
-  },
-  tourOptionActive: {
-    borderColor: "#087fba",
-    backgroundColor: "#f0f9ff",
-  },
-  tourRowTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  tourName: { fontWeight: "700", color: "#103c5b", fontSize: 14, flexShrink: 1 },
-  tourPrice: {
-    color: "#52667a",
-    fontSize: 13,
-    fontVariant: ["tabular-nums"],
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#dde7f0",
-    marginVertical: 4,
-  },
-  sectionLabel: {
-    fontWeight: "700",
-    color: "#103c5b",
-    fontSize: 13,
-    marginTop: 4,
-  },
-  pill: {
-    borderWidth: 1,
-    borderColor: "#d4e1ed",
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    backgroundColor: "#f8fafc",
-  },
-  pillActive: { borderColor: "#087fba", backgroundColor: "#087fba" },
-  pillText: { color: "#334155", fontWeight: "600", fontSize: 13 },
-  pillTextActive: { color: "#ffffff" },
-  subtotalBox: {
-    backgroundColor: "#f7fafc",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
-    padding: 14,
-    gap: 4,
-  },
-  subtotalLabel: {
-    fontSize: 12,
-    color: "#52667a",
-    fontWeight: "600",
-  },
-  total: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: "#075782",
-    fontVariant: ["tabular-nums"],
-  },
+  tourOption: { borderWidth: 1, padding: 14, gap: 4 },
+  tourRowTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  tourName: { fontWeight: "700", fontSize: 14, flexShrink: 1 },
+  tourPrice: { fontSize: 13, fontVariant: ["tabular-nums"] },
+  divider: { height: 1, marginVertical: 4 },
+  sectionLabel: { fontWeight: "700", fontSize: 13, marginTop: 4 },
+  pill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  pillText: { fontWeight: "600", fontSize: 13 },
+  subtotalBox: { borderWidth: 1, padding: 14, gap: 4 },
+  subtotalLabel: { fontSize: 12, fontWeight: "600" },
+  total: { fontSize: 17, fontWeight: "800", fontVariant: ["tabular-nums"] },
   statusBadge: {
     alignSelf: "flex-start",
-    backgroundColor: "#e6f4fb",
     borderWidth: 1,
-    borderColor: "#bae6fd",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
   },
-  statusBadgeText: {
-    color: "#075782",
-    fontWeight: "700",
-    fontSize: 13,
-  },
-  verifyBox: {
-    backgroundColor: "#f7fafc",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
-    padding: 14,
-    gap: 2,
-  },
-  verifyLabel: {
-    fontSize: 12,
-    color: "#52667a",
-  },
-  verifyAmount: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#103c5b",
-    fontVariant: ["tabular-nums"],
-  },
-  muted: {
-    color: "#52667a",
-    fontSize: 12,
-    lineHeight: 18,
-    fontVariant: ["tabular-nums"],
-  },
-  historyRow: {
-    borderTopWidth: 1,
-    borderTopColor: "#dde7f0",
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    gap: 4,
-  },
-  historyRowActive: {
-    backgroundColor: "#f0f9ff",
-  },
-  historyTop: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 8,
-  },
-  historyAmount: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#075782",
-    fontVariant: ["tabular-nums"],
-  },
+  statusBadgeText: { fontWeight: "700", fontSize: 13 },
+  verifyBox: { borderWidth: 1, padding: 14, gap: 2 },
+  verifyLabel: { fontSize: 12 },
+  verifyAmount: { fontSize: 18, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  muted: { fontSize: 12, lineHeight: 18, fontVariant: ["tabular-nums"] },
+  historyRow: { borderTopWidth: 1, paddingVertical: 12, paddingHorizontal: 10, gap: 4 },
+  historyTop: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  historyAmount: { fontSize: 13, fontWeight: "700", fontVariant: ["tabular-nums"] },
 });

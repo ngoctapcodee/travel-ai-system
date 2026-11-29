@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { PinTabs } from "@/components/pin-ui";
 import { Action, Card, ErrorText, Field, money, ui, useAction } from "@/components/ui";
+import { useTheme } from "@/context/theme";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/services/api";
 import type { PaymentTransactionRecord, UserSubscriptionRecord } from "@/services/marketplace";
@@ -22,6 +23,7 @@ interface BannerAdminRow {
 }
 
 export function AdminMarketplace() {
+  const { tokens } = useTheme();
   const [tab, setTab] = useState("tx");
   const txs = useResource<PaymentTransactionRecord[]>("/marketplace/admin/transactions", 0, true);
   const subs = useResource<UserSubscriptionRecord[]>("/marketplace/admin/subscriptions", 0, true);
@@ -32,7 +34,7 @@ export function AdminMarketplace() {
   const [campaignName, setCampaignName] = useState("");
   const [advertiser, setAdvertiser] = useState("");
   const [bannerTitle, setBannerTitle] = useState("");
-  const [bannerImage, setBannerImage] = useState("https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1200&q=80");
+  const [bannerImage, setBannerImage] = useState("/images/hero/hoi-an-streets-hero.webp");
   const [bannerTarget, setBannerTarget] = useState("/booking/tours");
   const [placement, setPlacement] = useState("HOME_TOP");
 
@@ -54,8 +56,8 @@ export function AdminMarketplace() {
         <Card>
           <Text style={ui.heading}>Giao dịch thanh toán Marketplace</Text>
           {(txs.data || []).map((t) => (
-            <View key={t.id} style={styles.row}>
-              <Text style={styles.title}>{t.orderRef} · {t.provider} · {t.status}</Text>
+            <View key={t.id} style={[styles.row, { borderTopColor: tokens.border }]}>
+              <Text style={[styles.title, { color: tokens.ink }]}>{t.orderRef} · {t.provider} · {t.status}</Text>
               <Text style={ui.text}>{t.orderType} #{t.targetId} · {money(t.amount)} · Code: {t.responseCode || "—"}</Text>
             </View>
           ))}
@@ -67,10 +69,10 @@ export function AdminMarketplace() {
         <Card>
           <Text style={ui.heading}>Quản lý Premium Subscriptions</Text>
           {(subs.data || []).map((s) => (
-            <View key={s.id} style={styles.row}>
-              <Text style={styles.title}>{s.orderCode} · User #{s.userId} · {s.status}</Text>
+            <View key={s.id} style={[styles.row, { borderTopColor: tokens.border }]}>
+              <Text style={[styles.title, { color: tokens.ink }]}>{s.orderCode} · User #{s.userId} · {s.status}</Text>
               <Text style={ui.text}>Hết hạn: {s.endAt ? new Date(s.endAt).toLocaleString("vi-VN") : "Chưa kích hoạt"}</Text>
-              {s.auditNote && <Text style={styles.muted}>Audit: {s.auditNote}</Text>}
+              {s.auditNote && <Text style={[styles.muted, { color: tokens.inkMuted }]}>Audit: {s.auditNote}</Text>}
             </View>
           ))}
           {!(subs.data || []).length && <Text style={ui.text}>Chưa có gói đăng ký nào.</Text>}
@@ -112,8 +114,8 @@ export function AdminMarketplace() {
             }
           />
           {(banners.data || []).map(({ banner, impressions, clicks }) => (
-            <View key={banner.id} style={styles.row}>
-              <Text style={styles.title}>[{banner.label}] {banner.title} ({banner.placement})</Text>
+            <View key={banner.id} style={[styles.row, { borderTopColor: tokens.border }]}>
+              <Text style={[styles.title, { color: tokens.ink }]}>[{banner.label}] {banner.title} ({banner.placement})</Text>
               <Text style={ui.text}>Trạng thái: {banner.status} · Views: {impressions} · Clicks: {clicks}</Text>
               <Action
                 secondary
@@ -139,13 +141,13 @@ export function AdminMarketplace() {
           <Text style={ui.text}>Booking CONFIRMED: {recon.data.confirmedBookingsCount} ({money(recon.data.confirmedBookingTotal)})</Text>
           <Text style={ui.text}>Payment SUCCEEDED (Booking): {money(recon.data.succeededBookingPaymentTotal)}</Text>
           <Text style={ui.text}>Tổng Shop Ledger: {money(recon.data.shopLedgerTotal)}</Text>
-          <Text style={styles.title}>
+          <Text style={[styles.title, { color: tokens.ink }]}>
             Trạng thái đối soát: {recon.data.paymentBookingBalanced ? "KHỚP (BALANCED)" : "LỆCH — CẦN KIỂM TRA"}
           </Text>
           <Text style={[ui.heading, { marginTop: 10 }]}>Yêu cầu rút tiền (Manual Review)</Text>
           {recon.data.payoutRequests.map((p) => (
-            <View key={p.id} style={styles.row}>
-              <Text style={styles.title}>Payout #{p.id} · Shop #{p.shopId} · {money(p.amount)} · {p.status}</Text>
+            <View key={p.id} style={[styles.row, { borderTopColor: tokens.border }]}>
+              <Text style={[styles.title, { color: tokens.ink }]}>Payout #{p.id} · Shop #{p.shopId} · {money(p.amount)} · {p.status}</Text>
               {p.status === "PENDING_REVIEW" && (
                 <View style={ui.row}>
                   <Action
@@ -184,7 +186,7 @@ export function AdminMarketplace() {
 }
 
 const styles = StyleSheet.create({
-  row: { borderTopWidth: 1, borderTopColor: "#e2e8f0", paddingVertical: 10, gap: 4 },
-  title: { fontWeight: "700", color: "#0f172a" },
-  muted: { color: "#64748b", fontSize: 12 },
+  row: { borderTopWidth: 1, paddingVertical: 10, gap: 4 },
+  title: { fontWeight: "700" },
+  muted: { fontSize: 12 },
 });

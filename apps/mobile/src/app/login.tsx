@@ -1,6 +1,7 @@
 import { HydrationSafeIonicon as Ionicons } from "@/components/hydration-safe-icon";
 import { Action, ErrorText, Field } from "@/components/ui";
 import { useAuth } from "@/context/auth";
+import { useTheme } from "@/context/theme";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useResource } from "@/hooks/use-resource";
 import { api, ApiError } from "@/services/api";
@@ -12,6 +13,7 @@ import { router } from "expo-router";
 import { useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,6 +31,7 @@ type Mode = "login" | "register" | "forgot" | "verify" | "reset";
 
 export default function Login() {
   const auth = useAuth();
+  const { tokens } = useTheme();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,6 +48,10 @@ export default function Login() {
   const reduced = useReducedMotion();
   const places = useResource<Place[]>("/places");
   const cover = places.data?.find((place) => !!place.imageUrl);
+  const displayFont =
+    Platform.OS === "web"
+      ? ({ fontFamily: "var(--font-display)" } as unknown as object)
+      : null;
 
   const heading =
     mode === "login"
@@ -100,7 +107,7 @@ export default function Login() {
 
   return (
     <ScrollView
-      style={styles.page}
+      style={[styles.page, { backgroundColor: tokens.bg }]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.outer}
     >
@@ -111,21 +118,23 @@ export default function Login() {
         >
           <View style={styles.form}>
             <View style={styles.brand}>
-              <View style={styles.logo}>
-                <Ionicons name="compass" color="#ffffff" size={21} />
+              <View style={[styles.logo, { backgroundColor: tokens.accent, borderRadius: tokens.radiusMd }]}>
+                <Ionicons name="compass" color={tokens.onAccent} size={21} />
               </View>
               <View>
-                <Text style={styles.brandName}>
-                  Travel<Text style={styles.accent}>AI</Text>
+                <Text style={[styles.brandName, { color: tokens.ink }, displayFont]}>
+                  Travel<Text style={{ color: tokens.accent }}>AI</Text>
                 </Text>
-                <Text style={styles.brandTag}>TẠP CHÍ & HÀNH TRÌNH VIỆT NAM</Text>
+                <Text style={[styles.brandTag, { color: tokens.inkMuted }]}>
+                  TẠP CHÍ & HÀNH TRÌNH VIỆT NAM
+                </Text>
               </View>
             </View>
 
             <View style={styles.headerBlock}>
-              <Text style={styles.kicker}>CÙNG BẠN KHÁM PHÁ</Text>
-              <Text style={styles.heading}>{heading}</Text>
-              <Text style={styles.description}>{description}</Text>
+              <Text style={[styles.kicker, { color: tokens.accent }]}>CÙNG BẠN KHÁM PHÁ</Text>
+              <Text style={[styles.heading, { color: tokens.ink }, displayFont]}>{heading}</Text>
+              <Text style={[styles.description, { color: tokens.inkMuted }]}>{description}</Text>
             </View>
 
             <View style={styles.fields}>
@@ -139,8 +148,19 @@ export default function Login() {
                 />
               )}
               {mode === "verify" || mode === "reset" ? (
-                <View style={styles.emailPill}>
-                  <Text style={styles.muted}>Email: {email.trim()}</Text>
+                <View
+                  style={[
+                    styles.emailPill,
+                    {
+                      backgroundColor: tokens.surfaceAlt,
+                      borderColor: tokens.border,
+                      borderRadius: tokens.radiusSm,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.muted, { color: tokens.inkMuted }]}>
+                    Email: {email.trim()}
+                  </Text>
                 </View>
               ) : (
                 <Field
@@ -164,20 +184,14 @@ export default function Login() {
                   maxLength={6}
                 />
               )}
-              {(mode === "login" ||
-                mode === "register" ||
-                mode === "reset") && (
+              {(mode === "login" || mode === "register" || mode === "reset") && (
                 <Field
                   label={mode === "reset" ? "Mật khẩu mới" : "Mật khẩu"}
-                  placeholder={
-                    mode === "login" ? "Nhập mật khẩu" : "Ít nhất 8 ký tự"
-                  }
+                  placeholder={mode === "login" ? "Nhập mật khẩu" : "Ít nhất 8 ký tự"}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
-                  autoComplete={
-                    mode === "login" ? "current-password" : "new-password"
-                  }
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
                 />
               )}
               {mode === "reset" && (
@@ -196,13 +210,22 @@ export default function Login() {
                   onPress={() => changeMode("forgot")}
                   style={styles.forgot}
                 >
-                  <Text style={styles.link}>Quên mật khẩu?</Text>
+                  <Text style={[styles.link, { color: tokens.accent }]}>Quên mật khẩu?</Text>
                 </Pressable>
               )}
               <ErrorText message={error} />
               {!!notice && (
-                <View style={styles.noticeBox}>
-                  <Text accessibilityRole="status" style={styles.notice}>
+                <View
+                  style={[
+                    styles.noticeBox,
+                    {
+                      backgroundColor: tokens.successSoft,
+                      borderColor: tokens.success,
+                      borderRadius: tokens.radiusSm,
+                    },
+                  ]}
+                >
+                  <Text accessibilityRole="status" style={[styles.notice, { color: tokens.success }]}>
                     {notice}
                   </Text>
                 </View>
@@ -295,33 +318,35 @@ export default function Login() {
                   }
                 />
               )}
-              {busy && <ActivityIndicator color="#087fba" />}
+              {busy && <ActivityIndicator color={tokens.accent} />}
             </View>
 
-            <View style={styles.switchDivider} />
+            <View style={[styles.switchDivider, { backgroundColor: tokens.border }]} />
 
             <View style={styles.switchRow}>
               {mode === "login" ? (
                 <>
-                  <Text style={styles.muted}>Chưa có tài khoản? </Text>
+                  <Text style={[styles.muted, { color: tokens.inkMuted }]}>
+                    Chưa có tài khoản?{" "}
+                  </Text>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Đăng ký tài khoản"
                     onPress={() => changeMode("register")}
                   >
-                    <Text style={styles.link}>Đăng ký ngay</Text>
+                    <Text style={[styles.link, { color: tokens.accent }]}>Đăng ký ngay</Text>
                   </Pressable>
                 </>
               ) : (
                 <>
-                  <Text style={styles.muted}>
+                  <Text style={[styles.muted, { color: tokens.inkMuted }]}>
                     {mode === "register" ? "Đã có tài khoản? " : ""}
                   </Text>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => changeMode("login")}
                   >
-                    <Text style={styles.link}>Quay lại đăng nhập</Text>
+                    <Text style={[styles.link, { color: tokens.accent }]}>Quay lại đăng nhập</Text>
                   </Pressable>
                 </>
               )}
@@ -332,7 +357,7 @@ export default function Login() {
                 onPress={() => changeMode("forgot")}
                 style={styles.resendRow}
               >
-                <Text style={styles.link}>Gửi lại mã</Text>
+                <Text style={[styles.link, { color: tokens.accent }]}>Gửi lại mã</Text>
               </Pressable>
             )}
           </View>
@@ -341,10 +366,13 @@ export default function Login() {
         {!compact && (
           <Animated.View
             entering={reduced ? undefined : FadeInDown.delay(100).duration(600)}
-            style={styles.art}
+            style={[
+              styles.art,
+              { borderColor: tokens.border, borderRadius: tokens.radiusLg },
+            ]}
           >
             <LinearGradient
-              colors={["#087fba", "#075782", "#103c5b"]}
+              colors={["#5A2816", "#2E1C14", "#121817"]}
               style={StyleSheet.absoluteFill}
             />
             {!!cover?.imageUrl && (
@@ -355,26 +383,30 @@ export default function Login() {
               />
             )}
             <LinearGradient
-              colors={["rgba(16,60,91,0.12)", "rgba(16,60,91,0.88)"]}
+              colors={["rgba(24, 16, 12, 0.16)", "rgba(18, 24, 23, 0.90)"]}
               style={StyleSheet.absoluteFill}
             />
             <View style={styles.artText}>
               <View style={styles.artBadge}>
-                <Ionicons name="sparkles" size={15} color="#bae6fd" />
-                <Text style={styles.artBadgeText}>KHÁM PHÁ CÙNG TRAVELAI</Text>
+                <Ionicons name="sparkles" size={15} color={tokens.accentGold} />
+                <Text style={[styles.artBadgeText, { color: tokens.inkOnPhoto }]}>
+                  KHÁM PHÁ CÙNG TRAVELAI
+                </Text>
               </View>
-              <Text style={styles.artTitle}>
+              <Text style={[styles.artTitle, { color: tokens.inkOnPhoto }, displayFont]}>
                 Hành trình của bạn bắt đầu từ đây.
               </Text>
               <Text style={styles.artSubtitle}>
                 Tìm cảm hứng, lưu kỷ niệm và khám phá những điểm đến đặc sắc trên khắp Việt Nam.
               </Text>
               <View style={styles.artCreditBar}>
-                <Text style={styles.artLocation}>
+                <Text style={[styles.artLocation, { color: tokens.inkOnPhoto }]}>
                   ⌖ {cover?.name || "Di sản & thiên nhiên Việt Nam"}
                 </Text>
                 {!!cover?.province && (
-                  <Text style={styles.artProvince}>{cover.province}</Text>
+                  <Text style={[styles.artProvince, { color: tokens.accentGold }]}>
+                    {cover.province}
+                  </Text>
                 )}
               </View>
             </View>
@@ -386,7 +418,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#ffffff" },
+  page: { flex: 1 },
   outer: { flexGrow: 1 },
   layout: {
     flex: 1,
@@ -421,30 +453,22 @@ const styles = StyleSheet.create({
   logo: {
     width: 42,
     height: 42,
-    borderRadius: 12,
-    backgroundColor: "#087fba",
     alignItems: "center",
     justifyContent: "center",
   },
   brandName: {
     fontSize: 23,
     fontWeight: "900",
-    color: "#103c5b",
     letterSpacing: -0.5,
   },
   brandTag: {
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1,
-    color: "#52667a",
     marginTop: 1,
   },
-  accent: { color: "#087fba" },
-  headerBlock: {
-    gap: 6,
-  },
+  headerBlock: { gap: 6 },
   kicker: {
-    color: "#087fba",
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.3,
@@ -453,42 +477,29 @@ const styles = StyleSheet.create({
     fontSize: 34,
     lineHeight: 41,
     fontWeight: "800",
-    letterSpacing: -0.9,
-    color: "#103c5b",
+    letterSpacing: -0.7,
   },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: "#52667a",
-  },
+  description: { fontSize: 15, lineHeight: 24 },
   fields: { gap: 15, marginTop: 14 },
   emailPill: {
-    backgroundColor: "#f7fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   forgot: { alignSelf: "flex-end" },
   link: {
-    color: "#075782",
     fontSize: 14,
     fontWeight: "700",
     paddingVertical: 6,
   },
   noticeBox: {
-    backgroundColor: "#f0fdf4",
     borderWidth: 1,
-    borderColor: "#bbf7d0",
-    borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  notice: { color: "#15803d", fontSize: 14, lineHeight: 21 },
+  notice: { fontSize: 14, lineHeight: 21 },
   switchDivider: {
     height: 1,
-    backgroundColor: "#dde7f0",
     marginTop: 16,
   },
   switchRow: {
@@ -498,51 +509,42 @@ const styles = StyleSheet.create({
     marginTop: 6,
     flexWrap: "wrap",
   },
-  resendRow: {
-    alignSelf: "center",
-  },
-  muted: { color: "#52667a", fontSize: 14 },
+  resendRow: { alignSelf: "center" },
+  muted: { fontSize: 14 },
   art: {
     flex: 1.05,
     margin: 20,
     minHeight: 620,
-    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#dde7f0",
     overflow: "hidden",
     justifyContent: "flex-end",
   },
-  artText: {
-    padding: 44,
-    gap: 14,
-  },
+  artText: { padding: 44, gap: 14 },
   artBadge: {
     flexDirection: "row",
     gap: 8,
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: "rgba(16,60,91,0.55)",
+    backgroundColor: "rgba(18, 24, 23, 0.62)",
     borderWidth: 1,
-    borderColor: "rgba(186,230,253,0.35)",
+    borderColor: "rgba(244, 189, 88, 0.45)",
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
   artBadgeText: {
-    color: "#e0f2fe",
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.1,
   },
   artTitle: {
-    color: "#ffffff",
     fontWeight: "800",
     fontSize: 38,
     lineHeight: 46,
-    letterSpacing: -0.9,
+    letterSpacing: -0.8,
   },
   artSubtitle: {
-    color: "#e2eef8",
+    color: "rgba(251, 244, 230, 0.88)",
     fontSize: 16,
     lineHeight: 25,
     maxWidth: 440,
@@ -551,20 +553,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.22)",
+    borderTopColor: "rgba(251, 244, 230, 0.24)",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     gap: 12,
   },
-  artLocation: {
-    color: "#ffffff",
-    fontWeight: "700",
-    fontSize: 14,
-  },
-  artProvince: {
-    color: "#bae6fd",
-    fontSize: 13,
-    fontWeight: "600",
-  },
+  artLocation: { fontWeight: "700", fontSize: 14 },
+  artProvince: { fontSize: 13, fontWeight: "600" },
 });

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import { api, operationKey } from "@/services/api";
 import { useMembership } from "@/context/membership";
+import { useTheme } from "@/context/theme";
 import { useResource } from "@/hooks/use-resource";
 import { computeMemberPrice, getTierPalette } from "@/services/monetization-helpers";
 import type { Booking, Offer, Review, Selection } from "@/services/types";
@@ -28,8 +29,9 @@ export function BookingForm({
   offer: Offer;
   current?: Booking;
 }) {
+  const { mode, tokens } = useTheme();
   const membership = useMembership();
-  const palette = getTierPalette(membership.tier);
+  const palette = getTierPalette(membership.tier, mode);
   const old = current?.itinerary.selection;
   const [now] = useState(() => Date.now());
   const [departure, setDeparture] = useState(old?.departure || "");
@@ -137,8 +139,17 @@ export function BookingForm({
       </View>
 
       {current && (
-        <View style={s.noticeBox}>
-          <Text style={ui.text}>
+        <View
+          style={[
+            s.noticeBox,
+            {
+              backgroundColor: tokens.surfaceAlt,
+              borderColor: tokens.border,
+              borderRadius: tokens.radiusMd,
+            },
+          ]}
+        >
+          <Text style={[ui.text, { color: tokens.ink }]}>
             Lịch hiện tại {serviceTime(current.itinerary.start)}. Số người được
             giữ nguyên {old?.guests}.{" "}
             {membership.waiveFirstRescheduleFee && current.revision === 1
@@ -156,7 +167,7 @@ export function BookingForm({
             backgroundColor: palette.cardBg,
             borderColor: palette.cardBorder,
             borderWidth: 1.5,
-            borderRadius: 14,
+            borderRadius: tokens.radiusMd,
             padding: 12,
           }}
         >
@@ -166,29 +177,38 @@ export function BookingForm({
         </View>
       )}
 
-      <View style={s.summaryStrip}>
-        <Text style={s.summaryEyebrow}>TÓM TẮT ĐẶT CHỖ</Text>
-        <Text style={s.summaryTitle}>{offer.name}</Text>
+      <View
+        style={[
+          s.summaryStrip,
+          {
+            backgroundColor: tokens.surfaceAlt,
+            borderColor: tokens.border,
+            borderRadius: tokens.radiusMd,
+          },
+        ]}
+      >
+        <Text style={[s.summaryEyebrow, { color: tokens.accent }]}>TÓM TẮT ĐẶT CHỖ</Text>
+        <Text style={[s.summaryTitle, { color: tokens.ink }]}>{offer.name}</Text>
         <View style={s.summaryRows}>
           <View style={s.summaryRow}>
-            <Text style={s.summaryKey}>Số khách</Text>
-            <Text style={s.summaryVal}>
+            <Text style={[s.summaryKey, { color: tokens.inkMuted }]}>Số khách</Text>
+            <Text style={[s.summaryVal, { color: tokens.ink }]}>
               {guestCount > 0 ? `${guestCount} khách` : "Chưa hợp lệ"}
             </Text>
           </View>
           {offer.kind === "TOUR" ? (
             <>
               <View style={s.summaryRow}>
-                <Text style={s.summaryKey}>Khởi hành</Text>
-                <Text style={s.summaryVal}>
+                <Text style={[s.summaryKey, { color: tokens.inkMuted }]}>Khởi hành</Text>
+                <Text style={[s.summaryVal, { color: tokens.ink }]}>
                   {selectedDeparture
                     ? serviceTime(selectedDeparture.start)
                     : "Chưa chọn lịch"}
                 </Text>
               </View>
               <View style={s.summaryRow}>
-                <Text style={s.summaryKey}>Ghế đã chọn</Text>
-                <Text style={s.summaryVal}>
+                <Text style={[s.summaryKey, { color: tokens.inkMuted }]}>Ghế đã chọn</Text>
+                <Text style={[s.summaryVal, { color: tokens.ink }]}>
                   {seats.length ? seats.join(", ") : "Chưa chọn"}
                 </Text>
               </View>
@@ -196,16 +216,16 @@ export function BookingForm({
           ) : (
             <>
               <View style={s.summaryRow}>
-                <Text style={s.summaryKey}>Lưu trú</Text>
-                <Text style={s.summaryVal}>
+                <Text style={[s.summaryKey, { color: tokens.inkMuted }]}>Lưu trú</Text>
+                <Text style={[s.summaryVal, { color: tokens.ink }]}>
                   {stayNights > 0
                     ? `${checkIn} → ${checkOut} (${stayNights} đêm)`
                     : "Chưa chọn ngày"}
                 </Text>
               </View>
               <View style={s.summaryRow}>
-                <Text style={s.summaryKey}>Phòng đã chọn</Text>
-                <Text style={s.summaryVal}>
+                <Text style={[s.summaryKey, { color: tokens.inkMuted }]}>Phòng đã chọn</Text>
+                <Text style={[s.summaryVal, { color: tokens.ink }]}>
                   {selectedRoomNumbers.length
                     ? `Phòng ${selectedRoomNumbers.join(", ")}`
                     : "Chưa chọn phòng"}
@@ -213,9 +233,9 @@ export function BookingForm({
               </View>
             </>
           )}
-          <View style={[s.summaryRow, s.summaryTotalRow]}>
-            <Text style={s.summaryTotalKey}>Tạm tính tham khảo</Text>
-            <Text style={s.summaryTotalVal}>
+          <View style={[s.summaryRow, s.summaryTotalRow, { borderTopColor: tokens.border }]}>
+            <Text style={[s.summaryTotalKey, { color: tokens.ink }]}>Tạm tính tham khảo</Text>
+            <Text style={[s.summaryTotalVal, { color: tokens.accent }]}>
               {estimatedSubtotal > 0
                 ? !current && membership.isPremium
                   ? `${money(computeMemberPrice(estimatedSubtotal, membership.discountPercent).memberPrice)} (${membership.badge})`
@@ -340,10 +360,21 @@ export function BookingForm({
             lượt xem lại.
           </Text>
           {offer.rooms?.map((room) => (
-            <View key={room.id} style={s.roomCard}>
+            <View
+              key={room.id}
+              style={[
+                s.roomCard,
+                {
+                  borderColor: room.id in roomGuests ? tokens.accent : tokens.border,
+                  backgroundColor: tokens.surface,
+                  borderRadius: tokens.radiusMd,
+                },
+              ]}
+            >
               <View style={ui.row}>
                 <Switch
                   value={room.id in roomGuests}
+                  trackColor={{ false: tokens.border, true: tokens.accent }}
                   disabled={
                     !validStay(checkIn, checkOut) || roomOccupied(room.id)
                   }
@@ -375,7 +406,7 @@ export function BookingForm({
                     });
                   }}
                 />
-                <Text style={[ui.text, { flex: 1 }]}>
+                <Text style={[ui.text, { flex: 1, color: tokens.ink }]}>
                   Phòng {room.number} · tối đa {room.maxGuests} khách ·{" "}
                   {!current && membership.isPremium
                     ? `${money(computeMemberPrice(room.price, membership.discountPercent).memberPrice)}/đêm (${membership.badge} -${membership.discountPercent}%, gốc ${money(room.price)})`
@@ -387,7 +418,7 @@ export function BookingForm({
                 </Text>
               </View>
               {room.id in roomGuests && (
-                <View style={s.roomExtra}>
+                <View style={[s.roomExtra, { borderTopColor: tokens.border }]}>
                   <Field
                     label={`Khách phòng ${room.number}`}
                     keyboardType="number-pad"
@@ -471,69 +502,19 @@ export function BookingForm({
 
 const s = StyleSheet.create({
   header: { gap: 4 },
-  noticeBox: {
-    padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#f7fafc",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-  },
-  summaryStrip: {
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: "#f7fafc",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    gap: 8,
-  },
-  summaryEyebrow: {
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 1.4,
-    color: "#087fba",
-  },
-  summaryTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#103c5b",
-  },
+  noticeBox: { padding: 14, borderWidth: 1 },
+  summaryStrip: { padding: 16, borderWidth: 1, gap: 8 },
+  summaryEyebrow: { fontSize: 10, fontWeight: "700", letterSpacing: 1.4 },
+  summaryTitle: { fontSize: 16, fontWeight: "700" },
   summaryRows: { gap: 6 },
-  summaryRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 12,
-  },
-  summaryKey: { fontSize: 13, color: "#52667a" },
-  summaryVal: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#103c5b",
-    textAlign: "right",
-    flexShrink: 1,
-  },
-  summaryTotalRow: {
-    marginTop: 4,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: "#dde7f0",
-  },
-  summaryTotalKey: { fontSize: 13, fontWeight: "700", color: "#103c5b" },
-  summaryTotalVal: { fontSize: 14, fontWeight: "800", color: "#075782" },
+  summaryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
+  summaryKey: { fontSize: 13 },
+  summaryVal: { fontSize: 13, fontWeight: "600", textAlign: "right", flexShrink: 1 },
+  summaryTotalRow: { marginTop: 4, paddingTop: 8, borderTopWidth: 1 },
+  summaryTotalKey: { fontSize: 13, fontWeight: "700" },
+  summaryTotalVal: { fontSize: 14, fontWeight: "800" },
   stepBlock: { gap: 12 },
   listGap: { gap: 8 },
-  roomCard: {
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    backgroundColor: "#ffffff",
-    gap: 12,
-  },
-  roomExtra: {
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: "#edf3f8",
-    gap: 10,
-  },
+  roomCard: { padding: 16, borderWidth: 1, gap: 12 },
+  roomExtra: { paddingTop: 12, borderTopWidth: 1, gap: 10 },
 });

@@ -2,6 +2,7 @@ import { HydrationSafeIonicon as Ionicons } from "@/components/hydration-safe-ic
 import { PinTabs } from "@/components/pin-ui";
 import {
   Action,
+  Card,
   ErrorText,
   Nav,
   Screen,
@@ -9,6 +10,7 @@ import {
   useAction,
 } from "@/components/ui";
 import { useAuth } from "@/context/auth";
+import { useTheme } from "@/context/theme";
 import { useRealtime } from "@/hooks/use-realtime";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/services/api";
@@ -24,6 +26,7 @@ import Animated, {
 
 export default function Notifications() {
   const { user } = useAuth();
+  const { tokens } = useTheme();
   const [filter, setFilter] = useState("all");
   const resource = useResource<Notification[]>(
     user ? `/notifications/${user.id}` : null,
@@ -52,7 +55,7 @@ export default function Notifications() {
   return (
     <Screen title="Thông báo" protected>
       <View style={styles.toolbarWrap}>
-        <Text style={ui.text}>
+        <Text style={[ui.text, { color: tokens.ink }]}>
           Cập nhật chuyến đi, tin nhắn và hoạt động cộng đồng của bạn.
         </Text>
         <View style={styles.toolbarRow}>
@@ -87,25 +90,33 @@ export default function Notifications() {
       />
 
       {resource.data && visible.length === 0 && (
-        <View style={styles.emptyBox}>
-          <Text style={ui.text}>Không có thông báo trong mục này.</Text>
+        <View style={{ width: "100%", maxWidth: 760, alignSelf: "center" }}>
+          <Card>
+            <Text style={[ui.text, { color: tokens.ink }]}>
+              Không có thông báo trong mục này.
+            </Text>
+          </Card>
         </View>
       )}
 
       {visible.map((item) => (
         <NotificationPanel key={item.id} item={item}>
-          <Text style={styles.messageBody}>{item.message}</Text>
+          <Text style={[styles.messageBody, { color: tokens.ink }]}>{item.message}</Text>
           <View style={styles.metaRow}>
             <View
               style={[
                 styles.statusBadge,
-                !item.isRead && styles.statusBadgeUnread,
+                {
+                  backgroundColor: item.isRead ? tokens.surfaceAlt : tokens.accentSoft,
+                  borderColor: item.isRead ? tokens.border : tokens.accent,
+                },
               ]}
             >
               <Text
                 style={[
                   styles.statusText,
-                  !item.isRead && styles.statusTextUnread,
+                  { color: item.isRead ? tokens.inkMuted : tokens.accent },
+                  !item.isRead && { fontWeight: "700" },
                 ]}
               >
                 {item.isRead ? "Đã đọc" : "Chưa đọc"}
@@ -164,11 +175,11 @@ export default function Notifications() {
   );
 }
 
-/** Presentation-only disclosure; read/delete mutations remain owned by the screen. */
 function NotificationPanel({
   item,
   children,
 }: PropsWithChildren<{ item: Notification }>) {
+  const { tokens } = useTheme();
   const [expanded, setExpanded] = useState(true);
   const [mounted, setMounted] = useState(true);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -195,7 +206,12 @@ function NotificationPanel({
       style={[
         ui.card,
         styles.panel,
-        item.isRead ? styles.panelRead : styles.panelUnread,
+        {
+          borderColor: item.isRead ? tokens.border : tokens.accent,
+          backgroundColor: item.isRead ? tokens.surface : tokens.surfaceAlt,
+          borderRadius: tokens.radiusLg,
+          shadowColor: tokens.night,
+        },
       ]}
     >
       <Pressable
@@ -211,7 +227,7 @@ function NotificationPanel({
         <View
           style={[
             styles.iconCircle,
-            item.isRead ? styles.iconCircleRead : styles.iconCircleUnread,
+            { backgroundColor: item.isRead ? tokens.surfaceAlt : tokens.accentSoft },
           ]}
         >
           <Ionicons
@@ -222,7 +238,7 @@ function NotificationPanel({
                   ? "calendar-outline"
                   : "notifications-outline"
             }
-            color="#087fba"
+            color={tokens.accent}
             size={18}
           />
         </View>
@@ -230,31 +246,31 @@ function NotificationPanel({
           <Text
             style={[
               styles.panelTitle,
-              { fontWeight: item.isRead ? "600" : "800" },
+              { color: tokens.ink, fontWeight: item.isRead ? "600" : "800" },
             ]}
           >
             {item.title}
           </Text>
-          <Text style={styles.timestamp}>
+          <Text style={[styles.timestamp, { color: tokens.inkMuted }]}>
             {new Date(item.createdAt).toLocaleString("vi-VN")}
           </Text>
         </View>
         {!item.isRead && (
-          <Text accessibilityLabel="Chưa đọc" style={styles.unreadDot}>
+          <Text accessibilityLabel="Chưa đọc" style={[styles.unreadDot, { color: tokens.accent }]}>
             ●
           </Text>
         )}
         <Ionicons
           name={expanded ? "chevron-up" : "chevron-down"}
           size={17}
-          color="#52667a"
+          color={tokens.inkMuted}
         />
       </Pressable>
       {mounted && (
         <Animated.View
           pointerEvents={expanded ? "auto" : "none"}
           aria-hidden={!expanded}
-          style={[styles.panelBody, fade]}
+          style={[styles.panelBody, { borderTopColor: tokens.border }, fade]}
         >
           {children}
         </Animated.View>
@@ -277,33 +293,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
-  emptyBox: {
-    width: "100%",
-    maxWidth: 760,
-    alignSelf: "center",
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 14,
-    padding: 20,
-  },
   panel: {
     width: "100%",
     maxWidth: 760,
     alignSelf: "center",
     padding: 18,
-    borderRadius: 14,
     gap: 10,
-    shadowOpacity: 0.03,
+    shadowOpacity: 0.04,
     shadowRadius: 10,
-  },
-  panelRead: {
-    borderColor: "#dde7f0",
-    backgroundColor: "#ffffff",
-  },
-  panelUnread: {
-    borderColor: "#8bc8e2",
-    backgroundColor: "#f3faff",
   },
   panelHeader: {
     flexDirection: "row",
@@ -319,37 +316,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  iconCircleRead: {
-    backgroundColor: "#f1f5f9",
-  },
-  iconCircleUnread: {
-    backgroundColor: "#ddf1fb",
-  },
-  panelTitle: {
-    fontSize: 15,
-    color: "#103c5b",
-    lineHeight: 21,
-  },
-  timestamp: {
-    color: "#52667a",
-    fontSize: 12,
-    fontVariant: ["tabular-nums"],
-  },
-  unreadDot: {
-    color: "#087fba",
-    fontSize: 12,
-  },
-  panelBody: {
-    gap: 10,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#e6eef6",
-  },
-  messageBody: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: "#334155",
-  },
+  panelTitle: { fontSize: 15, lineHeight: 21 },
+  timestamp: { fontSize: 12, fontVariant: ["tabular-nums"] },
+  unreadDot: { fontSize: 12 },
+  panelBody: { gap: 10, paddingTop: 10, borderTopWidth: 1 },
+  messageBody: { fontSize: 15, lineHeight: 23 },
   metaRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -361,26 +332,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    backgroundColor: "#f1f5f9",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
-  statusBadgeUnread: {
-    backgroundColor: "#e6f4fb",
-    borderColor: "#bae6fd",
-  },
-  statusText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#52667a",
-  },
-  statusTextUnread: {
-    color: "#075782",
-    fontWeight: "700",
-  },
-  panelActions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
+  statusText: { fontSize: 12, fontWeight: "600" },
+  panelActions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
 });

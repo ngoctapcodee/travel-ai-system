@@ -8,11 +8,12 @@ import { BookingForm } from "@/components/booking-form";
 import { Card, ErrorText, money, Nav, Screen, ui } from "@/components/ui";
 import { useAuth } from "@/context/auth";
 import { useMembership } from "@/context/membership";
+import { useTheme } from "@/context/theme";
 import { useResource } from "@/hooks/use-resource";
 import { useHydrated } from "@/hooks/use-hydrated";
 import {
-  MONETIZATION_ACCENTS,
   computeMemberPrice,
+  getMonetizationAccents,
   getTierPalette,
   vipTeaserPrice,
 } from "@/services/monetization-helpers";
@@ -21,8 +22,10 @@ import type { CatalogItem, Offer, Place } from "@/services/types";
 export function CatalogDetail({ kind }: { kind: "tours" | "hotels" }) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const { mode, tokens } = useTheme();
   const membership = useMembership();
-  const palette = getTierPalette(membership.tier);
+  const palette = getTierPalette(membership.tier, mode);
+  const accents = getMonetizationAccents(mode);
   const { width } = useWindowDimensions();
   const hydrated = useHydrated();
   const wide = hydrated && width >= 920;
@@ -61,10 +64,12 @@ export function CatalogDetail({ kind }: { kind: "tours" | "hotels" }) {
               height={wide ? 360 : 260}
             />
             {!!item.data?.location && (
-              <Text style={s.locationLine}>{item.data.location}</Text>
+              <Text style={[s.locationLine, { color: tokens.accent }]}>
+                {item.data.location}
+              </Text>
             )}
             {!!item.data?.description && (
-              <Text style={ui.text}>{item.data.description}</Text>
+              <Text style={[ui.text, { color: tokens.ink }]}>{item.data.description}</Text>
             )}
             {item.data?.price != null && (() => {
               const pricing = computeMemberPrice(item.data.price, membership.discountPercent);
@@ -76,7 +81,7 @@ export function CatalogDetail({ kind }: { kind: "tours" | "hotels" }) {
                       backgroundColor: palette.cardBg,
                       borderColor: palette.cardBorder,
                       borderWidth: 2,
-                      borderRadius: 18,
+                      borderRadius: tokens.radiusLg,
                       padding: 16,
                       gap: 8,
                     }}
@@ -98,20 +103,20 @@ export function CatalogDetail({ kind }: { kind: "tours" | "hotels" }) {
                       </View>
                       <View
                         style={{
-                          backgroundColor: MONETIZATION_ACCENTS.savingsBg,
-                          borderColor: MONETIZATION_ACCENTS.savingsBorder,
+                          backgroundColor: accents.savingsBg,
+                          borderColor: accents.savingsBorder,
                           borderWidth: 1,
                           paddingHorizontal: 10,
                           paddingVertical: 4,
                           borderRadius: 999,
                         }}
                       >
-                        <Text style={{ color: MONETIZATION_ACCENTS.savingsText, fontSize: 12, fontWeight: "800" }}>
+                        <Text style={{ color: accents.savingsText, fontSize: 12, fontWeight: "800" }}>
                           Tiết kiệm {money(pricing.savedAmount)} (-{membership.discountPercent}%)
                         </Text>
                       </View>
                     </View>
-                    <Text style={{ color: "#64748b", fontSize: 14, textDecorationLine: "line-through", fontWeight: "600" }}>
+                    <Text style={{ color: tokens.inkMuted, fontSize: 14, textDecorationLine: "line-through", fontWeight: "600" }}>
                       Giá niêm yết: {money(pricing.originalPrice)}
                     </Text>
                     <Text style={{ color: palette.priceText, fontSize: 20, fontWeight: "900" }}>
@@ -127,9 +132,20 @@ export function CatalogDetail({ kind }: { kind: "tours" | "hotels" }) {
               );
             })()}
             {!!offer?.promotion && (
-              <View style={s.promoBox}>
-                <Text style={s.promoEyebrow}>ƯU ĐÃI ĐANG ÁP DỤNG</Text>
-                <Text style={s.promoText}>
+              <View
+                style={[
+                  s.promoBox,
+                  {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
+                <Text style={[s.promoEyebrow, { color: tokens.accent }]}>
+                  ƯU ĐÃI ĐANG ÁP DỤNG
+                </Text>
+                <Text style={[s.promoText, { color: tokens.ink }]}>
                   Ưu đãi giảm {offer.promotion.percent}% cho ngày sử dụng từ{" "}
                   {offer.promotion.from} đến {offer.promotion.through} ·
                   SIMULATED. Tổng chính xác được xác nhận khi chọn lịch.
@@ -137,7 +153,7 @@ export function CatalogDetail({ kind }: { kind: "tours" | "hotels" }) {
               </View>
             )}
             {!!item.data?.location && (
-              <View style={s.actionBar}>
+              <View style={[s.actionBar, { borderTopColor: tokens.border }]}>
                 <MapsLink
                   destination={`${item.data.name}, ${item.data.location}`}
                 />
@@ -153,9 +169,9 @@ export function CatalogDetail({ kind }: { kind: "tours" | "hotels" }) {
         <View style={[s.bookingCol, wide && s.bookingColWide]}>
           {!user ? (
             <Card>
-              <Text style={ui.eyebrow}>ĐẶT CHỖ TRỰC TUYẾN</Text>
-              <Text style={ui.heading}>Sẵn sàng khởi hành</Text>
-              <Text style={ui.muted}>
+              <Text style={[ui.eyebrow, { color: tokens.accent }]}>ĐẶT CHỖ TRỰC TUYẾN</Text>
+              <Text style={[ui.heading, { color: tokens.ink }]}>Sẵn sàng khởi hành</Text>
+              <Text style={[ui.muted, { color: tokens.inkMuted }]}>
                 Đăng nhập tài khoản TravelAI để kiểm tra chỗ trống theo thời
                 gian thực, giữ chỗ và xác nhận thanh toán SIMULATED.
               </Text>
@@ -166,8 +182,8 @@ export function CatalogDetail({ kind }: { kind: "tours" | "hotels" }) {
           ) : (
             !offers.loading && (
               <Card>
-                <Text style={ui.eyebrow}>TRẠNG THÁI MỞ BÁN</Text>
-                <Text style={ui.text}>
+                <Text style={[ui.eyebrow, { color: tokens.accent }]}>TRẠNG THÁI MỞ BÁN</Text>
+                <Text style={[ui.text, { color: tokens.ink }]}>
                   Dịch vụ chưa có lịch bán và chính sách được cấu hình. Vui lòng
                   quay lại khi quản trị viên công bố.
                 </Text>
@@ -190,32 +206,25 @@ const s = StyleSheet.create({
   locationLine: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#075782",
     letterSpacing: 0.2,
   },
   promoBox: {
     padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#f0f7fc",
     borderWidth: 1,
-    borderColor: "#bae6fd",
     gap: 4,
   },
   promoEyebrow: {
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1.4,
-    color: "#087fba",
   },
   promoText: {
     fontSize: 14,
     lineHeight: 22,
-    color: "#075782",
     fontWeight: "700",
   },
   actionBar: {
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#edf3f8",
   },
 });

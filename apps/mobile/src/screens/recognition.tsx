@@ -11,6 +11,7 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Switch,
@@ -24,6 +25,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CapturePhoto } from "@/components/capture-photo";
 import { LiveScan } from "@/components/live-scan";
+import { useTheme } from "@/context/theme";
 import { recognizeImage, type RecognitionResult } from "@/services/recognition";
 import { searchPlaces } from "@/services/place-search";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -31,6 +33,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 export default function RecognitionScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const { tokens } = useTheme();
   const hydrated = useHydrated();
   const wide = hydrated && width >= 900;
   const compact = !hydrated || width < 600;
@@ -86,7 +89,6 @@ export default function RecognitionScreen() {
 
   async function prepareImage(imageUri: string, imageWidth: number, imageHeight: number) {
     const asset = { uri: imageUri, width: imageWidth, height: imageHeight };
-    // Normalize HEIC and other phone formats to the server's supported JPEG format.
     const context = ImageManipulator.manipulate(asset.uri);
     if (Math.max(asset.width, asset.height) > 1600) {
       context.resize(
@@ -205,9 +207,25 @@ export default function RecognitionScreen() {
     if (!value) pending.current?.abort();
   }
 
+  const displayFont =
+    Platform.OS === "web"
+      ? ({ fontFamily: "var(--font-display)" } as unknown as object)
+      : null;
+
+  const secondaryStyle = {
+    backgroundColor: tokens.surfaceAlt,
+    borderColor: tokens.border,
+    borderRadius: tokens.radiusMd,
+  };
+  const secondaryFullStyle = {
+    backgroundColor: tokens.surface,
+    borderColor: tokens.border,
+    borderRadius: tokens.radiusMd,
+  };
+
   return (
     <MotionScroll
-      style={styles.screen}
+      style={[styles.screen, { backgroundColor: tokens.bg }]}
       contentContainerStyle={[
         styles.content,
         compact && styles.contentCompact,
@@ -215,17 +233,35 @@ export default function RecognitionScreen() {
       ]}
     >
       <MotionEntry section="detection-intro">
-        <View style={styles.hero}>
+        <View style={[styles.hero, { borderBottomColor: tokens.border }]}>
           <View style={styles.heroHeaderRow}>
-            <View style={styles.heroIcon}>
-              <Ionicons name="sparkles-outline" size={22} color="#087fba" />
+            <View
+              style={[
+                styles.heroIcon,
+                {
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.border,
+                  borderRadius: tokens.radiusMd,
+                },
+              ]}
+            >
+              <Ionicons name="sparkles-outline" size={22} color={tokens.accent} />
             </View>
-            <Text style={styles.eyebrow}>TRÍ TUỆ NHÂN TẠO · THỊ GIÁC ĐỊA DANH</Text>
+            <Text style={[styles.eyebrow, { color: tokens.accent }]}>
+              TRÍ TUỆ NHÂN TẠO · THỊ GIÁC ĐỊA DANH
+            </Text>
           </View>
-          <Text style={[styles.heading, compact && styles.headingCompact]}>
+          <Text
+            style={[
+              styles.heading,
+              { color: tokens.ink },
+              displayFont,
+              compact && styles.headingCompact,
+            ]}
+          >
             Khám phá qua hình ảnh
           </Text>
-          <Text style={styles.body}>
+          <Text style={[styles.body, { color: tokens.inkMuted }]}>
             Một bức ảnh có thể mở ra cả hành trình. Chọn ảnh hoặc chụp một địa
             điểm để TravelAI giúp bạn khám phá.
           </Text>
@@ -235,35 +271,63 @@ export default function RecognitionScreen() {
       <View style={[styles.studioGrid, wide && styles.studioGridWide]}>
         <View style={styles.studioCol}>
           <MotionEntry section="detection-upload">
-            <View style={styles.upload}>
-              <View style={styles.uploadBadge}>
-                <Ionicons name="images-outline" size={28} color="#087fba" />
+            <View
+              style={[
+                styles.upload,
+                {
+                  borderColor: tokens.border,
+                  backgroundColor: tokens.surface,
+                  borderRadius: tokens.radiusLg,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.uploadBadge,
+                  {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.border,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
+                <Ionicons name="images-outline" size={28} color={tokens.accent} />
               </View>
-              <Text style={styles.title}>Bắt đầu với một bức ảnh</Text>
-              <Text style={styles.helper}>
+              <Text style={[styles.title, { color: tokens.ink }, displayFont]}>
+                Bắt đầu với một bức ảnh
+              </Text>
+              <Text style={[styles.helper, { color: tokens.inkMuted }]}>
                 Ảnh địa danh, thiên nhiên, món ăn hoặc vật phẩm văn hóa
               </Text>
               <View style={styles.actions}>
                 <Pressable
                   accessibilityRole="button"
-                  style={styles.primary}
+                  style={[
+                    styles.primary,
+                    { backgroundColor: tokens.accent, borderRadius: tokens.radiusMd },
+                    busy && { opacity: 0.45 },
+                  ]}
                   disabled={busy}
                   onPress={() => chooseImage()}
                 >
-                  <Ionicons name="image-outline" size={18} color="#ffffff" />
-                  <Text style={styles.primaryText}>Chọn ảnh từ thiết bị</Text>
+                  <Ionicons name="image-outline" size={18} color={tokens.onAccent} />
+                  <Text style={[styles.primaryText, { color: tokens.onAccent }]}>
+                    Chọn ảnh từ thiết bị
+                  </Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
-                  style={styles.secondary}
+                  style={[styles.secondary, secondaryStyle, busy && { opacity: 0.45 }]}
                   disabled={busy}
                   onPress={() => {
                     setShowLiveScan(false);
                     setShowCamera(true);
                   }}
                 >
-                  <Ionicons name="camera-outline" size={18} color="#075782" />
-                  <Text style={styles.secondaryText}>Mở camera chụp ngay</Text>
+                  <Ionicons name="camera-outline" size={18} color={tokens.ink} />
+                  <Text style={[styles.secondaryText, { color: tokens.ink }]}>
+                    Mở camera chụp ngay
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -278,11 +342,11 @@ export default function RecognitionScreen() {
 
           <Pressable
             accessibilityRole="button"
-            style={styles.secondaryFull}
+            style={[styles.secondaryFull, secondaryFullStyle]}
             onPress={() => setShowLiveScan(!showLiveScan)}
           >
-            <Ionicons name="scan-outline" size={18} color="#075782" />
-            <Text style={styles.secondaryText}>
+            <Ionicons name="scan-outline" size={18} color={tokens.accent} />
+            <Text style={[styles.secondaryText, { color: tokens.ink }]}>
               {showLiveScan ? "Đóng quét camera" : "Quét camera trực tiếp"}
             </Text>
           </Pressable>
@@ -290,39 +354,68 @@ export default function RecognitionScreen() {
         </View>
 
         <View style={styles.studioCol}>
-          <View style={styles.panel}>
-            <Text style={styles.panelEyebrow}>XEM TRƯỚC & XÁC NHẬN QUYỀN RIÊNG TƯ</Text>
+          <View
+            style={[
+              styles.panel,
+              {
+                backgroundColor: tokens.surface,
+                borderColor: tokens.border,
+                borderRadius: tokens.radiusLg,
+              },
+            ]}
+          >
+            <Text style={[styles.panelEyebrow, { color: tokens.accent }]}>
+              XEM TRƯỚC & XÁC NHẬN QUYỀN RIÊNG TƯ
+            </Text>
             {uri ? (
               <>
                 <Image
                   source={{ uri }}
                   contentFit="contain"
-                  style={styles.preview}
+                  style={[
+                    styles.preview,
+                    {
+                      backgroundColor: tokens.surfaceAlt,
+                      borderRadius: tokens.radiusMd,
+                    },
+                  ]}
                   accessibilityLabel="Ảnh đã chọn để nhận diện"
                 />
-                <View style={styles.divider} />
+                <View style={[styles.divider, { backgroundColor: tokens.border }]} />
                 <View style={styles.permission}>
                   <Switch
                     value={consent}
                     onValueChange={changeConsent}
+                    trackColor={{ false: tokens.border, true: tokens.accent }}
                     accessibilityLabel="Đồng ý gửi ảnh đến Google Cloud Vision"
                   />
-                  <Text style={styles.permissionText}>
+                  <Text style={[styles.permissionText, { color: tokens.ink }]}>
                     Tôi đồng ý gửi ảnh này đến Google Cloud Vision để nhận diện
                     và xác nhận ảnh không chứa dữ liệu cá nhân hoặc riêng tư.
                   </Text>
                 </View>
               </>
             ) : (
-              <View style={styles.guideBox}>
-                <Text style={styles.guideTitle}>Quy trình nhận diện minh bạch</Text>
-                <Text style={styles.guideStep}>
+              <View
+                style={[
+                  styles.guideBox,
+                  {
+                    backgroundColor: tokens.surfaceAlt,
+                    borderColor: tokens.border,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
+                <Text style={[styles.guideTitle, { color: tokens.ink }, displayFont]}>
+                  Quy trình nhận diện minh bạch
+                </Text>
+                <Text style={[styles.guideStep, { color: tokens.inkMuted }]}>
                   1. Chọn ảnh sẵn có hoặc kích hoạt camera khi bạn chủ động cho phép.
                 </Text>
-                <Text style={styles.guideStep}>
+                <Text style={[styles.guideStep, { color: tokens.inkMuted }]}>
                   2. Xem lại ảnh và bật xác nhận gửi tới Google Cloud Vision.
                 </Text>
-                <Text style={styles.guideStep}>
+                <Text style={[styles.guideStep, { color: tokens.inkMuted }]}>
                   3. Xem độ tin cậy, nguồn tham khảo và kết nối điểm đến TravelAI.
                 </Text>
               </View>
@@ -331,17 +424,28 @@ export default function RecognitionScreen() {
               accessibilityRole="button"
               style={[
                 styles.primary,
+                { backgroundColor: tokens.accent, borderRadius: tokens.radiusMd },
                 (!uri || !consent || busy) && { opacity: 0.45 },
               ]}
               disabled={!uri || !consent || busy}
               onPress={recognize}
             >
-              <Ionicons name="sparkles-outline" size={18} color="#ffffff" />
-              <Text style={styles.primaryText}>Phân tích hình ảnh</Text>
+              <Ionicons name="sparkles-outline" size={18} color={tokens.onAccent} />
+              <Text style={[styles.primaryText, { color: tokens.onAccent }]}>
+                Phân tích hình ảnh
+              </Text>
             </Pressable>
-            {busy && <ActivityIndicator color="#087fba" accessibilityLabel="Đang xử lý ảnh" />}
+            {busy && (
+              <ActivityIndicator
+                color={tokens.accent}
+                accessibilityLabel="Đang xử lý ảnh"
+              />
+            )}
             {!!error && (
-              <Text accessibilityRole="alert" style={styles.error}>
+              <Text
+                accessibilityRole="alert"
+                style={[styles.error, { color: tokens.danger }]}
+              >
                 {error}
               </Text>
             )}
@@ -350,10 +454,28 @@ export default function RecognitionScreen() {
       </View>
 
       {result && (
-        <View style={styles.result}>
+        <View
+          style={[
+            styles.result,
+            {
+              backgroundColor: tokens.surface,
+              borderColor: tokens.border,
+              borderRadius: tokens.radiusLg,
+            },
+          ]}
+        >
           <View style={styles.resultTop}>
-            <View style={styles.statusPill}>
-              <Text style={styles.status}>
+            <View
+              style={[
+                styles.statusPill,
+                {
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accent,
+                  borderRadius: tokens.radiusSm,
+                },
+              ]}
+            >
+              <Text style={[styles.status, { color: tokens.accent }]}>
                 {result.recognitionStatus === "identified"
                   ? "Đã nhận diện"
                   : result.recognitionStatus === "predicted"
@@ -361,68 +483,86 @@ export default function RecognitionScreen() {
                     : "Chưa xác định"}
               </Text>
             </View>
-            <Text style={styles.provenance}>Nguồn xử lý {result.engine}</Text>
+            <Text style={[styles.provenance, { color: tokens.inkMuted }]}>
+              Nguồn xử lý {result.engine}
+            </Text>
           </View>
-          <Text style={styles.resultTitle}>
+          <Text style={[styles.resultTitle, { color: tokens.ink }, displayFont]}>
             {result.displayName ||
               result.name ||
               "Chưa xác định được đối tượng"}
           </Text>
-          {!!result.description && <Text style={styles.body}>{result.description}</Text>}
-          {!!result.reason && <Text style={styles.mutedBody}>{result.reason}</Text>}
+          {!!result.description && (
+            <Text style={[styles.body, { color: tokens.ink }]}>{result.description}</Text>
+          )}
+          {!!result.reason && (
+            <Text style={[styles.mutedBody, { color: tokens.inkMuted }]}>
+              {result.reason}
+            </Text>
+          )}
 
           {!!result.labels?.length && (
             <View style={styles.tagWrap}>
               {result.labels.map((label) => (
-                <View key={label} style={styles.tag}>
-                  <Text style={styles.tagText}>{label}</Text>
+                <View
+                  key={label}
+                  style={[
+                    styles.tag,
+                    {
+                      backgroundColor: tokens.surfaceAlt,
+                      borderColor: tokens.border,
+                      borderRadius: tokens.radiusSm,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.tagText, { color: tokens.ink }]}>{label}</Text>
                 </View>
               ))}
             </View>
           )}
 
           {!!result.objects?.length && (
-            <Text style={styles.mutedBody}>
+            <Text style={[styles.mutedBody, { color: tokens.inkMuted }]}>
               Đối tượng quan sát {result.objects.join(", ")}
             </Text>
           )}
           {!!result.ocrText && (
-            <Text selectable style={styles.mutedBody}>
+            <Text selectable style={[styles.mutedBody, { color: tokens.inkMuted }]}>
               Văn bản trong ảnh {result.ocrText}
             </Text>
           )}
           {result.coordinates && (
-            <Text selectable style={styles.mutedBody}>
+            <Text selectable style={[styles.mutedBody, { color: tokens.inkMuted }]}>
               Vị trí {result.coordinates.latitude},{" "}
               {result.coordinates.longitude}
             </Text>
           )}
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: tokens.border }]} />
 
           <View style={styles.actions}>
             {result.knowledgeUrl?.startsWith("https://") && (
               <Pressable
                 accessibilityRole="link"
-                style={styles.secondary}
+                style={[styles.secondary, secondaryStyle]}
                 onPress={() => {
                   void Linking.openURL(result.knowledgeUrl!).catch(() =>
                     setError("Không mở được liên kết tham khảo."),
                   );
                 }}
               >
-                <Text style={styles.secondaryText}>
+                <Text style={[styles.secondaryText, { color: tokens.ink }]}>
                   Đọc nguồn {result.knowledgeSource || "tham khảo"} →
                 </Text>
               </Pressable>
             )}
             <Pressable
               accessibilityRole="button"
-              style={styles.secondary}
+              style={[styles.secondary, secondaryStyle]}
               disabled={placesBusy}
               onPress={() => void openPlacePicker()}
             >
-              <Text style={styles.secondaryText}>
+              <Text style={[styles.secondaryText, { color: tokens.ink }]}>
                 {manualOpen
                   ? "Tải lại danh mục địa điểm"
                   : "Chọn hoặc xác nhận địa điểm"}
@@ -431,14 +571,25 @@ export default function RecognitionScreen() {
           </View>
 
           {!!matchedPlace && (
-            <View style={styles.matchBanner}>
-              <Text style={styles.panelEyebrow}>ĐIỂM ĐẾN KHỚP TRONG HỆ THỐNG</Text>
+            <View
+              style={[
+                styles.matchBanner,
+                {
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accent,
+                  borderRadius: tokens.radiusMd,
+                },
+              ]}
+            >
+              <Text style={[styles.panelEyebrow, { color: tokens.accent }]}>
+                ĐIỂM ĐẾN KHỚP TRONG HỆ THỐNG
+              </Text>
               <Link
                 href={{
                   pathname: "/destination/[id]",
                   params: { id: String(matchedPlace.id) },
                 }}
-                style={styles.matchLink}
+                style={[styles.matchLink, { color: tokens.accent }]}
               >
                 Xác nhận {matchedPlace.name} và xem dịch vụ →
               </Link>
@@ -446,8 +597,8 @@ export default function RecognitionScreen() {
           )}
 
           {manualOpen && (
-            <View style={styles.picker}>
-              <Text style={styles.mutedBody}>
+            <View style={[styles.picker, { borderTopColor: tokens.border }]}>
+              <Text style={[styles.mutedBody, { color: tokens.inkMuted }]}>
                 Tìm và chọn đúng địa điểm trong danh mục để xem tour, khách sạn
                 cùng tỉnh.
               </Text>
@@ -459,24 +610,35 @@ export default function RecognitionScreen() {
                   setSelectedPlace(null);
                 }}
                 placeholder="Ví dụ: Chợ Bến Thành"
-                placeholderTextColor="#64748b"
-                style={styles.input}
+                placeholderTextColor={tokens.inkMuted}
+                style={[
+                  styles.input,
+                  {
+                    borderColor: tokens.border,
+                    backgroundColor: tokens.surface,
+                    color: tokens.ink,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
               />
               {placesBusy && (
                 <ActivityIndicator
-                  color="#087fba"
+                  color={tokens.accent}
                   accessibilityLabel="Đang tải danh mục địa điểm"
                 />
               )}
               {!!placeError && (
-                <Text accessibilityRole="alert" style={styles.error}>
+                <Text
+                  accessibilityRole="alert"
+                  style={[styles.error, { color: tokens.danger }]}
+                >
                   {placeError}
                 </Text>
               )}
               {places &&
                 placeQuery.trim().length >= 2 &&
                 searchPlaces(places, placeQuery).length === 0 && (
-                  <Text style={styles.mutedBody}>
+                  <Text style={[styles.mutedBody, { color: tokens.inkMuted }]}>
                     Chưa tìm thấy địa điểm trong danh mục. Hãy thử tên khác.
                   </Text>
                 )}
@@ -489,10 +651,18 @@ export default function RecognitionScreen() {
                     onPress={() => setSelectedPlace(place)}
                     style={[
                       styles.placeOption,
-                      selectedPlace?.id === place.id && styles.placeSelected,
+                      {
+                        borderColor: tokens.border,
+                        backgroundColor: tokens.surfaceAlt,
+                        borderRadius: tokens.radiusMd,
+                      },
+                      selectedPlace?.id === place.id && {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accent,
+                      },
                     ]}
                   >
-                    <Text style={styles.secondaryText}>
+                    <Text style={[styles.secondaryText, { color: tokens.ink }]}>
                       {place.name}
                       {place.province ? ` · ${place.province}` : ""}
                     </Text>
@@ -504,7 +674,7 @@ export default function RecognitionScreen() {
                     pathname: "/destination/[id]",
                     params: { id: String(selectedPlace.id) },
                   }}
-                  style={styles.matchLink}
+                  style={[styles.matchLink, { color: tokens.accent }]}
                 >
                   Xác nhận {selectedPlace.name} và xem dịch vụ →
                 </Link>
@@ -518,7 +688,7 @@ export default function RecognitionScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f7fafc" },
+  screen: { flex: 1 },
   content: {
     paddingHorizontal: 28,
     gap: 24,
@@ -531,7 +701,6 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
   },
   heroHeaderRow: {
     flexDirection: "row",
@@ -541,15 +710,11 @@ const styles = StyleSheet.create({
   heroIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: "#f0f7fc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
     alignItems: "center",
     justifyContent: "center",
   },
   eyebrow: {
-    color: "#087fba",
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1.5,
@@ -558,19 +723,17 @@ const styles = StyleSheet.create({
     fontSize: 34,
     lineHeight: 42,
     fontWeight: "800",
-    letterSpacing: -0.9,
-    color: "#103c5b",
+    letterSpacing: -0.7,
   },
   headingCompact: { fontSize: 27, lineHeight: 34 },
   title: {
     fontSize: 20,
     lineHeight: 28,
     fontWeight: "700",
-    color: "#103c5b",
     textAlign: "center",
   },
-  body: { fontSize: 15, lineHeight: 25, color: "#334155" },
-  mutedBody: { fontSize: 14, lineHeight: 22, color: "#52667a" },
+  body: { fontSize: 15, lineHeight: 25 },
+  mutedBody: { fontSize: 14, lineHeight: 22 },
   studioGrid: { gap: 20 },
   studioGridWide: { flexDirection: "row", alignItems: "flex-start" },
   studioCol: { flex: 1, minWidth: 0, gap: 16 },
@@ -580,22 +743,15 @@ const styles = StyleSheet.create({
     padding: 28,
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: "#cbd9e6",
-    borderRadius: 14,
-    backgroundColor: "#ffffff",
   },
   uploadBadge: {
     width: 56,
     height: 56,
-    borderRadius: 14,
-    backgroundColor: "#f0f7fc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
     alignItems: "center",
     justifyContent: "center",
   },
   helper: {
-    color: "#52667a",
     fontSize: 14,
     textAlign: "center",
     lineHeight: 22,
@@ -607,54 +763,42 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   primary: {
-    minHeight: 48,
-    borderRadius: 12,
-    paddingHorizontal: 18,
+    minHeight: 46,
+    paddingHorizontal: 20,
     paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#087fba",
   },
-  primaryText: { color: "#ffffff", fontWeight: "700", fontSize: 14 },
+  primaryText: { fontWeight: "700", fontSize: 14 },
   secondary: {
-    minHeight: 48,
-    borderRadius: 12,
+    minHeight: 46,
     paddingHorizontal: 18,
     paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#f7fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
   secondaryFull: {
-    minHeight: 48,
-    borderRadius: 12,
+    minHeight: 46,
     paddingHorizontal: 18,
     paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#ffffff",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
-  secondaryText: { color: "#075782", fontWeight: "700", fontSize: 14 },
+  secondaryText: { fontWeight: "700", fontSize: 14 },
   panel: {
     padding: 24,
-    backgroundColor: "#ffffff",
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 14,
     gap: 16,
   },
   panelEyebrow: {
-    color: "#52667a",
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1.3,
@@ -662,28 +806,20 @@ const styles = StyleSheet.create({
   preview: {
     width: "100%",
     height: 260,
-    borderRadius: 12,
-    backgroundColor: "#f0f4f8",
   },
-  divider: { height: 1, backgroundColor: "#dde7f0", width: "100%" },
+  divider: { height: 1, width: "100%" },
   permission: { flexDirection: "row", alignItems: "center", gap: 12 },
-  permissionText: { flex: 1, color: "#334155", fontSize: 14, lineHeight: 22 },
+  permissionText: { flex: 1, fontSize: 14, lineHeight: 22 },
   guideBox: {
     padding: 18,
-    borderRadius: 12,
-    backgroundColor: "#f7fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
     gap: 8,
   },
-  guideTitle: { fontSize: 16, fontWeight: "700", color: "#103c5b" },
-  guideStep: { fontSize: 14, lineHeight: 21, color: "#52667a" },
+  guideTitle: { fontSize: 16, fontWeight: "700" },
+  guideStep: { fontSize: 14, lineHeight: 21 },
   result: {
     padding: 24,
-    backgroundColor: "#ffffff",
-    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#dde7f0",
     gap: 14,
   },
   resultTop: {
@@ -696,64 +832,42 @@ const styles = StyleSheet.create({
   statusPill: {
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: "#f0f7fc",
     borderWidth: 1,
-    borderColor: "#bae6fd",
   },
-  status: { color: "#075782", fontSize: 12, fontWeight: "700" },
-  provenance: { color: "#52667a", fontSize: 12, fontWeight: "600" },
+  status: { fontSize: 12, fontWeight: "700" },
+  provenance: { fontSize: 12, fontWeight: "600" },
   resultTitle: {
     fontSize: 24,
     lineHeight: 32,
     fontWeight: "800",
-    color: "#103c5b",
     letterSpacing: -0.4,
   },
   tagWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tag: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: "#f7fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
-  tagText: { fontSize: 12, color: "#334155", fontWeight: "600" },
+  tagText: { fontSize: 12, fontWeight: "600" },
   matchBanner: {
     padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#f0f7fc",
     borderWidth: 1,
-    borderColor: "#bae6fd",
     gap: 6,
   },
-  matchLink: { color: "#075782", fontSize: 15, fontWeight: "700" },
+  matchLink: { fontSize: 15, fontWeight: "700" },
   picker: {
     gap: 10,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#dde7f0",
   },
   input: {
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
     padding: 12,
     minHeight: 46,
-    color: "#103c5b",
-    backgroundColor: "#ffffff",
   },
   placeOption: {
     padding: 12,
-    borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    backgroundColor: "#f7fafc",
   },
-  placeSelected: {
-    backgroundColor: "#f0f7fc",
-    borderColor: "#087fba",
-  },
-  error: { color: "#b91c1c", fontSize: 14, lineHeight: 22 },
+  error: { fontSize: 14, lineHeight: 22 },
 });

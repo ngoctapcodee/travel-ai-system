@@ -16,11 +16,12 @@ import {
 } from "@/components/ui";
 import { useAuth } from "@/context/auth";
 import { useMembership } from "@/context/membership";
+import { useTheme } from "@/context/theme";
 import { useRealtime } from "@/hooks/use-realtime";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/services/api";
 import {
-  MONETIZATION_ACCENTS,
+  getMonetizationAccents,
   getTierPalette,
 } from "@/services/monetization-helpers";
 import type { Bank, Booking, MonetizationSummary, Post, User } from "@/services/types";
@@ -29,9 +30,11 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+
 function ProfileEditor({ user }: { user: User }) {
   const auth = useAuth();
+  const { tokens } = useTheme();
   const action = useAction();
   const [name, setName] = useState(user.name);
   const [bio, setBio] = useState(user.bio);
@@ -39,15 +42,15 @@ function ProfileEditor({ user }: { user: User }) {
   const [saved, setSaved] = useState(false);
   return (
     <Card>
-      <Text style={styles.kicker}>CẬP NHẬT HỒ SƠ</Text>
-      <Text style={ui.heading}>Thông tin cá nhân</Text>
+      <Text style={[styles.kicker, { color: tokens.accent }]}>CẬP NHẬT HỒ SƠ</Text>
+      <Text style={[ui.heading, { color: tokens.ink }]}>Thông tin cá nhân</Text>
       <Field label="Tên" value={name} onChangeText={setName} />
       <Field label="Giới thiệu" multiline value={bio} onChangeText={setBio} />
       <View style={styles.avatarEditorRow}>
         {!!avatar && (
           <Image
             source={{ uri: avatar }}
-            style={styles.editorAvatar}
+            style={[styles.editorAvatar, { borderColor: tokens.border }]}
             contentFit="cover"
           />
         )}
@@ -82,8 +85,17 @@ function ProfileEditor({ user }: { user: User }) {
       </View>
       <ErrorText message={action.error} />
       {saved && (
-        <View style={styles.savedBox}>
-          <Text style={styles.savedText}>Đã lưu hồ sơ.</Text>
+        <View
+          style={[
+            styles.savedBox,
+            {
+              backgroundColor: tokens.successSoft,
+              borderColor: tokens.success,
+              borderRadius: tokens.radiusSm,
+            },
+          ]}
+        >
+          <Text style={[styles.savedText, { color: tokens.success }]}>Đã lưu hồ sơ.</Text>
         </View>
       )}
       <Action
@@ -117,8 +129,10 @@ interface LegacyBooking {
 
 export default function Profile() {
   const { user, signOut } = useAuth();
+  const { mode, tokens } = useTheme();
   const membership = useMembership();
-  const palette = getTierPalette(membership.tier);
+  const palette = getTierPalette(membership.tier, mode);
+  const accents = getMonetizationAccents(mode);
   const [tab, setTab] = useState("trips");
   const bookings = useResource<Booking[]>(user ? "/booking/bookings" : null, 0, true);
   const bank = useResource<Bank>(user ? "/booking/bank" : null, 0, true);
@@ -153,6 +167,10 @@ export default function Profile() {
   const userInitial = user?.name?.trim().charAt(0).toUpperCase() || "T";
   const myBookingsCount =
     bookings.data?.filter((b) => b.ownerId === user?.id).length ?? 0;
+  const displayFont =
+    Platform.OS === "web"
+      ? ({ fontFamily: "var(--font-display)" } as unknown as object)
+      : null;
 
   return (
     <Screen title="Hồ sơ của bạn" protected>
@@ -160,7 +178,7 @@ export default function Profile() {
         <View
           style={{
             backgroundColor: palette.heroBg,
-            borderRadius: 24,
+            borderRadius: tokens.radiusLg,
             borderWidth: 2,
             borderColor: palette.heroBorder,
             padding: 22,
@@ -186,7 +204,7 @@ export default function Profile() {
               </Text>
             </View>
           </View>
-          <Text style={{ color: palette.heroTitle, fontSize: 24, fontWeight: "900" }}>
+          <Text style={[{ color: palette.heroTitle, fontSize: 24, fontWeight: "900" }, displayFont]}>
             {user?.name || user?.email}
           </Text>
           {membership.expiresAt && (
@@ -202,7 +220,7 @@ export default function Profile() {
                 backgroundColor: palette.heroSubBg,
                 borderWidth: 1,
                 borderColor: palette.heroBorder,
-                borderRadius: 14,
+                borderRadius: tokens.radiusMd,
                 padding: 12,
               }}
             >
@@ -220,14 +238,14 @@ export default function Profile() {
                 backgroundColor: palette.heroSubBg,
                 borderWidth: 1,
                 borderColor: palette.heroBorder,
-                borderRadius: 14,
+                borderRadius: tokens.radiusMd,
                 padding: 12,
               }}
             >
               <Text style={{ color: palette.heroStatLabel, fontSize: 11, fontWeight: "800" }}>
                 ĐÃ TIẾT KIỆM ĐẶT CHỖ
               </Text>
-              <Text style={{ color: MONETIZATION_ACCENTS.savingsOnDark, fontSize: 18, fontWeight: "900", marginTop: 3 }}>
+              <Text style={{ color: accents.savingsOnDark, fontSize: 18, fontWeight: "900", marginTop: 3 }}>
                 {money(membership.totalSavedVnd)}
               </Text>
             </View>
@@ -238,7 +256,7 @@ export default function Profile() {
                 backgroundColor: palette.heroSubBg,
                 borderWidth: 1,
                 borderColor: palette.heroBorder,
-                borderRadius: 14,
+                borderRadius: tokens.radiusMd,
                 padding: 12,
               }}
             >
@@ -258,7 +276,7 @@ export default function Profile() {
                 backgroundColor: palette.heroCtaBg,
                 paddingHorizontal: 16,
                 paddingVertical: 10,
-                borderRadius: 12,
+                borderRadius: tokens.radiusMd,
               }}
             >
               <Text style={{ color: palette.heroCtaText, fontWeight: "900", fontSize: 13 }}>
@@ -270,26 +288,38 @@ export default function Profile() {
       )}
 
       <Card section="profile-intro">
-        <Text style={styles.kicker}>HỒ SƠ LỮ KHÁCH · TRAVELER DOSSIER</Text>
+        <Text style={[styles.kicker, { color: tokens.accent }]}>HỒ SƠ LỮ KHÁCH · TRAVELER DOSSIER</Text>
         <View style={styles.masthead}>
           {user?.avatar ? (
             <Image
               source={{ uri: user.avatar }}
-              style={styles.mastheadAvatar}
+              style={[
+                styles.mastheadAvatar,
+                { borderColor: tokens.border, backgroundColor: tokens.surfaceAlt },
+              ]}
               contentFit="cover"
             />
           ) : (
-            <View style={styles.mastheadAvatarFallback}>
-              <Text style={styles.mastheadInitial}>{userInitial}</Text>
+            <View
+              style={[
+                styles.mastheadAvatarFallback,
+                { backgroundColor: tokens.accentSoft, borderColor: tokens.border },
+              ]}
+            >
+              <Text style={[styles.mastheadInitial, { color: tokens.accent }, displayFont]}>
+                {userInitial}
+              </Text>
             </View>
           )}
           <View style={styles.mastheadInfo}>
-            <Text style={ui.heading}>
+            <Text style={[ui.heading, { color: tokens.ink }]}>
               {user?.name ? `Xin chào, ${user.name}` : "Góc hành trình của bạn"}
               {!membership.isPremium ? " · Hạng Cơ Bản (Free)" : ` · ${membership.badge}`}
             </Text>
-            {!!user?.email && <Text style={styles.emailText}>{user.email}</Text>}
-            <Text style={ui.text}>
+            {!!user?.email && (
+              <Text style={[styles.emailText, { color: tokens.inkMuted }]}>{user.email}</Text>
+            )}
+            <Text style={[ui.text, { color: tokens.ink }]}>
               Lịch trình, thông tin cá nhân và những kỷ niệm chuyến đi — tất cả ở đây.
             </Text>
           </View>
@@ -297,7 +327,7 @@ export default function Profile() {
 
         {!membership.isPremium && (
           <View style={{ gap: 6, paddingTop: 4 }}>
-            <Text style={ui.text}>
+            <Text style={[ui.text, { color: tokens.ink }]}>
               AI hôm nay:{" "}
               {monetization.data
                 ? `${monetization.data.aiQuota.usedToday}/${monetization.data.aiQuota.dailyLimit} lượt miễn phí`
@@ -310,63 +340,79 @@ export default function Profile() {
           </View>
         )}
 
-        <View style={styles.dossierMetrics}>
+        <View
+          style={[
+            styles.dossierMetrics,
+            {
+              backgroundColor: tokens.surfaceAlt,
+              borderColor: tokens.border,
+              borderRadius: tokens.radiusMd,
+            },
+          ]}
+        >
           <View style={styles.metricCell}>
-            <Text style={styles.metricNumber}>{follows.data?.followers ?? 0}</Text>
-            <Text style={styles.metricCaption}>Người theo dõi</Text>
+            <Text style={[styles.metricNumber, { color: tokens.ink }]}>{follows.data?.followers ?? 0}</Text>
+            <Text style={[styles.metricCaption, { color: tokens.inkMuted }]}>Người theo dõi</Text>
           </View>
-          <View style={styles.metricRule} />
+          <View style={[styles.metricRule, { backgroundColor: tokens.border }]} />
           <View style={styles.metricCell}>
-            <Text style={styles.metricNumber}>{follows.data?.following ?? 0}</Text>
-            <Text style={styles.metricCaption}>Đang theo dõi</Text>
+            <Text style={[styles.metricNumber, { color: tokens.ink }]}>{follows.data?.following ?? 0}</Text>
+            <Text style={[styles.metricCaption, { color: tokens.inkMuted }]}>Đang theo dõi</Text>
           </View>
-          <View style={styles.metricRule} />
+          <View style={[styles.metricRule, { backgroundColor: tokens.border }]} />
           <View style={styles.metricCell}>
-            <Text style={styles.metricNumber}>{myBookingsCount}</Text>
-            <Text style={styles.metricCaption}>Lịch trình</Text>
+            <Text style={[styles.metricNumber, { color: tokens.ink }]}>{myBookingsCount}</Text>
+            <Text style={[styles.metricCaption, { color: tokens.inkMuted }]}>Lịch trình</Text>
           </View>
         </View>
-        <Text style={styles.followSummary}>
+        <Text style={[styles.followSummary, { color: tokens.inkMuted }]}>
           {follows.data?.followers ?? 0} người theo dõi · đang theo dõi{" "}
           {follows.data?.following ?? 0} người
         </Text>
       </Card>
 
       <Card section="profile-tools">
-        <View style={styles.toolsHeader}>
-          <Ionicons name="compass-outline" size={20} color="#087fba" />
-          <Text style={ui.heading}>Tài khoản và tiện ích</Text>
+        <View style={[styles.toolsHeader, { borderBottomColor: tokens.border }]}>
+          <Ionicons name="compass-outline" size={20} color={tokens.accent} />
+          <Text style={[ui.heading, { color: tokens.ink }]}>Tài khoản và tiện ích</Text>
         </View>
         <View style={styles.navGrid}>
-          <View style={styles.navTile}>
-            <Nav href="/subscriptions">Gói VIP & Quảng cáo</Nav>
-          </View>
-          <View style={styles.navTile}>
-            <Nav href={"/marketplace/checkout" as Href}>Đặt tour VNPay</Nav>
-          </View>
-          <View style={styles.navTile}>
-            <Nav href={"/marketplace/premium" as Href}>Gói Premium</Nav>
-          </View>
-          <View style={styles.navTile}>
-            <Nav href={"/marketplace/shop" as Href}>Shop Dashboard</Nav>
-          </View>
-          <View style={styles.navTile}>
-            <Nav href="/messages">Tin nhắn</Nav>
-          </View>
-          <View style={styles.navTile}>
-            <Nav href="/notifications">Thông báo</Nav>
-          </View>
-          <View style={styles.navTile}>
-            <Nav href="/settings">Cài đặt</Nav>
-          </View>
-          <View style={styles.navTile}>
-            <Nav href="/ai-chat">Trợ lý AI</Nav>
-          </View>
-          <View style={styles.navTile}>
-            <Nav href="/policy">Chính sách</Nav>
-          </View>
+          {[
+            { href: "/subscriptions", label: "Gói VIP & Quảng cáo" },
+            { href: "/marketplace/checkout", label: "Đặt tour VNPay" },
+            { href: "/marketplace/premium", label: "Gói Premium" },
+            { href: "/marketplace/shop", label: "Shop Dashboard" },
+            { href: "/messages", label: "Tin nhắn" },
+            { href: "/notifications", label: "Thông báo" },
+            { href: "/settings", label: "Cài đặt" },
+            { href: "/ai-chat", label: "Trợ lý AI" },
+            { href: "/policy", label: "Chính sách" },
+          ].map((tile) => (
+            <View
+              key={tile.href}
+              style={[
+                styles.navTile,
+                {
+                  backgroundColor: tokens.surfaceAlt,
+                  borderColor: tokens.border,
+                  borderRadius: tokens.radiusSm,
+                },
+              ]}
+            >
+              <Nav href={tile.href as Href}>{tile.label}</Nav>
+            </View>
+          ))}
           {user?.role === "ADMIN" && (
-            <View style={[styles.navTile, styles.navTileAdmin]}>
+            <View
+              style={[
+                styles.navTile,
+                {
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accent,
+                  borderRadius: tokens.radiusSm,
+                },
+              ]}
+            >
               <Nav href="/admin">Quản trị</Nav>
             </View>
           )}
@@ -407,8 +453,8 @@ export default function Profile() {
             return (
               <View key={kind} style={styles.tripSection}>
                 <MotionEntry section={`profile-${kind}`}>
-                  <View style={styles.sectionHeader}>
-                    <Text style={ui.heading}>
+                  <View style={[styles.sectionHeader, { borderBottomColor: tokens.border }]}>
+                    <Text style={[ui.heading, { color: tokens.ink }]}>
                       {kind === "TOUR" ? "Tour đã đặt" : "Khách sạn đã đặt"}
                     </Text>
                   </View>
@@ -416,19 +462,29 @@ export default function Profile() {
                 {list?.map((booking) => (
                   <Card key={booking.id}>
                     <View style={styles.tripTop}>
-                      <Text style={[ui.heading, { flex: 1, minWidth: 0 }]}>
+                      <Text style={[ui.heading, { flex: 1, minWidth: 0, color: tokens.ink }]}>
                         {booking.itinerary.name}
                       </Text>
-                      <View style={styles.statusBadge}>
-                        <Text style={styles.statusText}>{booking.status}</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          {
+                            backgroundColor: tokens.accentSoft,
+                            borderColor: tokens.border,
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.statusText, { color: tokens.accent }]}>
+                          {booking.status}
+                        </Text>
                       </View>
                     </View>
-                    <Text style={ui.text}>
+                    <Text style={[ui.text, { color: tokens.ink }]}>
                       {booking.status} · {serviceTime(booking.itinerary.start)} ·{" "}
                       {booking.itinerary.selection.guests} khách
                     </Text>
-                    <View style={styles.tripFooter}>
-                      <Text style={styles.amountText}>
+                    <View style={[styles.tripFooter, { borderTopColor: tokens.border }]}>
+                      <Text style={[styles.amountText, { color: tokens.ink }]}>
                         Tổng thanh toán {money(booking.totalPaid)}
                       </Text>
                       <Nav
@@ -444,7 +500,9 @@ export default function Profile() {
                 ))}
                 {list?.length === 0 && (
                   <Card>
-                    <Text style={ui.text}>Chưa có chuyến đi trong mục này.</Text>
+                    <Text style={[ui.text, { color: tokens.ink }]}>
+                      Chưa có chuyến đi trong mục này.
+                    </Text>
                   </Card>
                 )}
               </View>
@@ -452,10 +510,10 @@ export default function Profile() {
           })}
           {[...(tours.data || []), ...(hotels.data || [])].map((booking) => (
             <Card key={`${booking.tourName ? "T" : "H"}${booking.id}`}>
-              <Text style={ui.heading}>
+              <Text style={[ui.heading, { color: tokens.ink }]}>
                 {booking.tourName || booking.hotelName}
               </Text>
-              <Text style={ui.text}>
+              <Text style={[ui.text, { color: tokens.ink }]}>
                 Hồ sơ cũ · {booking.status} ·{" "}
                 {booking.bookingDate || booking.checkIn} · {booking.guests} khách
               </Text>
@@ -468,15 +526,22 @@ export default function Profile() {
 
       {tab === "posts" && (
         <View style={styles.tripSection}>
-          <View style={styles.sectionHeader}>
-            <Text style={ui.heading}>Bài viết của tôi</Text>
+          <View style={[styles.sectionHeader, { borderBottomColor: tokens.border }]}>
+            <Text style={[ui.heading, { color: tokens.ink }]}>Bài viết của tôi</Text>
           </View>
           {posts.data?.map((post) => (
             <Card key={post.id}>
-              <Text style={styles.postContent}>{post.content}</Text>
-              <View style={styles.tripFooter}>
-                <View style={styles.statusBadge}>
-                  <Text style={styles.statusText}>{post.status || "Đã đăng"}</Text>
+              <Text style={[styles.postContent, { color: tokens.ink }]}>{post.content}</Text>
+              <View style={[styles.tripFooter, { borderTopColor: tokens.border }]}>
+                <View
+                  style={[
+                    styles.statusBadge,
+                    { backgroundColor: tokens.accentSoft, borderColor: tokens.border },
+                  ]}
+                >
+                  <Text style={[styles.statusText, { color: tokens.accent }]}>
+                    {post.status || "Đã đăng"}
+                  </Text>
                 </View>
                 <Nav href={{ pathname: "/feed", params: { edit: post.id } }}>
                   Xem và sửa bài viết
@@ -486,7 +551,7 @@ export default function Profile() {
           ))}
           {posts.data?.length === 0 && (
             <Card>
-              <Text style={ui.text}>
+              <Text style={[ui.text, { color: tokens.ink }]}>
                 Chưa có bài viết nào. Chia sẻ kỷ niệm đầu tiên của bạn trong cộng đồng.
               </Text>
             </Card>
@@ -511,7 +576,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.2,
-    color: "#087fba",
   },
   masthead: {
     flexDirection: "row",
@@ -524,91 +588,45 @@ const styles = StyleSheet.create({
     height: 72,
     borderRadius: 36,
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    backgroundColor: "#f8fafc",
   },
   mastheadAvatarFallback: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: "#e6f4fb",
     borderWidth: 1,
-    borderColor: "#cde6f5",
     alignItems: "center",
     justifyContent: "center",
   },
-  mastheadInitial: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: "#075782",
-  },
-  mastheadInfo: {
-    flex: 1,
-    minWidth: 200,
-    gap: 4,
-  },
-  emailText: {
-    fontSize: 13,
-    color: "#52667a",
-    fontWeight: "600",
-  },
+  mastheadInitial: { fontSize: 26, fontWeight: "800" },
+  mastheadInfo: { flex: 1, minWidth: 200, gap: 4 },
+  emailText: { fontSize: 13, fontWeight: "600" },
   dossierMetrics: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f7fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
     paddingVertical: 12,
   },
-  metricCell: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
-  },
-  metricRule: {
-    width: 1,
-    height: 28,
-    backgroundColor: "#dde7f0",
-  },
+  metricCell: { flex: 1, alignItems: "center", gap: 2 },
+  metricRule: { width: 1, height: 28 },
   metricNumber: {
     fontSize: 20,
     fontWeight: "800",
-    color: "#103c5b",
     fontVariant: ["tabular-nums"],
   },
-  metricCaption: {
-    fontSize: 12,
-    color: "#52667a",
-  },
-  followSummary: {
-    fontSize: 13,
-    color: "#52667a",
-  },
+  metricCaption: { fontSize: 12 },
+  followSummary: { fontSize: 13 },
   toolsHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
   },
-  navGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
+  navGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   navTile: {
-    backgroundColor: "#f8fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 2,
-  },
-  navTileAdmin: {
-    backgroundColor: "#f0f9ff",
-    borderColor: "#bae6fd",
   },
   avatarEditorRow: {
     flexDirection: "row",
@@ -621,29 +639,15 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
   savedBox: {
-    backgroundColor: "#f0f9ff",
     borderWidth: 1,
-    borderColor: "#bae6fd",
-    borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  savedText: {
-    color: "#075782",
-    fontWeight: "600",
-    fontSize: 13,
-  },
-  tripSection: {
-    gap: 14,
-  },
-  sectionHeader: {
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
-  },
+  savedText: { fontWeight: "600", fontSize: 13 },
+  tripSection: { gap: 14 },
+  sectionHeader: { paddingBottom: 8, borderBottomWidth: 1 },
   tripTop: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -652,18 +656,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   statusBadge: {
-    backgroundColor: "#f0f8fd",
     borderWidth: 1,
-    borderColor: "#cde6f5",
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  statusText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#075782",
-  },
+  statusText: { fontSize: 12, fontWeight: "700" },
   tripFooter: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -672,21 +670,12 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#eef3f8",
   },
   amountText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#103c5b",
     fontVariant: ["tabular-nums"],
   },
-  postContent: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: "#334155",
-  },
-  signOutRow: {
-    paddingTop: 8,
-    alignSelf: "flex-start",
-  },
+  postContent: { fontSize: 15, lineHeight: 24 },
+  signOutRow: { paddingTop: 8, alignSelf: "flex-start" },
 });

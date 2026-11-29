@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import { isVoice, VoicePlayer, VoiceRecorder } from "@/components/voice";
 import { useAuth } from "@/context/auth";
+import { useTheme } from "@/context/theme";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useRealtime } from "@/hooks/use-realtime";
 import { useResource } from "@/hooks/use-resource";
@@ -20,10 +21,11 @@ import type { Message, User } from "@/services/types";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 export default function Messages() {
   const { user } = useAuth();
+  const { tokens } = useTheme();
   const { peer } = useLocalSearchParams<{ peer?: string }>();
   const { width } = useWindowDimensions();
   const compact = !useHydrated() || width < 900;
@@ -65,12 +67,16 @@ export default function Messages() {
     ),
   );
   const peerName = peer ? peers.get(Number(peer)) || "Cuộc trò chuyện" : "";
+  const displayFont =
+    Platform.OS === "web"
+      ? ({ fontFamily: "var(--font-display)" } as unknown as object)
+      : null;
 
   const directoryPane = (
     <View style={[msgStyles.sidebarCol, compact && msgStyles.colFull]}>
       <Card>
-        <Text style={msgStyles.kicker}>HỘP THƯ LỮ KHÁCH</Text>
-        <Text style={ui.text}>
+        <Text style={[msgStyles.kicker, { color: tokens.accent }]}>HỘP THƯ LỮ KHÁCH</Text>
+        <Text style={[ui.text, { color: tokens.ink }]}>
           Tìm bạn đồng hành hoặc mở cuộc trò chuyện gần đây.
         </Text>
         <SearchBar
@@ -86,8 +92,10 @@ export default function Messages() {
           ))}
 
         {(!compact || !peer) && (
-          <View style={msgStyles.inboxSection}>
-            <Text style={msgStyles.sectionHeading}>Cuộc trò chuyện</Text>
+          <View style={[msgStyles.inboxSection, { borderTopColor: tokens.border }]}>
+            <Text style={[msgStyles.sectionHeading, { color: tokens.ink }, displayFont]}>
+              Cuộc trò chuyện
+            </Text>
             {[...peers].map(([id, name]) => {
               const active = Number(peer) === id;
               return (
@@ -95,7 +103,11 @@ export default function Messages() {
                   key={id}
                   style={[
                     msgStyles.inboxItem,
-                    active && msgStyles.inboxItemActive,
+                    {
+                      borderColor: active ? tokens.accent : tokens.border,
+                      backgroundColor: active ? tokens.accentSoft : tokens.surfaceAlt,
+                      borderRadius: tokens.radiusMd,
+                    },
                   ]}
                 >
                   <Nav href={{ pathname: "/messages", params: { peer: id } }}>
@@ -105,7 +117,7 @@ export default function Messages() {
               );
             })}
             {peers.size === 0 && (
-              <Text style={ui.text}>
+              <Text style={[ui.text, { color: tokens.inkMuted }]}>
                 Tìm một người dùng và nhấn Nhắn tin để bắt đầu.
               </Text>
             )}
@@ -118,15 +130,20 @@ export default function Messages() {
   const threadPane = peer ? (
     <View style={[msgStyles.threadCol, compact && msgStyles.colFull]}>
       <Card>
-        <View style={msgStyles.header}>
-          <View style={msgStyles.avatar}>
-            <Text style={msgStyles.avatarInitial}>
+        <View style={[msgStyles.header, { borderBottomColor: tokens.border }]}>
+          <View
+            style={[
+              msgStyles.avatar,
+              { backgroundColor: tokens.accentSoft, borderColor: tokens.border },
+            ]}
+          >
+            <Text style={[msgStyles.avatarInitial, { color: tokens.accent }]}>
               {peerName.trim().charAt(0).toUpperCase() || "T"}
             </Text>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={ui.heading}>{peerName}</Text>
-            <Text style={msgStyles.meta}>Tin nhắn riêng tư</Text>
+            <Text style={[ui.heading, { color: tokens.ink }]}>{peerName}</Text>
+            <Text style={[msgStyles.meta, { color: tokens.inkMuted }]}>Tin nhắn riêng tư</Text>
           </View>
         </View>
 
@@ -138,7 +155,12 @@ export default function Messages() {
               : people.data?.find((person) => person.id === message.senderId)
                   ?.avatar;
             const portrait = (
-              <View style={msgStyles.messageAvatar}>
+              <View
+                style={[
+                  msgStyles.messageAvatar,
+                  { backgroundColor: tokens.accentSoft, borderColor: tokens.border },
+                ]}
+              >
                 {avatar ? (
                   <Image
                     source={avatar}
@@ -150,7 +172,7 @@ export default function Messages() {
                     style={{ width: 28, height: 28, borderRadius: 14 }}
                   />
                 ) : (
-                  <Text style={msgStyles.avatarFallbackText}>
+                  <Text style={[msgStyles.avatarFallbackText, { color: tokens.accent }]}>
                     {message.senderName?.trim().charAt(0).toUpperCase() || "?"}
                   </Text>
                 )}
@@ -172,14 +194,23 @@ export default function Messages() {
                 <View
                   style={[
                     msgStyles.bubble,
-                    own ? msgStyles.bubbleOwn : msgStyles.bubblePeer,
+                    { borderRadius: tokens.radiusLg },
+                    own
+                      ? { backgroundColor: tokens.accent, borderBottomRightRadius: 4 }
+                      : {
+                          backgroundColor: tokens.surfaceAlt,
+                          borderWidth: 1,
+                          borderColor: tokens.border,
+                          borderBottomLeftRadius: 4,
+                        },
                   ]}
                 >
                   <Text
                     style={[
                       ui.label,
                       {
-                        color: own ? "#dbeafe" : "#075782",
+                        color: own ? tokens.onAccent : tokens.accent,
+                        opacity: own ? 0.85 : 1,
                         fontSize: 12,
                       },
                     ]}
@@ -193,7 +224,7 @@ export default function Messages() {
                       style={[
                         ui.text,
                         {
-                          color: own ? "#ffffff" : "#103c5b",
+                          color: own ? tokens.onAccent : tokens.ink,
                           lineHeight: 23,
                         },
                       ]}
@@ -204,7 +235,10 @@ export default function Messages() {
                   <Text
                     style={[
                       msgStyles.timeMeta,
-                      { color: own ? "#e0f2fe" : "#52667a" },
+                      {
+                        color: own ? tokens.onAccent : tokens.inkMuted,
+                        opacity: own ? 0.8 : 1,
+                      },
                     ]}
                   >
                     {new Date(message.createdAt).toLocaleTimeString("vi-VN", {
@@ -219,7 +253,7 @@ export default function Messages() {
           })}
         </View>
 
-        <View style={msgStyles.composerBox}>
+        <View style={[msgStyles.composerBox, { borderTopColor: tokens.border }]}>
           <Field
             label="Tin nhắn mới"
             multiline
@@ -307,9 +341,9 @@ export default function Messages() {
   ) : !compact ? (
     <View style={msgStyles.threadCol}>
       <Card>
-        <Text style={msgStyles.kicker}>TRÒ CHUYỆN RIÊNG TƯ</Text>
-        <Text style={ui.heading}>Chọn một người đồng hành</Text>
-        <Text style={ui.text}>
+        <Text style={[msgStyles.kicker, { color: tokens.accent }]}>TRÒ CHUYỆN RIÊNG TƯ</Text>
+        <Text style={[ui.heading, { color: tokens.ink }]}>Chọn một người đồng hành</Text>
+        <Text style={[ui.text, { color: tokens.ink }]}>
           Chọn cuộc trò chuyện từ danh sách bên trái hoặc tìm kiếm người dùng mới để bắt đầu trao đổi lịch trình.
         </Text>
       </Card>
@@ -332,26 +366,41 @@ export default function Messages() {
 }
 
 function PersonRow({ person, userId }: { person: User; userId: number }) {
+  const { tokens } = useTheme();
   const follow = useResource<{ following: boolean }>(
     `/follows/check?followerId=${userId}&followingId=${person.id}`,
   );
   const action = useAction();
   return (
-    <View style={msgStyles.personCard}>
+    <View
+      style={[
+        msgStyles.personCard,
+        {
+          borderColor: tokens.border,
+          backgroundColor: tokens.surfaceAlt,
+          borderRadius: tokens.radiusMd,
+        },
+      ]}
+    >
       <View style={msgStyles.personRow}>
         <View style={msgStyles.personInfo}>
           {person.avatar ? (
             <Image
               source={{ uri: person.avatar }}
-              style={msgStyles.personAvatarImg}
+              style={[msgStyles.personAvatarImg, { borderColor: tokens.border }]}
               contentFit="cover"
             />
           ) : (
-            <View style={msgStyles.avatar}>
-              <Ionicons name="person" size={20} color="#087fba" />
+            <View
+              style={[
+                msgStyles.avatar,
+                { backgroundColor: tokens.accentSoft, borderColor: tokens.border },
+              ]}
+            >
+              <Ionicons name="person" size={20} color={tokens.accent} />
             </View>
           )}
-          <Text style={ui.label}>{person.name}</Text>
+          <Text style={[ui.label, { color: tokens.ink }]}>{person.name}</Text>
         </View>
         <Nav href={{ pathname: "/messages", params: { peer: person.id } }}>
           Nhắn tin
@@ -368,9 +417,21 @@ function PersonRow({ person, userId }: { person: User; userId: number }) {
               follow.reload();
             })
           }
-          style={msgStyles.followBtn}
+          style={[
+            msgStyles.followBtn,
+            {
+              backgroundColor: follow.data?.following ? tokens.accent : tokens.surface,
+              borderWidth: 1,
+              borderColor: follow.data?.following ? tokens.accent : tokens.border,
+            },
+          ]}
         >
-          <Text style={msgStyles.follow}>
+          <Text
+            style={[
+              msgStyles.follow,
+              { color: follow.data?.following ? tokens.onAccent : tokens.ink },
+            ]}
+          >
             {follow.data?.following ? "Đang theo dõi" : "+ Theo dõi"}
           </Text>
         </Pressable>
@@ -391,92 +452,37 @@ const msgStyles = StyleSheet.create({
     flexDirection: "column",
     gap: 18,
   },
-  sidebarCol: {
-    width: 360,
-    flexShrink: 0,
-  },
-  threadCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  colFull: {
-    width: "100%",
-  },
-  kicker: {
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1.2,
-    color: "#087fba",
-  },
-  inboxSection: {
-    gap: 6,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#dde7f0",
-  },
-  sectionHeading: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#103c5b",
-    marginBottom: 4,
-  },
-  inboxItem: {
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 2,
-    backgroundColor: "#f8fafc",
-  },
-  inboxItemActive: {
-    borderColor: "#087fba",
-    backgroundColor: "#f0f9ff",
-  },
+  sidebarCol: { width: 360, flexShrink: 0 },
+  threadCol: { flex: 1, minWidth: 0 },
+  colFull: { width: "100%" },
+  kicker: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
+  inboxSection: { gap: 6, paddingTop: 10, borderTopWidth: 1 },
+  sectionHeading: { fontSize: 16, fontWeight: "700", marginBottom: 4 },
+  inboxItem: { borderWidth: 1, paddingHorizontal: 14, paddingVertical: 2 },
   header: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
     paddingBottom: 14,
   },
   avatar: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#e6f4fb",
     borderWidth: 1,
-    borderColor: "#cde6f5",
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarInitial: {
-    color: "#075782",
-    fontSize: 16,
-    fontWeight: "800",
-  },
-  meta: { fontSize: 12, color: "#52667a" },
-  messageStream: {
-    gap: 12,
-    paddingVertical: 6,
-  },
+  avatarInitial: { fontSize: 16, fontWeight: "800" },
+  meta: { fontSize: 12 },
+  messageStream: { gap: 12, paddingVertical: 6 },
   bubble: {
-    borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 14,
     gap: 4,
     minWidth: 0,
     maxWidth: "82%",
-  },
-  bubbleOwn: {
-    backgroundColor: "#087fba",
-    borderBottomRightRadius: 4,
-  },
-  bubblePeer: {
-    backgroundColor: "#f3f8fc",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderBottomLeftRadius: 4,
   },
   timeMeta: {
     alignSelf: "flex-end",
@@ -487,58 +493,18 @@ const msgStyles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#e6f4fb",
     borderWidth: 1,
-    borderColor: "#cde6f5",
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
     flexShrink: 0,
   },
-  avatarFallbackText: {
-    color: "#075782",
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  composerBox: {
-    gap: 12,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: "#dde7f0",
-  },
-  personCard: {
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
-    padding: 12,
-    backgroundColor: "#f8fafc",
-    gap: 8,
-  },
-  personRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: 10,
-  },
-  personInfo: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flexGrow: 1,
-    minWidth: 0,
-  },
-  personAvatarImg: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-  },
-  followBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "#e6f4fb",
-  },
-  follow: { color: "#075782", fontWeight: "700", fontSize: 12 },
+  avatarFallbackText: { fontSize: 12, fontWeight: "700" },
+  composerBox: { gap: 12, paddingTop: 14, borderTopWidth: 1 },
+  personCard: { borderWidth: 1, padding: 12, gap: 8 },
+  personRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
+  personInfo: { flexDirection: "row", alignItems: "center", gap: 10, flexGrow: 1, minWidth: 0 },
+  personAvatarImg: { width: 40, height: 40, borderRadius: 20, borderWidth: 1 },
+  followBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  follow: { fontWeight: "700", fontSize: 12 },
 });

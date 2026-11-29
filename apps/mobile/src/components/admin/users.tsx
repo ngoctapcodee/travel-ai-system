@@ -3,10 +3,12 @@ import { Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { AdminButton, AdminPanel, adminList } from "@/components/admin/list-ui";
 import { Action, Card, ErrorText, Field, ui, useAction } from "@/components/ui";
+import { useTheme } from "@/context/theme";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/services/api";
 import type { User } from "@/services/types";
 export function AdminUsers() {
+  const { tokens } = useTheme();
   const users = useResource<User[]>("/users");
   const [selected, setSelected] = useState<User | null>(null);
   const [creating, setCreating] = useState(false);
@@ -28,7 +30,7 @@ export function AdminUsers() {
       <AdminPanel title="Tài khoản người dùng" count={users.data?.length}>
         {users.loading && <Text style={adminList.empty}>Đang tải tài khoản…</Text>}
         {!users.loading && users.data?.length === 0 && <Text style={adminList.empty}>Chưa có tài khoản.</Text>}
-        {users.data?.map(user => <View key={user.id} style={adminList.row}><View style={adminList.avatar}><Ionicons name="person-outline" size={19} color="#4f65cf" /></View><View style={adminList.body}><Text style={adminList.name}>{user.name || "Người dùng"}</Text><Text style={adminList.sub}>{user.email}</Text></View><View style={adminList.badge}><Text style={adminList.badgeText}>{user.role} · {user.status}</Text></View><AdminButton title="Quản lý" icon="create-outline" onPress={() => {setCreating(false);setSelected(user);}} /></View>)}
+        {users.data?.map(user => <View key={user.id} style={adminList.row}><View style={adminList.avatar}><Ionicons name="person-outline" size={19} color={tokens.accent} /></View><View style={adminList.body}><Text style={adminList.name}>{user.name || "Người dùng"}</Text><Text style={adminList.sub}>{user.email}</Text></View><View style={adminList.badge}><Text style={adminList.badgeText}>{user.role} · {user.status}</Text></View><AdminButton title="Quản lý" icon="create-outline" onPress={() => {setCreating(false);setSelected(user);}} /></View>)}
       </AdminPanel>
     </>
   );

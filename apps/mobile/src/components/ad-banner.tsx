@@ -3,8 +3,10 @@ import { router, type Href } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/context/auth";
+import { useTheme } from "@/context/theme";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/services/api";
+import { landmarkImage } from "@/services/landmark-media";
 import {
   formatAdLabel,
   shouldRenderAdPlacement,
@@ -14,6 +16,7 @@ import {
 
 export function AdBanner({ placement }: { placement: "HOME_TOP" | "TOUR_LIST" }) {
   const { user } = useAuth();
+  const { tokens } = useTheme();
   const resource = useResource<AdPlacementResponse>(
     `/marketplace/ads?placement=${placement}`,
     0,
@@ -58,21 +61,61 @@ export function AdBanner({ placement }: { placement: "HOME_TOP" | "TOUR_LIST" })
       accessibilityRole="link"
       accessibilityLabel={`${formatAdLabel(banner.label)}: ${banner.title}`}
       onPress={handlePress}
-      style={styles.card}
+      style={[
+        styles.card,
+        {
+          backgroundColor: tokens.surface,
+          borderColor: tokens.border,
+          borderRadius: tokens.radiusLg,
+        },
+      ]}
     >
-      <Image source={{ uri: banner.imageUrl }} style={styles.image} contentFit="cover" />
+      <Image
+        source={landmarkImage({
+          landmarkCode: null,
+          imageUrl: banner.imageUrl,
+          name: banner.title.includes("Hội An")
+            ? "Hội An"
+            : banner.title.includes("Đà Nẵng")
+              ? "Bà Nà Hills"
+              : banner.title,
+        })}
+        style={[
+          styles.image,
+          { backgroundColor: tokens.surfaceAlt, borderRadius: tokens.radiusMd },
+        ]}
+        contentFit="cover"
+      />
       <View style={styles.content}>
         <View style={styles.topRow}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{formatAdLabel(banner.label)}</Text>
+          <View
+            style={[
+              styles.badge,
+              {
+                backgroundColor: tokens.warningSoft,
+                borderColor: tokens.warning,
+              },
+            ]}
+          >
+            <Text style={[styles.badgeText, { color: tokens.warning }]}>
+              {formatAdLabel(banner.label)}
+            </Text>
           </View>
-          <Text style={styles.advertiser}>{banner.advertiser}</Text>
+          <Text style={[styles.advertiser, { color: tokens.inkMuted }]}>
+            {banner.advertiser}
+          </Text>
         </View>
-        <Text style={styles.title} numberOfLines={2}>{banner.title}</Text>
+        <Text style={[styles.title, { color: tokens.ink }]} numberOfLines={2}>
+          {banner.title}
+        </Text>
         {!!banner.subtitle && (
-          <Text style={styles.subtitle} numberOfLines={2}>{banner.subtitle}</Text>
+          <Text style={[styles.subtitle, { color: tokens.inkMuted }]} numberOfLines={2}>
+            {banner.subtitle}
+          </Text>
         )}
-        <Text style={styles.upsell}>Nâng cấp Premium để ẩn quảng cáo</Text>
+        <Text style={[styles.upsell, { color: tokens.accent }]}>
+          Nâng cấp Premium để ẩn quảng cáo
+        </Text>
       </View>
     </Pressable>
   );
@@ -83,32 +126,25 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#f8fafc",
-    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#cbd5e1",
     padding: 12,
     marginVertical: 8,
   },
   image: {
     width: 88,
     height: 88,
-    borderRadius: 12,
-    backgroundColor: "#e2e8f0",
   },
   content: { flex: 1, gap: 4 },
   topRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   badge: {
-    backgroundColor: "#fef3c7",
-    borderColor: "#f59e0b",
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 999,
   },
-  badgeText: { color: "#92400e", fontSize: 11, fontWeight: "700" },
-  advertiser: { color: "#64748b", fontSize: 11, fontWeight: "600" },
-  title: { color: "#0f172a", fontSize: 14, fontWeight: "700" },
-  subtitle: { color: "#475569", fontSize: 12 },
-  upsell: { color: "#087fba", fontSize: 11, fontWeight: "600", marginTop: 2 },
+  badgeText: { fontSize: 11, fontWeight: "700" },
+  advertiser: { fontSize: 11, fontWeight: "600" },
+  title: { fontSize: 14, fontWeight: "700" },
+  subtitle: { fontSize: 12 },
+  upsell: { fontSize: 11, fontWeight: "600", marginTop: 2 },
 });

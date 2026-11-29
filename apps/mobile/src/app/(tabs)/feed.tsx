@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import { SponsoredStrip } from "@/components/sponsored-strip";
 import { useAuth } from "@/context/auth";
+import { useTheme } from "@/context/theme";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useRealtime } from "@/hooks/use-realtime";
 import { useResource } from "@/hooks/use-resource";
@@ -24,7 +25,7 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -42,6 +43,7 @@ function PostCard({
   user: User;
   reload: () => void;
 }) {
+  const { mode, tokens } = useTheme();
   const [comment, setComment] = useState("");
   const [caption, setCaption] = useState("");
   const [editing, setEditing] = useState(false);
@@ -78,33 +80,32 @@ function PostCard({
     reload();
   }
   const initial = post.authorName?.trim().charAt(0).toUpperCase() || "T";
-  const authorPalette = getTierPalette(post.authorTier);
+  const authorPalette = getTierPalette(post.authorTier, mode);
+  const isFeaturedAuthor = post.authorTier === "VIP" || post.authorTier === "PLUS";
+
   return (
-    <View
-      style={
-        post.authorTier === "VIP" || post.authorTier === "PLUS"
-          ? {
-              borderWidth: post.authorTier === "VIP" ? 2 : 1.5,
-              borderColor: authorPalette.cardBorder,
-              borderRadius: 26,
-              backgroundColor: authorPalette.cardBg,
-              padding: 3,
-            }
-          : undefined
-      }
-    >
-    <Card>
+    <Card featured={isFeaturedAuthor}>
       <View style={feedStyles.postHeader}>
         <View style={feedStyles.author}>
           {post.authorAvatar ? (
             <Image
               source={{ uri: post.authorAvatar }}
-              style={feedStyles.avatar}
+              style={[
+                feedStyles.avatar,
+                { borderColor: tokens.border, backgroundColor: tokens.surfaceAlt },
+              ]}
               contentFit="cover"
             />
           ) : (
-            <View style={feedStyles.avatarFallback}>
-              <Text style={feedStyles.avatarInitial}>{initial}</Text>
+            <View
+              style={[
+                feedStyles.avatarFallback,
+                { backgroundColor: tokens.accentSoft, borderColor: tokens.border },
+              ]}
+            >
+              <Text style={[feedStyles.avatarInitial, { color: tokens.accent }]}>
+                {initial}
+              </Text>
             </View>
           )}
           <View style={feedStyles.authorMeta}>
@@ -138,7 +139,7 @@ function PostCard({
               )}
             </View>
             <View style={feedStyles.bylineSub}>
-              <Text style={feedStyles.meta}>
+              <Text style={[feedStyles.meta, { color: tokens.inkMuted }]}>
                 {post.authorTier === "VIP"
                   ? "Hội viên Đặc quyền Explorer VIP"
                   : post.authorTier === "PLUS"
@@ -146,8 +147,15 @@ function PostCard({
                     : "Thành viên TravelAI"}
               </Text>
               {!!post.status && (
-                <View style={feedStyles.statusChip}>
-                  <Text style={feedStyles.statusChipText}>{post.status}</Text>
+                <View
+                  style={[
+                    feedStyles.statusChip,
+                    { backgroundColor: tokens.surfaceAlt },
+                  ]}
+                >
+                  <Text style={[feedStyles.statusChipText, { color: tokens.inkMuted }]}>
+                    {post.status}
+                  </Text>
                 </View>
               )}
             </View>
@@ -167,14 +175,22 @@ function PostCard({
             }
             style={({ pressed }) => [
               feedStyles.followPill,
-              follow.data?.following && feedStyles.followPillActive,
+              {
+                borderColor: tokens.border,
+                backgroundColor: tokens.surfaceAlt,
+              },
+              follow.data?.following && {
+                borderColor: tokens.accent,
+                backgroundColor: tokens.accent,
+              },
               pressed && { opacity: 0.78 },
             ]}
           >
             <Text
               style={[
                 feedStyles.follow,
-                follow.data?.following && feedStyles.followActive,
+                { color: tokens.ink },
+                follow.data?.following && { color: tokens.onAccent },
               ]}
             >
               {follow.data?.following ? "Đang theo dõi" : "+ Theo dõi"}
@@ -191,11 +207,20 @@ function PostCard({
           onChangeText={setContent}
         />
       ) : (
-        <Text style={feedStyles.postText}>{post.content}</Text>
+        <Text style={[feedStyles.postText, { color: tokens.ink }]}>{post.content}</Text>
       )}
 
       {!!post.image && (
-        <View style={feedStyles.photoFrame}>
+        <View
+          style={[
+            feedStyles.photoFrame,
+            {
+              backgroundColor: tokens.surfaceAlt,
+              borderColor: tokens.border,
+              borderRadius: tokens.radiusMd,
+            },
+          ]}
+        >
           <Image
             source={{ uri: post.image }}
             contentFit="cover"
@@ -206,7 +231,7 @@ function PostCard({
 
       <ErrorText message={action.error || follow.error} />
 
-      <View style={feedStyles.actions}>
+      <View style={[feedStyles.actions, { borderColor: tokens.border }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={post.liked ? "Bỏ thích" : "Thích"}
@@ -226,7 +251,7 @@ function PostCard({
               <Ionicons
                 name={post.liked ? "heart" : "heart-outline"}
                 size={21}
-                color={post.liked ? "#e11d48" : "#52667a"}
+                color={post.liked ? tokens.danger : tokens.inkMuted}
               />
             </Animated.View>
             <Animated.View
@@ -236,13 +261,13 @@ function PostCard({
               importantForAccessibility="no-hide-descendants"
               style={[feedStyles.floatingHeart, floatingHeartMotion]}
             >
-              <Ionicons name="heart" size={23} color="#e11d48" />
+              <Ionicons name="heart" size={23} color={tokens.danger} />
             </Animated.View>
           </View>
           <Text
             style={[
               feedStyles.actionText,
-              post.liked && { color: "#e11d48" },
+              { color: post.liked ? tokens.danger : tokens.inkMuted },
             ]}
           >
             {post.likesCount || 0}
@@ -258,12 +283,12 @@ function PostCard({
           <Ionicons
             name={showComments ? "chatbubble" : "chatbubble-outline"}
             size={20}
-            color={showComments ? "#087fba" : "#52667a"}
+            color={showComments ? tokens.accent : tokens.inkMuted}
           />
           <Text
             style={[
               feedStyles.actionText,
-              showComments && { color: "#087fba" },
+              { color: showComments ? tokens.accent : tokens.inkMuted },
             ]}
           >
             {post.comments?.length || 0}
@@ -279,12 +304,12 @@ function PostCard({
           <Ionicons
             name={showShare ? "paper-plane" : "paper-plane-outline"}
             size={20}
-            color={showShare ? "#087fba" : "#52667a"}
+            color={showShare ? tokens.accent : tokens.inkMuted}
           />
           <Text
             style={[
               feedStyles.actionText,
-              showShare && { color: "#087fba" },
+              { color: showShare ? tokens.accent : tokens.inkMuted },
             ]}
           >
             {post.shareCount || 0}
@@ -293,7 +318,7 @@ function PostCard({
       </View>
 
       {post.authorId === user.id && (
-        <View style={feedStyles.ownerControls}>
+        <View style={[feedStyles.ownerControls, { borderTopColor: tokens.border }]}>
           <Action
             secondary
             title={editing ? "Hủy sửa" : "Sửa bài"}
@@ -328,13 +353,29 @@ function PostCard({
       )}
 
       {showComments && (
-        <View style={feedStyles.expanded}>
+        <View style={[feedStyles.expanded, { borderTopColor: tokens.border }]}>
           {!!post.comments?.length && (
-            <View style={feedStyles.commentList}>
+            <View
+              style={[
+                feedStyles.commentList,
+                {
+                  backgroundColor: tokens.surfaceAlt,
+                  borderColor: tokens.border,
+                  borderRadius: tokens.radiusMd,
+                },
+              ]}
+            >
               {post.comments.map((item) => (
-                <View key={item.id} style={feedStyles.commentRow}>
-                  <Text style={feedStyles.commentAuthor}>{item.userName}</Text>
-                  <Text style={feedStyles.commentBody}>{item.text}</Text>
+                <View
+                  key={item.id}
+                  style={[feedStyles.commentRow, { borderBottomColor: tokens.border }]}
+                >
+                  <Text style={[feedStyles.commentAuthor, { color: tokens.ink }]}>
+                    {item.userName}
+                  </Text>
+                  <Text style={[feedStyles.commentBody, { color: tokens.inkMuted }]}>
+                    {item.text}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -362,7 +403,7 @@ function PostCard({
       )}
 
       {showShare && (
-        <View style={feedStyles.expanded}>
+        <View style={[feedStyles.expanded, { borderTopColor: tokens.border }]}>
           <Field
             label="Lời chia sẻ"
             multiline
@@ -386,12 +427,12 @@ function PostCard({
         </View>
       )}
     </Card>
-    </View>
   );
 }
 
 export default function Feed() {
   const { user } = useAuth();
+  const { tokens } = useTheme();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
   const { width } = useWindowDimensions();
   const compact = !useHydrated() || width < 960;
@@ -440,6 +481,10 @@ export default function Feed() {
     ? own.data?.filter((post) => String(post.id) === edit)
     : feed.data;
   const userInitial = user?.name?.trim().charAt(0).toUpperCase() || "T";
+  const displayFont =
+    Platform.OS === "web"
+      ? ({ fontFamily: "var(--font-display)" } as unknown as object)
+      : null;
 
   return (
     <Screen title="Cộng đồng du lịch" protected>
@@ -447,22 +492,34 @@ export default function Feed() {
         <View style={[feedStyles.layout, compact && feedStyles.layoutCompact]}>
           <View style={[feedStyles.composerCol, compact && feedStyles.colFull]}>
             <Card section="feed-compose">
-              <Text style={feedStyles.kicker}>NHẬT KÝ HÀNH TRÌNH</Text>
-              <View style={feedStyles.composerHeader}>
+              <Text style={[feedStyles.kicker, { color: tokens.accent }]}>NHẬT KÝ HÀNH TRÌNH</Text>
+              <View style={[feedStyles.composerHeader, { borderBottomColor: tokens.border }]}>
                 {user.avatar ? (
                   <Image
                     source={{ uri: user.avatar }}
-                    style={feedStyles.avatar}
+                    style={[
+                      feedStyles.avatar,
+                      { borderColor: tokens.border, backgroundColor: tokens.surfaceAlt },
+                    ]}
                     contentFit="cover"
                   />
                 ) : (
-                  <View style={feedStyles.avatarFallback}>
-                    <Text style={feedStyles.avatarInitial}>{userInitial}</Text>
+                  <View
+                    style={[
+                      feedStyles.avatarFallback,
+                      { backgroundColor: tokens.accentSoft, borderColor: tokens.border },
+                    ]}
+                  >
+                    <Text style={[feedStyles.avatarInitial, { color: tokens.accent }]}>
+                      {userInitial}
+                    </Text>
                   </View>
                 )}
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={feedStyles.composerTitle}>Chia sẻ trải nghiệm</Text>
-                  <Text style={feedStyles.meta}>
+                  <Text style={[feedStyles.composerTitle, { color: tokens.ink }, displayFont]}>
+                    Chia sẻ trải nghiệm
+                  </Text>
+                  <Text style={[feedStyles.meta, { color: tokens.inkMuted }]}>
                     {user.name} · Kiểm duyệt trước khi hiển thị
                   </Text>
                 </View>
@@ -476,7 +533,16 @@ export default function Feed() {
                 onChangeText={setContent}
               />
               {!!image && (
-                <View style={feedStyles.previewWrap}>
+                <View
+                  style={[
+                    feedStyles.previewWrap,
+                    {
+                      borderColor: tokens.border,
+                      backgroundColor: tokens.surfaceAlt,
+                      borderRadius: tokens.radiusMd,
+                    },
+                  ]}
+                >
                   <Image
                     source={{ uri: image }}
                     contentFit="cover"
@@ -501,8 +567,19 @@ export default function Feed() {
               </View>
               <ErrorText message={action.error} />
               {!!message && (
-                <View style={feedStyles.noticeBox}>
-                  <Text style={feedStyles.noticeText}>{message}</Text>
+                <View
+                  style={[
+                    feedStyles.noticeBox,
+                    {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accent,
+                      borderRadius: tokens.radiusSm,
+                    },
+                  ]}
+                >
+                  <Text style={[feedStyles.noticeText, { color: tokens.accent }]}>
+                    {message}
+                  </Text>
                 </View>
               )}
               <Action
@@ -534,14 +611,22 @@ export default function Feed() {
           <View style={[feedStyles.streamCol, compact && feedStyles.colFull]}>
             <SponsoredStrip placement="FEED" title="Đề xuất được tài trợ trên bảng tin" />
             <MotionEntry section="feed-stories">
-              <View style={feedStyles.streamHeader}>
+              <View style={[feedStyles.streamHeader, { borderBottomColor: tokens.border }]}>
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={feedStyles.kicker}>TIN TỪ LỮ KHÁCH</Text>
-                  <Text style={ui.heading}>Câu chuyện cộng đồng</Text>
+                  <Text style={[feedStyles.kicker, { color: tokens.accent }]}>TIN TỪ LỮ KHÁCH</Text>
+                  <Text style={[ui.heading, { color: tokens.ink }]}>Câu chuyện cộng đồng</Text>
                 </View>
                 {!!visible && (
-                  <View style={feedStyles.countBadge}>
-                    <Text style={feedStyles.countBadgeText}>
+                  <View
+                    style={[
+                      feedStyles.countBadge,
+                      {
+                        backgroundColor: tokens.surfaceAlt,
+                        borderColor: tokens.border,
+                      },
+                    ]}
+                  >
+                    <Text style={[feedStyles.countBadgeText, { color: tokens.accent }]}>
                       {visible.length} bài viết
                     </Text>
                   </View>
@@ -550,13 +635,22 @@ export default function Feed() {
             </MotionEntry>
             <ErrorText message={feed.error || own.error} />
             {edit && (
-              <View style={feedStyles.editBanner}>
+              <View
+                style={[
+                  feedStyles.editBanner,
+                  {
+                    backgroundColor: tokens.surfaceAlt,
+                    borderColor: tokens.border,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
                 <Nav href="/feed">Xem tất cả bài viết</Nav>
               </View>
             )}
             {visible?.length === 0 && (
               <Card>
-                <Text style={ui.text}>Chưa có bài viết.</Text>
+                <Text style={[ui.text, { color: tokens.ink }]}>Chưa có bài viết.</Text>
               </Card>
             )}
             {visible?.map((post) => (
@@ -597,14 +691,11 @@ const feedStyles = StyleSheet.create({
     minWidth: 0,
     gap: 18,
   },
-  colFull: {
-    width: "100%",
-  },
+  colFull: { width: "100%" },
   kicker: {
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.2,
-    color: "#087fba",
   },
   composerHeader: {
     flexDirection: "row",
@@ -612,12 +703,10 @@ const feedStyles = StyleSheet.create({
     gap: 12,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
   },
   composerTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#103c5b",
     letterSpacing: -0.3,
   },
   composerInput: {
@@ -627,26 +716,16 @@ const feedStyles = StyleSheet.create({
   previewWrap: {
     width: "100%",
     aspectRatio: 16 / 10,
-    borderRadius: 12,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    backgroundColor: "#f1f5f9",
   },
-  previewImage: {
-    width: "100%",
-    height: "100%",
-  },
+  previewImage: { width: "100%", height: "100%" },
   noticeBox: {
-    backgroundColor: "#f0f9ff",
     borderWidth: 1,
-    borderColor: "#bae6fd",
-    borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   noticeText: {
-    color: "#075782",
     fontSize: 13,
     lineHeight: 20,
     fontWeight: "600",
@@ -658,12 +737,9 @@ const feedStyles = StyleSheet.create({
     gap: 12,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
   },
   countBadge: {
-    backgroundColor: "#f0f8fd",
     borderWidth: 1,
-    borderColor: "#d4e7f5",
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 5,
@@ -671,14 +747,10 @@ const feedStyles = StyleSheet.create({
   countBadgeText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#075782",
     fontVariant: ["tabular-nums"],
   },
   editBanner: {
-    backgroundColor: "#f8fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 4,
     alignSelf: "flex-start",
@@ -696,10 +768,7 @@ const feedStyles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  authorMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
+  authorMeta: { flex: 1, minWidth: 0 },
   bylineSub: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -711,75 +780,44 @@ const feedStyles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    backgroundColor: "#f8fafc",
   },
   avatarFallback: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#e6f4fb",
     borderWidth: 1,
-    borderColor: "#cde6f5",
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarInitial: {
-    color: "#075782",
-    fontSize: 16,
-    fontWeight: "800",
-  },
+  avatarInitial: { fontSize: 16, fontWeight: "800" },
   followPill: {
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#cde6f5",
-    backgroundColor: "#f4fafe",
     flexShrink: 0,
   },
-  followPillActive: {
-    borderColor: "#087fba",
-    backgroundColor: "#087fba",
-  },
-  follow: { color: "#075782", fontWeight: "700", fontSize: 12 },
-  followActive: { color: "#ffffff" },
-  meta: { color: "#52667a", fontSize: 12 },
+  follow: { fontWeight: "700", fontSize: 12 },
+  meta: { fontSize: 12 },
   statusChip: {
-    backgroundColor: "#f1f5f9",
     borderRadius: 6,
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
-  statusChipText: {
-    color: "#334155",
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  postText: {
-    color: "#1e293b",
-    fontSize: 16,
-    lineHeight: 26,
-  },
+  statusChipText: { fontSize: 11, fontWeight: "600" },
+  postText: { fontSize: 16, lineHeight: 26 },
   photoFrame: {
     width: "100%",
     aspectRatio: 16 / 10,
-    borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "#f1f5f9",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
-  postImage: {
-    width: "100%",
-    height: "100%",
-  },
+  postImage: { width: "100%", height: "100%" },
   actions: {
     flexDirection: "row",
     alignItems: "center",
     gap: 28,
     borderTopWidth: 1,
-    borderColor: "#dde7f0",
     paddingTop: 12,
   },
   iconAction: {
@@ -795,12 +833,8 @@ const feedStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  floatingHeart: {
-    position: "absolute",
-    top: 0,
-  },
+  floatingHeart: { position: "absolute", top: 0 },
   actionText: {
-    color: "#52667a",
     fontWeight: "600",
     fontSize: 13,
     fontVariant: ["tabular-nums"],
@@ -810,37 +844,23 @@ const feedStyles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 10,
     borderTopWidth: 1,
-    borderTopColor: "#eef3f8",
     paddingTop: 12,
   },
   expanded: {
     gap: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#eef3f8",
   },
   commentList: {
     gap: 8,
-    backgroundColor: "#f8fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
     padding: 12,
   },
   commentRow: {
     gap: 2,
     paddingBottom: 6,
     borderBottomWidth: 1,
-    borderBottomColor: "#edf2f7",
   },
-  commentAuthor: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#103c5b",
-  },
-  commentBody: {
-    fontSize: 14,
-    lineHeight: 21,
-    color: "#334155",
-  },
+  commentAuthor: { fontSize: 13, fontWeight: "700" },
+  commentBody: { fontSize: 14, lineHeight: 21 },
 });

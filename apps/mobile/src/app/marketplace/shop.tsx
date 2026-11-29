@@ -8,6 +8,7 @@ import {
   ui,
   useAction,
 } from "@/components/ui";
+import { useTheme } from "@/context/theme";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/services/api";
@@ -20,6 +21,7 @@ import { useState } from "react";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 export default function ShopDashboardScreen() {
+  const { tokens } = useTheme();
   const { width } = useWindowDimensions();
   const compact = !useHydrated() || width < 960;
   const myShop = useResource<MarketplaceShop>("/marketplace/shops/me", 0, true);
@@ -48,9 +50,11 @@ export default function ShopDashboardScreen() {
     <Screen title="Shop Dashboard & Doanh thu" protected>
       {!myShop.data ? (
         <Card>
-          <Text style={styles.kicker}>ĐỐI TÁC LỮ HÀNH</Text>
-          <Text style={ui.heading}>Đăng ký hồ sơ Shop</Text>
-          <Text style={ui.text}>
+          <Text style={[styles.kicker, { color: tokens.accent }]}>
+            ĐỐI TÁC LỮ HÀNH
+          </Text>
+          <Text style={[ui.heading, { color: tokens.ink }]}>Đăng ký hồ sơ Shop</Text>
+          <Text style={[ui.text, { color: tokens.ink }]}>
             Tạo shop để đăng bán tour và theo dõi ledger doanh thu nội bộ.
           </Text>
           <Field label="Tên shop" value={shopName} onChangeText={setShopName} />
@@ -78,45 +82,96 @@ export default function ShopDashboardScreen() {
       ) : (
         <View style={styles.container}>
           <Card>
-            <Text style={styles.kicker}>PARTNER STUDIO · DOANH THU</Text>
+            <Text style={[styles.kicker, { color: tokens.accent }]}>
+              PARTNER STUDIO · DOANH THU
+            </Text>
             <View style={styles.shopHead}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={ui.heading}>{myShop.data.name}</Text>
-                <Text style={ui.text}>
+                <Text style={[ui.heading, { color: tokens.ink }]}>
+                  {myShop.data.name}
+                </Text>
+                <Text style={[ui.text, { color: tokens.ink }]}>
                   Slug: {myShop.data.slug} · Trạng thái: {myShop.data.status}
                 </Text>
               </View>
-              <View style={styles.statusPill}>
-                <Text style={styles.statusPillText}>{myShop.data.status}</Text>
+              <View
+                style={[
+                  styles.statusPill,
+                  { backgroundColor: tokens.accentSoft, borderColor: tokens.accent },
+                ]}
+              >
+                <Text style={[styles.statusPillText, { color: tokens.accent }]}>
+                  {myShop.data.status}
+                </Text>
               </View>
             </View>
 
             {revenue.data && (
               <>
                 <View style={styles.kpiGrid}>
-                  <View style={styles.kpiTile}>
-                    <Text style={styles.kpiLabel}>Tổng booking</Text>
-                    <Text style={styles.kpiValue}>
+                  <View
+                    style={[
+                      styles.kpiTile,
+                      {
+                        backgroundColor: tokens.surfaceAlt,
+                        borderColor: tokens.border,
+                        borderRadius: tokens.radiusMd,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.kpiLabel, { color: tokens.inkMuted }]}>
+                      Tổng booking
+                    </Text>
+                    <Text style={[styles.kpiValue, { color: tokens.ink }]}>
                       {revenue.data.totalBookings}
                     </Text>
                   </View>
-                  <View style={styles.kpiTile}>
-                    <Text style={styles.kpiLabel}>Tổng doanh thu ledger</Text>
-                    <Text style={styles.kpiValue}>
+                  <View
+                    style={[
+                      styles.kpiTile,
+                      {
+                        backgroundColor: tokens.surfaceAlt,
+                        borderColor: tokens.border,
+                        borderRadius: tokens.radiusMd,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.kpiLabel, { color: tokens.inkMuted }]}>
+                      Tổng doanh thu ledger
+                    </Text>
+                    <Text style={[styles.kpiValue, { color: tokens.ink }]}>
                       {money(revenue.data.totalRevenue)}
                     </Text>
                   </View>
-                  <View style={[styles.kpiTile, styles.kpiTileAccent]}>
-                    <Text style={styles.kpiLabel}>
+                  <View
+                    style={[
+                      styles.kpiTile,
+                      {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accent,
+                        borderRadius: tokens.radiusMd,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.kpiLabel, { color: tokens.inkMuted }]}>
                       Số dư nội bộ khả dụng
                     </Text>
-                    <Text style={[styles.kpiValue, { color: "#075782" }]}>
+                    <Text style={[styles.kpiValue, { color: tokens.accent }]}>
                       {money(revenue.data.availableBalance)}
                     </Text>
                   </View>
                 </View>
-                <View style={styles.disclaimerBox}>
-                  <Text style={styles.disclaimer}>
+                <View
+                  style={[
+                    styles.disclaimerBox,
+                    {
+                      backgroundColor: tokens.warningSoft,
+                      borderColor: tokens.warning,
+                      borderRadius: tokens.radiusSm,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.disclaimer, { color: tokens.warning }]}>
                     {revenue.data.payoutDisclaimer}
                   </Text>
                 </View>
@@ -127,8 +182,12 @@ export default function ShopDashboardScreen() {
           <View style={[styles.columns, compact && styles.columnsCompact]}>
             <View style={[styles.column, compact && styles.colFull]}>
               <Card>
-                <Text style={styles.kicker}>DANH MỤC TOUR</Text>
-                <Text style={ui.heading}>Thêm tour thuộc Shop</Text>
+                <Text style={[styles.kicker, { color: tokens.accent }]}>
+                  DANH MỤC TOUR
+                </Text>
+                <Text style={[ui.heading, { color: tokens.ink }]}>
+                  Thêm tour thuộc Shop
+                </Text>
                 <Field
                   label="Tên tour"
                   value={tourName}
@@ -168,9 +227,14 @@ export default function ShopDashboardScreen() {
                 />
                 <View style={styles.list}>
                   {(shopTours.data || []).map((tour) => (
-                    <View key={tour.id} style={styles.row}>
-                      <Text style={styles.rowTitle}>{tour.name}</Text>
-                      <Text style={styles.rowMeta}>
+                    <View
+                      key={tour.id}
+                      style={[styles.row, { borderTopColor: tokens.border }]}
+                    >
+                      <Text style={[styles.rowTitle, { color: tokens.ink }]}>
+                        {tour.name}
+                      </Text>
+                      <Text style={[styles.rowMeta, { color: tokens.inkMuted }]}>
                         {money(tour.price)} · {tour.status}
                       </Text>
                     </View>
@@ -181,8 +245,10 @@ export default function ShopDashboardScreen() {
 
             <View style={[styles.column, compact && styles.colFull]}>
               <Card>
-                <Text style={styles.kicker}>ĐỐI SOÁT RÚT TIỀN</Text>
-                <Text style={ui.heading}>
+                <Text style={[styles.kicker, { color: tokens.accent }]}>
+                  ĐỐI SOÁT RÚT TIỀN
+                </Text>
+                <Text style={[ui.heading, { color: tokens.ink }]}>
                   Yêu cầu rút tiền (PoC Manual Review)
                 </Text>
                 <Field
@@ -218,12 +284,17 @@ export default function ShopDashboardScreen() {
                 />
                 <View style={styles.list}>
                   {(revenue.data?.payoutRequests || []).map((p) => (
-                    <View key={p.id} style={styles.row}>
-                      <Text style={styles.rowTitle}>
+                    <View
+                      key={p.id}
+                      style={[styles.row, { borderTopColor: tokens.border }]}
+                    >
+                      <Text style={[styles.rowTitle, { color: tokens.ink }]}>
                         #{p.id} · {money(p.amount)} · {p.status}
                       </Text>
                       {!!p.adminNote && (
-                        <Text style={ui.text}>Admin: {p.adminNote}</Text>
+                        <Text style={[ui.text, { color: tokens.ink }]}>
+                          Admin: {p.adminNote}
+                        </Text>
                       )}
                     </View>
                   ))}
@@ -239,106 +310,22 @@ export default function ShopDashboardScreen() {
 
 const styles = StyleSheet.create({
   container: { gap: 20 },
-  kicker: {
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1.2,
-    color: "#087fba",
-  },
-  shopHead: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  statusPill: {
-    backgroundColor: "#e6f4fb",
-    borderWidth: 1,
-    borderColor: "#bae6fd",
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  statusPillText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#075782",
-  },
-  kpiGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-    marginTop: 4,
-  },
-  kpiTile: {
-    flexGrow: 1,
-    flexBasis: 190,
-    backgroundColor: "#f7fafc",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
-    padding: 14,
-    gap: 4,
-  },
-  kpiTileAccent: {
-    backgroundColor: "#f0f9ff",
-    borderColor: "#bae6fd",
-  },
-  kpiLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#52667a",
-  },
-  kpiValue: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#103c5b",
-    fontVariant: ["tabular-nums"],
-  },
-  disclaimerBox: {
-    backgroundColor: "#fffbeb",
-    borderWidth: 1,
-    borderColor: "#fde68a",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  disclaimer: { color: "#92400e", fontSize: 12, lineHeight: 18 },
-  columns: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 24,
-    width: "100%",
-  },
-  columnsCompact: {
-    flexDirection: "column",
-    gap: 20,
-  },
-  column: {
-    flex: 1,
-    minWidth: 0,
-  },
-  colFull: {
-    width: "100%",
-    flex: undefined,
-  },
+  kicker: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
+  shopHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  statusPill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  statusPillText: { fontSize: 12, fontWeight: "700" },
+  kpiGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 4 },
+  kpiTile: { flexGrow: 1, flexBasis: 190, borderWidth: 1, padding: 14, gap: 4 },
+  kpiLabel: { fontSize: 12, fontWeight: "600" },
+  kpiValue: { fontSize: 18, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  disclaimerBox: { borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
+  disclaimer: { fontSize: 12, lineHeight: 18 },
+  columns: { flexDirection: "row", alignItems: "flex-start", gap: 24, width: "100%" },
+  columnsCompact: { flexDirection: "column", gap: 20 },
+  column: { flex: 1, minWidth: 0 },
+  colFull: { width: "100%", flex: undefined },
   list: { marginTop: 8 },
-  row: {
-    borderTopWidth: 1,
-    borderTopColor: "#dde7f0",
-    paddingVertical: 10,
-    gap: 2,
-  },
-  rowTitle: {
-    fontWeight: "700",
-    color: "#103c5b",
-    fontSize: 14,
-    fontVariant: ["tabular-nums"],
-  },
-  rowMeta: {
-    fontSize: 13,
-    color: "#52667a",
-    fontVariant: ["tabular-nums"],
-  },
+  row: { borderTopWidth: 1, paddingVertical: 10, gap: 2 },
+  rowTitle: { fontWeight: "700", fontSize: 14, fontVariant: ["tabular-nums"] },
+  rowMeta: { fontSize: 13, fontVariant: ["tabular-nums"] },
 });

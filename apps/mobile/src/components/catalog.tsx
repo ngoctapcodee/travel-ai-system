@@ -5,6 +5,7 @@ import { CatalogPhoto } from "@/components/catalog-photo";
 import { useEffect, useMemo, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,12 +24,13 @@ import {
   ui,
 } from "@/components/ui";
 import { useMembership } from "@/context/membership";
+import { useTheme } from "@/context/theme";
 import { useResource } from "@/hooks/use-resource";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { api } from "@/services/api";
 import {
-  MONETIZATION_ACCENTS,
   computeMemberPrice,
+  getMonetizationAccents,
   getTierPalette,
   prioritizeSponsoredCatalog,
   vipTeaserPrice,
@@ -40,15 +42,24 @@ const DEST_SLUG_QUERY: Record<string, string> = {
   "hoi-an": "Hội An",
   hue: "Huế",
   "ha-giang": "Hà Giang",
+  "ha-long": "Hạ Long",
+  "da-nang": "Đà Nẵng",
+  "ninh-binh": "Ninh Bình",
+  "sa-pa": "Sa Pa",
+  "phu-quoc": "Phú Quốc",
+  "ha-noi": "Hà Nội",
+  "tp-hcm": "Hồ Chí Minh",
 };
 
 export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
   const { width } = useWindowDimensions();
+  const { mode, tokens } = useTheme();
   const hydrated = useHydrated();
   const compact = !hydrated || width < 720;
   const searchParams = useLocalSearchParams<{ dest?: string; q?: string }>();
   const membership = useMembership();
-  const palette = getTierPalette(membership.tier);
+  const palette = getTierPalette(membership.tier, mode);
+  const accents = getMonetizationAccents(mode);
 
   const resolveParamQuery = () => {
     if (typeof searchParams.q === "string" && searchParams.q.trim()) {
@@ -126,6 +137,11 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
           ),
         ].sort((a, b) => a.localeCompare(b, "vi"))
       : [""];
+  const displayFont =
+    Platform.OS === "web"
+      ? ({ fontFamily: "var(--font-display)" } as unknown as object)
+      : null;
+
   return (
     <Screen
       title={kind === "tours" ? "Khám phá tour" : "Tìm khách sạn"}
@@ -140,26 +156,42 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
           : "Bạn muốn hành trình tiếp theo đưa mình đi đâu? Tìm theo tên điểm đến để bắt đầu."
       }
     >
-      <View style={styles.filterBar}>
+      <View
+        style={[
+          styles.filterBar,
+          {
+            backgroundColor: tokens.surface,
+            borderColor: tokens.border,
+            borderRadius: tokens.radiusLg,
+          },
+        ]}
+      >
         <View style={styles.toolbar}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={searchOpen ? "Đóng tìm kiếm" : "Mở tìm kiếm"}
             accessibilityState={{ expanded: searchOpen }}
             onPress={() => setSearchOpen(!searchOpen)}
-            style={styles.icon}
+            style={[
+              styles.icon,
+              {
+                borderColor: tokens.border,
+                backgroundColor: tokens.surfaceAlt,
+                borderRadius: tokens.radiusMd,
+              },
+            ]}
           >
             <Ionicons
               name={searchOpen ? "close" : "search"}
               size={20}
-              color="#075782"
+              color={tokens.accent}
             />
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.toolbarTitle}>
+            <Text style={[styles.toolbarTitle, { color: tokens.ink }, displayFont]}>
               Tìm chuyến đi phù hợp với bạn
             </Text>
-            <Text style={styles.hint}>
+            <Text style={[styles.hint, { color: tokens.inkMuted }]}>
               {matches ? `${matches.length} dịch vụ hiển thị` : "Đang đồng bộ danh mục"}
             </Text>
           </View>
@@ -179,24 +211,31 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
       {kind === "hotels" && (
         <Card>
           <View style={styles.filterHeader}>
-            <Text style={ui.eyebrow}>BỘ LỌC LƯU TRÚ</Text>
-            <Text style={ui.heading}>Bộ lọc khách sạn</Text>
+            <Text style={[ui.eyebrow, { color: tokens.accent }]}>BỘ LỌC LƯU TRÚ</Text>
+            <Text style={[ui.heading, { color: tokens.ink }]}>Bộ lọc khách sạn</Text>
           </View>
-          <View style={ui.divider} />
+          <View style={[ui.divider, { backgroundColor: tokens.border }]} />
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: provinceOpen }}
             onPress={() => setProvinceOpen(!provinceOpen)}
-            style={styles.filterToggle}
+            style={[
+              styles.filterToggle,
+              {
+                borderColor: tokens.border,
+                backgroundColor: tokens.surfaceAlt,
+                borderRadius: tokens.radiusMd,
+              },
+            ]}
           >
-            <Ionicons name="location-outline" size={18} color="#087fba" />
-            <Text style={styles.filterText}>
+            <Ionicons name="location-outline" size={18} color={tokens.accent} />
+            <Text style={[styles.filterText, { color: tokens.ink }]}>
               {province || "Tất cả tỉnh/thành"}
             </Text>
             <Ionicons
               name={provinceOpen ? "chevron-up" : "chevron-down"}
               size={18}
-              color="#087fba"
+              color={tokens.accent}
             />
           </Pressable>
           {provinceOpen && (
@@ -214,13 +253,22 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                     }}
                     style={[
                       styles.chip,
-                      value === province && styles.chipSelected,
+                      {
+                        borderColor: tokens.border,
+                        backgroundColor: tokens.surface,
+                        borderRadius: tokens.radiusMd,
+                      },
+                      value === province && {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accent,
+                      },
                     ]}
                   >
                     <Text
                       style={[
                         styles.chipText,
-                        value === province && styles.chipTextSelected,
+                        { color: tokens.ink },
+                        value === province && { color: tokens.accent, fontWeight: "700" },
                       ]}
                     >
                       {value || "Tất cả"}
@@ -232,7 +280,7 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
           )}
           {areas.length > 0 && (
             <>
-              <Text style={ui.label}>Khu vực có trong địa chỉ</Text>
+              <Text style={[ui.label, { color: tokens.ink }]}>Khu vực có trong địa chỉ</Text>
               <View style={styles.chips}>
                 {["", ...areas].map((value) => (
                   <Pressable
@@ -240,12 +288,24 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                     accessibilityRole="button"
                     accessibilityState={{ selected: value === area }}
                     onPress={() => setArea(value)}
-                    style={[styles.chip, value === area && styles.chipSelected]}
+                    style={[
+                      styles.chip,
+                      {
+                        borderColor: tokens.border,
+                        backgroundColor: tokens.surface,
+                        borderRadius: tokens.radiusMd,
+                      },
+                      value === area && {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accent,
+                      },
+                    ]}
                   >
                     <Text
                       style={[
                         styles.chipText,
-                        value === area && styles.chipTextSelected,
+                        { color: tokens.ink },
+                        value === area && { color: tokens.accent, fontWeight: "700" },
                       ]}
                     >
                       {value || "Tất cả"}
@@ -266,7 +326,7 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
               />
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
-              <Text style={ui.label}>Điểm danh mục tối thiểu</Text>
+              <Text style={[ui.label, { color: tokens.ink }]}>Điểm danh mục tối thiểu</Text>
               <PinTabs
                 tabs={[0, 3, 4, 5].map((value) => ({
                   id: String(value),
@@ -277,29 +337,29 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
               />
             </View>
           </View>
-          <Text style={styles.hint}>
+          <Text style={[styles.hint, { color: tokens.inkMuted }]}>
             Giá và điểm là thông tin danh mục, không phải giá chốt theo lịch
             hoặc đánh giá đã xác minh. Khu vực phụ thuộc địa chỉ đã nhập.
           </Text>
           {invalidPrice && (
-            <Text style={ui.error}>Vui lòng nhập mức giá hợp lệ.</Text>
+            <ErrorText message="Vui lòng nhập mức giá hợp lệ." />
           )}
         </Card>
       )}
 
       <ErrorText message={resource.error} />
-      {resource.loading && <Text style={ui.muted}>Đang tải…</Text>}
+      {resource.loading && <Text style={[ui.muted, { color: tokens.inkMuted }]}>Đang tải…</Text>}
       {matches?.length === 0 && (
         <Card>
-          <Text style={ui.text}>Chưa có dịch vụ phù hợp.</Text>
+          <Text style={[ui.text, { color: tokens.ink }]}>Chưa có dịch vụ phù hợp.</Text>
         </Card>
       )}
 
       {groups.map((group) => (
         <View key={group || "all"} style={{ gap: 16 }}>
           {!!group && (
-            <View style={styles.groupHead}>
-              <Text style={ui.heading}>{group}</Text>
+            <View style={[styles.groupHead, { borderBottomColor: tokens.border }]}>
+              <Text style={[ui.heading, { color: tokens.ink }]}>{group}</Text>
             </View>
           )}
           <View style={styles.grid}>
@@ -316,24 +376,24 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                 key={item.id}
                 style={[styles.cardCol, compact && styles.cardColCompact]}
               >
-                <Card hoverSurface>
+                <Card hoverSurface featured={!!campaign}>
                   {campaign && (
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
                       <View
                         style={{
-                          backgroundColor: MONETIZATION_ACCENTS.sponsoredBg,
-                          borderColor: MONETIZATION_ACCENTS.sponsoredBorder,
+                          backgroundColor: accents.sponsoredBg,
+                          borderColor: accents.sponsoredBorder,
                           borderWidth: 1,
                           paddingHorizontal: 10,
                           paddingVertical: 4,
                           borderRadius: 999,
                         }}
                       >
-                        <Text style={{ fontSize: 12, fontWeight: "800", color: MONETIZATION_ACCENTS.sponsoredText }}>
+                        <Text style={{ fontSize: 12, fontWeight: "800", color: accents.sponsoredText }}>
                           ✦ {campaign.sponsoredLabel}
                         </Text>
                       </View>
-                      <Text style={{ fontSize: 12, color: "#075985", fontWeight: "700", flexShrink: 1 }} numberOfLines={1}>
+                      <Text style={{ fontSize: 12, color: tokens.accent, fontWeight: "700", flexShrink: 1 }} numberOfLines={1}>
                         {campaign.headline}
                       </Text>
                     </View>
@@ -351,12 +411,21 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                   />
                   <View style={styles.cardBody}>
                     <View style={styles.cardTopMeta}>
-                      <Text style={styles.cardLocation} numberOfLines={1}>
+                      <Text style={[styles.cardLocation, { color: tokens.inkMuted }]} numberOfLines={1}>
                         {item.location}
                       </Text>
                       {item.rating != null && (
-                        <View style={styles.ratingBadge}>
-                          <Text style={styles.ratingText}>
+                        <View
+                          style={[
+                            styles.ratingBadge,
+                            {
+                              backgroundColor: tokens.surfaceAlt,
+                              borderColor: tokens.border,
+                              borderRadius: tokens.radiusSm,
+                            },
+                          ]}
+                        >
+                          <Text style={[styles.ratingText, { color: tokens.accent }]}>
                             Điểm danh mục: {item.rating} ★
                           </Text>
                         </View>
@@ -382,7 +451,7 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                       </Nav>
                     </Pressable>
                   </View>
-                  <View style={styles.cardFooter}>
+                  <View style={[styles.cardFooter, { borderTopColor: tokens.border }]}>
                     {item.price != null && (() => {
                       const memberPricing = computeMemberPrice(
                         item.price,
@@ -397,15 +466,24 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                               {
                                 backgroundColor: palette.cardBg,
                                 borderColor: palette.cardBorder,
+                                borderRadius: tokens.radiusMd,
                               },
                             ]}
                           >
                             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
-                              <Text style={styles.strikePrice}>
+                              <Text style={[styles.strikePrice, { color: tokens.inkMuted }]}>
                                 Giá gốc: {money(memberPricing.originalPrice)}
                               </Text>
-                              <View style={styles.saveBadge}>
-                                <Text style={styles.saveBadgeText}>
+                              <View
+                                style={[
+                                  styles.saveBadge,
+                                  {
+                                    backgroundColor: accents.savingsBg,
+                                    borderColor: accents.savingsBorder,
+                                  },
+                                ]}
+                              >
+                                <Text style={[styles.saveBadgeText, { color: accents.savingsText }]}>
                                   Tiết kiệm {money(memberPricing.savedAmount)}
                                 </Text>
                               </View>
@@ -419,7 +497,7 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                       }
                       return (
                         <View style={{ gap: 6 }}>
-                          <Text style={styles.price}>
+                          <Text style={[styles.price, { color: tokens.ink }]}>
                             Giá tham khảo: {money(item.price)}
                           </Text>
                           {teaser.savedAmount > 0 && (
@@ -430,7 +508,7 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
                         </View>
                       );
                     })()}
-                    <Text style={styles.hint}>
+                    <Text style={[styles.hint, { color: tokens.inkMuted }]}>
                       Giá và chỗ trống được xác nhận khi chọn lịch.
                     </Text>
                   </View>
@@ -446,26 +524,20 @@ export function Catalog({ kind }: { kind: "tours" | "hotels" }) {
 
 const styles = StyleSheet.create({
   filterBar: {
-    backgroundColor: "#ffffff",
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 14,
     padding: 20,
     gap: 16,
   },
   toolbar: { flexDirection: "row", alignItems: "center", gap: 12 },
-  toolbarTitle: { fontSize: 15, fontWeight: "700", color: "#103c5b" },
+  toolbarTitle: { fontSize: 16, fontWeight: "700" },
   icon: {
     height: 42,
     width: 42,
-    borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#dde7f0",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#f7fafc",
   },
-  hint: { color: "#52667a", fontSize: 13, lineHeight: 20, flexShrink: 1 },
+  hint: { fontSize: 13, lineHeight: 20, flexShrink: 1 },
   filterHeader: { gap: 4 },
   filterToggle: {
     flexDirection: "row",
@@ -473,12 +545,9 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    backgroundColor: "#f7fafc",
   },
-  filterText: { color: "#075782", fontWeight: "700", flex: 1 },
+  filterText: { fontWeight: "700", flex: 1 },
   filterGrid: {
     flexDirection: "row",
     gap: 16,
@@ -488,19 +557,13 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: "#ffffff",
   },
-  chipSelected: { backgroundColor: "#f0f7fc", borderColor: "#087fba" },
-  chipText: { color: "#334155", fontSize: 13, fontWeight: "500" },
-  chipTextSelected: { color: "#075782", fontWeight: "700" },
+  chipText: { fontSize: 13, fontWeight: "500" },
   groupHead: {
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
   },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 20 },
   cardCol: { width: "48%", minWidth: 280, flexGrow: 1 },
@@ -516,47 +579,37 @@ const styles = StyleSheet.create({
   cardLocation: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#52667a",
     flexShrink: 1,
   },
   ratingBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
-    backgroundColor: "#f0f7fc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
-  ratingText: { fontSize: 12, fontWeight: "700", color: "#075782" },
+  ratingText: { fontSize: 12, fontWeight: "700" },
   cardFooter: {
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#edf3f8",
     gap: 4,
   },
-  price: { color: "#103c5b", fontWeight: "800", fontSize: 15 },
+  price: { fontWeight: "800", fontSize: 15 },
   vipPriceBox: {
     borderWidth: 1.5,
-    borderRadius: 14,
     padding: 12,
     gap: 6,
   },
   strikePrice: {
-    color: "#64748b",
     fontSize: 12,
     fontWeight: "600",
     textDecorationLine: "line-through",
   },
   saveBadge: {
-    backgroundColor: MONETIZATION_ACCENTS.savingsBg,
-    borderColor: MONETIZATION_ACCENTS.savingsBorder,
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
   },
   saveBadgeText: {
-    color: MONETIZATION_ACCENTS.savingsText,
     fontSize: 11,
     fontWeight: "800",
   },

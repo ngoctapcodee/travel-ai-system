@@ -11,11 +11,13 @@ import { HydrationSafeIonicon as Ionicons } from "@/components/hydration-safe-ic
 import { PinTabs, PinTaskCard } from "@/components/pin-ui";
 import { Card, ErrorText, Screen, ui } from "@/components/ui";
 import { useAuth } from "@/context/auth";
+import { useTheme } from "@/context/theme";
 import { useResource } from "@/hooks/use-resource";
 import { router } from "expo-router";
 import { useState, type ComponentProps } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -23,6 +25,7 @@ import {
   View,
 } from "react-native";
 import Svg, { Circle } from "react-native-svg";
+
 type Icon = ComponentProps<typeof Ionicons>["name"];
 const sections: { key: string; label: string; icon: Icon }[] = [
   { key: "stats", label: "Tổng quan", icon: "grid-outline" },
@@ -88,13 +91,23 @@ const metrics: {
 ];
 
 function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
+  const { tokens } = useTheme();
   const resource = useResource<Record<string, number>>("/admin/stats");
+  const displayFont =
+    Platform.OS === "web"
+      ? ({ fontFamily: "var(--font-display)" } as unknown as object)
+      : null;
+
   return (
     <View style={styles.overview}>
       <View>
-        <Text style={styles.eyebrow}>TRAVELAI · OPERATIONS CONSOLE</Text>
-        <Text style={styles.heading}>Tổng quan hệ thống</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.eyebrow, { color: tokens.accent }]}>
+          TRAVELAI · OPERATIONS CONSOLE
+        </Text>
+        <Text style={[styles.heading, { color: tokens.ink }, displayFont]}>
+          Tổng quan hệ thống
+        </Text>
+        <Text style={[styles.subtitle, { color: tokens.inkMuted }]}>
           Theo dõi hoạt động du lịch từ dữ liệu hiện có.
         </Text>
       </View>
@@ -123,16 +136,23 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
         accessibilityRole="button"
         onPress={resource.reload}
         disabled={resource.loading}
-        style={styles.refreshButton}
+        style={[
+          styles.refreshButton,
+          {
+            backgroundColor: tokens.surface,
+            borderColor: tokens.border,
+            borderRadius: tokens.radiusMd,
+          },
+        ]}
       >
-        <Ionicons name="refresh-outline" size={16} color="#087fba" />
-        <Text style={styles.refreshText}>
+        <Ionicons name="refresh-outline" size={16} color={tokens.accent} />
+        <Text style={[styles.refreshText, { color: tokens.accent }]}>
           {resource.loading ? "Đang tải..." : "Làm mới số liệu"}
         </Text>
       </Pressable>
       {resource.loading && (
         <ActivityIndicator
-          color="#087fba"
+          color={tokens.accent}
           accessibilityLabel="Đang tải thống kê"
         />
       )}
@@ -140,19 +160,41 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
       {resource.data && (
         <View style={styles.metrics}>
           {metrics.map((metric) => (
-            <View key={metric.key} style={styles.metric}>
+            <View
+              key={metric.key}
+              style={[
+                styles.metric,
+                {
+                  backgroundColor: tokens.surface,
+                  borderColor: tokens.border,
+                  borderRadius: tokens.radiusLg,
+                },
+              ]}
+            >
               <View style={styles.metricTop}>
-                <Text style={styles.metricLabel}>{metric.title}</Text>
-                <View style={styles.metricIcon}>
-                  <Ionicons name={metric.icon} size={20} color="#087fba" />
+                <Text style={[styles.metricLabel, { color: tokens.inkMuted }]}>
+                  {metric.title}
+                </Text>
+                <View
+                  style={[
+                    styles.metricIcon,
+                    {
+                      backgroundColor: tokens.accentSoft,
+                      borderRadius: tokens.radiusMd,
+                    },
+                  ]}
+                >
+                  <Ionicons name={metric.icon} size={20} color={tokens.accent} />
                 </View>
               </View>
-              <Text style={styles.metricValue}>
+              <Text style={[styles.metricValue, { color: tokens.ink }]}>
                 {Number.isFinite(resource.data?.[metric.key])
                   ? resource.data![metric.key].toLocaleString("vi-VN")
                   : "—"}
               </Text>
-              <Text style={styles.metricDescription}>{metric.description}</Text>
+              <Text style={[styles.metricDescription, { color: tokens.inkMuted }]}>
+                {metric.description}
+              </Text>
             </View>
           ))}
         </View>
@@ -160,12 +202,22 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
 
       <Card>
         <View style={styles.sectionHead}>
-          <View style={styles.metricIcon}>
-            <Ionicons name="stats-chart-outline" size={20} color="#087fba" />
+          <View
+            style={[
+              styles.metricIcon,
+              {
+                backgroundColor: tokens.accentSoft,
+                borderRadius: tokens.radiusMd,
+              },
+            ]}
+          >
+            <Ionicons name="stats-chart-outline" size={20} color={tokens.accent} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.sectionTitle}>Phân tích đặt chỗ</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.sectionTitle, { color: tokens.ink }]}>
+              Phân tích đặt chỗ
+            </Text>
+            <Text style={[styles.subtitle, { color: tokens.inkMuted }]}>
               Số hồ sơ tour và khách sạn hiện tại
             </Text>
           </View>
@@ -184,19 +236,28 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
                 accessibilityLabel={`Tour ${tour} hồ sơ; khách sạn ${hotel} hồ sơ`}
               >
                 <View style={styles.chartBars}>
-                  <Text style={styles.sectionTitle}>So sánh số lượng</Text>
+                  <Text style={[styles.sectionTitle, { color: tokens.ink }]}>
+                    So sánh số lượng
+                  </Text>
                   {[
-                    { label: "Tour", count: tour, color: "#087fba" },
-                    { label: "Khách sạn", count: hotel, color: "#38bdf8" },
+                    { label: "Tour", count: tour, color: tokens.accent },
+                    { label: "Khách sạn", count: hotel, color: tokens.accentGold },
                   ].map((row) => (
                     <View key={row.label} style={styles.chartRow}>
                       <View style={styles.chartLegend}>
-                        <Text style={styles.metricLabel}>{row.label}</Text>
-                        <Text style={styles.chartValue}>
+                        <Text style={[styles.metricLabel, { color: tokens.inkMuted }]}>
+                          {row.label}
+                        </Text>
+                        <Text style={[styles.chartValue, { color: tokens.ink }]}>
                           {row.count.toLocaleString("vi-VN")}
                         </Text>
                       </View>
-                      <View style={styles.chartTrack}>
+                      <View
+                        style={[
+                          styles.chartTrack,
+                          { backgroundColor: tokens.surfaceAlt },
+                        ]}
+                      >
                         <View
                           style={{
                             height: "100%",
@@ -211,7 +272,9 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
                 </View>
 
                 <View style={styles.donutArea}>
-                  <Text style={styles.sectionTitle}>Tỷ lệ đặt chỗ</Text>
+                  <Text style={[styles.sectionTitle, { color: tokens.ink }]}>
+                    Tỷ lệ đặt chỗ
+                  </Text>
                   <View style={styles.donutRow}>
                     <View style={styles.donut}>
                       <Svg width={148} height={148} viewBox="0 0 148 148">
@@ -219,7 +282,7 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
                           cx={74}
                           cy={74}
                           r={54}
-                          stroke="#e6eef6"
+                          stroke={tokens.surfaceAlt}
                           strokeWidth={16}
                           fill="none"
                         />
@@ -229,7 +292,7 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
                               cx={74}
                               cy={74}
                               r={54}
-                              stroke="#38bdf8"
+                              stroke={tokens.accentGold}
                               strokeWidth={16}
                               fill="none"
                             />
@@ -237,7 +300,7 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
                               cx={74}
                               cy={74}
                               r={54}
-                              stroke="#087fba"
+                              stroke={tokens.accent}
                               strokeWidth={16}
                               fill="none"
                               strokeDasharray={`${(circumference * tour) / total} ${circumference}`}
@@ -246,17 +309,19 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
                         )}
                       </Svg>
                       <View style={styles.donutCenter}>
-                        <Text style={styles.donutTotal}>
+                        <Text style={[styles.donutTotal, { color: tokens.ink }]}>
                           {total.toLocaleString("vi-VN")}
                         </Text>
-                        <Text style={styles.metricDescription}>hồ sơ</Text>
+                        <Text style={[styles.metricDescription, { color: tokens.inkMuted }]}>
+                          hồ sơ
+                        </Text>
                       </View>
                     </View>
                     <View style={{ gap: 14 }}>
-                      <Text style={styles.legendText}>
+                      <Text style={[styles.legendText, { color: tokens.accent }]}>
                         ● Tour · {total ? Math.round((tour * 100) / total) : 0}%
                       </Text>
-                      <Text style={[styles.legendText, { color: "#0284c7" }]}>
+                      <Text style={[styles.legendText, { color: tokens.warning }]}>
                         ● Khách sạn ·{" "}
                         {total ? Math.round((hotel * 100) / total) : 0}%
                       </Text>
@@ -266,7 +331,7 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
               </View>
             );
           })()}
-        <Text style={styles.metricDescription}>
+        <Text style={[styles.metricDescription, { color: tokens.inkMuted }]}>
           Tổng gồm hồ sơ cũ và mới; không phải doanh thu. Biểu đồ doanh thu theo kỳ cần API giao dịch riêng.
         </Text>
       </Card>
@@ -276,6 +341,7 @@ function Stats({ onNavigate }: { onNavigate: (key: string) => void }) {
 
 export default function Admin() {
   const { user } = useAuth();
+  const { tokens } = useTheme();
   const { width } = useWindowDimensions();
   const compact = width < 1000;
   const [section, setSection] = useState("stats");
@@ -285,14 +351,32 @@ export default function Admin() {
     <Screen title="Quản trị TravelAI" protected>
       {user?.role === "ADMIN" ? (
         <View style={[styles.layout, compact && styles.layoutCompact]}>
-          <View style={[styles.sidebar, compact && styles.sidebarCompact]}>
-            <View style={styles.brand}>
-              <View style={styles.brandIcon}>
-                <Ionicons name="airplane" size={22} color="#ffffff" />
+          <View
+            style={[
+              styles.sidebar,
+              {
+                backgroundColor: tokens.surface,
+                borderColor: tokens.border,
+                borderRadius: tokens.radiusLg,
+              },
+              compact && styles.sidebarCompact,
+            ]}
+          >
+            <View style={[styles.brand, { borderBottomColor: tokens.border }]}>
+              <View
+                style={[
+                  styles.brandIcon,
+                  {
+                    backgroundColor: tokens.accent,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
+                <Ionicons name="airplane" size={22} color={tokens.onAccent} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.brandTitle}>Travel AI</Text>
-                <Text style={styles.brandSubtitle}>
+                <Text style={[styles.brandTitle, { color: tokens.ink }]}>Travel AI</Text>
+                <Text style={[styles.brandSubtitle, { color: tokens.inkMuted }]}>
                   Editorial Operations Console
                 </Text>
               </View>
@@ -300,12 +384,21 @@ export default function Admin() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.replace("/")}
-              style={styles.backButton}
+              style={[
+                styles.backButton,
+                {
+                  backgroundColor: tokens.surfaceAlt,
+                  borderColor: tokens.border,
+                  borderRadius: tokens.radiusMd,
+                },
+              ]}
             >
-              <Ionicons name="arrow-back-outline" size={16} color="#075782" />
-              <Text style={styles.refreshText}>Về trang người dùng</Text>
+              <Ionicons name="arrow-back-outline" size={16} color={tokens.accent} />
+              <Text style={[styles.refreshText, { color: tokens.accent }]}>
+                Về trang người dùng
+              </Text>
             </Pressable>
-            <Text style={styles.menuTitle}>MENU QUẢN TRỊ</Text>
+            <Text style={[styles.menuTitle, { color: tokens.inkMuted }]}>MENU QUẢN TRỊ</Text>
             {compact ? (
               <PinTabs
                 tabs={sections.map((item) => ({
@@ -328,26 +421,27 @@ export default function Admin() {
                       onPress={() => setSection(item.key)}
                       style={[
                         styles.menuItem,
+                        { borderRadius: tokens.radiusMd },
                         compact && styles.menuItemCompact,
-                        active && styles.menuItemActive,
+                        active && { backgroundColor: tokens.accent },
                       ]}
                     >
                       <View
                         style={[
                           styles.menuIcon,
-                          active && styles.menuIconActive,
+                          { backgroundColor: active ? tokens.accentSoft : tokens.surfaceAlt },
                         ]}
                       >
                         <Ionicons
                           name={item.icon}
                           size={18}
-                          color={active ? "#ffffff" : "#52667a"}
+                          color={active ? tokens.onAccent : tokens.inkMuted}
                         />
                       </View>
                       <Text
                         style={[
                           styles.menuLabel,
-                          active && styles.menuLabelActive,
+                          { color: active ? tokens.onAccent : tokens.ink },
                         ]}
                       >
                         {item.label}
@@ -356,7 +450,7 @@ export default function Admin() {
                         <Ionicons
                           name="chevron-forward"
                           size={16}
-                          color="#ffffff"
+                          color={tokens.onAccent}
                         />
                       )}
                     </Pressable>
@@ -366,21 +460,50 @@ export default function Admin() {
             )}
           </View>
 
-          <View style={[styles.main, compact && styles.mainCompact]}>
-            <View style={styles.topbar}>
+          <View
+            style={[
+              styles.main,
+              {
+                backgroundColor: tokens.bg,
+                borderColor: tokens.border,
+                borderRadius: tokens.radiusLg,
+              },
+              compact && styles.mainCompact,
+            ]}
+          >
+            <View
+              style={[
+                styles.topbar,
+                {
+                  backgroundColor: tokens.surface,
+                  borderBottomColor: tokens.border,
+                },
+              ]}
+            >
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.topTitle}>{selected?.label}</Text>
-                <Text style={styles.subtitle}>Bảng điều khiển quản trị</Text>
+                <Text style={[styles.topTitle, { color: tokens.ink }]}>
+                  {selected?.label}
+                </Text>
+                <Text style={[styles.subtitle, { color: tokens.inkMuted }]}>
+                  Bảng điều khiển quản trị
+                </Text>
               </View>
               <View style={styles.profile}>
                 <View style={{ alignItems: "flex-end" }}>
-                  <Text style={styles.profileName}>
+                  <Text style={[styles.profileName, { color: tokens.ink }]}>
                     {user.name || "Quản trị viên"}
                   </Text>
-                  <Text style={styles.profileRole}>Admin hệ thống</Text>
+                  <Text style={[styles.profileRole, { color: tokens.inkMuted }]}>
+                    Admin hệ thống
+                  </Text>
                 </View>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>
+                <View
+                  style={[
+                    styles.avatar,
+                    { backgroundColor: tokens.accent, borderRadius: tokens.radiusMd },
+                  ]}
+                >
+                  <Text style={[styles.avatarText, { color: tokens.onAccent }]}>
                     {(user.name || "A").slice(0, 1).toUpperCase()}
                   </Text>
                 </View>
@@ -406,7 +529,7 @@ export default function Admin() {
           </View>
         </View>
       ) : (
-        <Text style={ui.error}>Cần quyền ADMIN.</Text>
+        <ErrorText message="Cần quyền ADMIN." />
       )}
     </Screen>
   );
@@ -415,225 +538,54 @@ export default function Admin() {
 const styles = StyleSheet.create({
   layout: { flexDirection: "row", alignItems: "flex-start", gap: 20 },
   layoutCompact: { flexDirection: "column" },
-  sidebar: {
-    width: 260,
-    backgroundColor: "#ffffff",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    padding: 16,
-    gap: 14,
-  },
+  sidebar: { width: 260, borderWidth: 1, padding: 16, gap: 14 },
   sidebarCompact: { width: "100%" },
-  brand: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
-  },
-  brandIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "#087fba",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  brandTitle: { fontSize: 18, fontWeight: "800", color: "#103c5b" },
-  brandSubtitle: { color: "#52667a", fontSize: 11, marginTop: 2 },
-  menuTitle: {
-    color: "#52667a",
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 0.9,
-  },
+  brand: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 14, borderBottomWidth: 1 },
+  brandIcon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  brandTitle: { fontSize: 18, fontWeight: "800" },
+  brandSubtitle: { fontSize: 11, marginTop: 2 },
+  menuTitle: { fontSize: 11, fontWeight: "800", letterSpacing: 0.9 },
   menu: { gap: 4 },
-  menuCompact: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
-  menuItem: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-  },
+  menuItem: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10 },
   menuItemCompact: { flexGrow: 1, flexBasis: 150 },
-  menuItemActive: { backgroundColor: "#103c5b" },
-  menuIcon: {
-    width: 34,
-    height: 34,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#f1f5f9",
-    borderRadius: 10,
-  },
-  menuIconActive: { backgroundColor: "rgba(255,255,255,0.18)" },
-  menuLabel: { flex: 1, color: "#334155", fontSize: 13, fontWeight: "700" },
-  menuLabelActive: { color: "#ffffff" },
-  main: {
-    flex: 1,
-    minWidth: 0,
-    backgroundColor: "#f8fafc",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    overflow: "hidden",
-  },
+  menuIcon: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 10 },
+  menuLabel: { flex: 1, fontSize: 13, fontWeight: "700" },
+  main: { flex: 1, minWidth: 0, borderWidth: 1, overflow: "hidden" },
   mainCompact: { width: "100%" },
-  backButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    backgroundColor: "#f0f8fd",
-    borderWidth: 1,
-    borderColor: "#d4e7f5",
-  },
-  refreshButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-  },
-  refreshText: { color: "#075782", fontSize: 13, fontWeight: "700" },
-  topbar: {
-    backgroundColor: "#ffffff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#dde7f0",
-    padding: 20,
-    gap: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-  },
-  topTitle: { fontSize: 22, fontWeight: "800", color: "#103c5b" },
+  backButton: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, paddingHorizontal: 10, borderWidth: 1 },
+  refreshButton: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1 },
+  refreshText: { fontSize: 13, fontWeight: "700" },
+  topbar: { borderBottomWidth: 1, padding: 20, gap: 12, flexDirection: "row", alignItems: "center", flexWrap: "wrap" },
+  topTitle: { fontSize: 22, fontWeight: "800" },
   profile: { flexDirection: "row", alignItems: "center", gap: 10 },
-  profileName: { color: "#103c5b", fontSize: 13, fontWeight: "700" },
-  profileRole: { color: "#52667a", fontSize: 11 },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#087fba",
-  },
-  avatarText: { color: "#ffffff", fontWeight: "800" },
-  chartColumns: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 32,
-    paddingVertical: 16,
-  },
+  profileName: { fontSize: 13, fontWeight: "700" },
+  profileRole: { fontSize: 11 },
+  avatar: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  avatarText: { fontWeight: "800" },
+  chartColumns: { flexDirection: "row", flexWrap: "wrap", gap: 32, paddingVertical: 16 },
   chartBars: { flexGrow: 1, flexBasis: 240, gap: 16 },
   donutArea: { flexGrow: 1, flexBasis: 240, gap: 12 },
-  donutRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 18,
-    flexWrap: "wrap",
-  },
-  donut: {
-    width: 148,
-    height: 148,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  donutRow: { flexDirection: "row", alignItems: "center", gap: 18, flexWrap: "wrap" },
+  donut: { width: 148, height: 148, alignItems: "center", justifyContent: "center" },
   donutCenter: { position: "absolute", alignItems: "center" },
-  donutTotal: {
-    color: "#103c5b",
-    fontSize: 26,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
-  },
-  legendText: {
-    color: "#075782",
-    fontWeight: "700",
-    fontSize: 13,
-    fontVariant: ["tabular-nums"],
-  },
+  donutTotal: { fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  legendText: { fontWeight: "700", fontSize: 13, fontVariant: ["tabular-nums"] },
   chartRow: { gap: 7 },
   chartLegend: { flexDirection: "row", justifyContent: "space-between" },
-  chartValue: {
-    fontWeight: "700",
-    color: "#103c5b",
-    fontVariant: ["tabular-nums"],
-  },
-  chartTrack: {
-    height: 12,
-    backgroundColor: "#e6eef6",
-    borderRadius: 6,
-    overflow: "hidden",
-  },
-  eyebrow: {
-    fontSize: 11,
-    color: "#087fba",
-    fontWeight: "800",
-    letterSpacing: 1.3,
-    marginBottom: 6,
-  },
+  chartValue: { fontWeight: "700", fontVariant: ["tabular-nums"] },
+  chartTrack: { height: 12, borderRadius: 6, overflow: "hidden" },
+  eyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 1.3, marginBottom: 6 },
   body: { padding: 20, gap: 16 },
   overview: { gap: 18 },
-  heading: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: "#103c5b",
-    letterSpacing: -0.4,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: "#52667a",
-    lineHeight: 20,
-    marginTop: 4,
-  },
+  heading: { fontSize: 24, fontWeight: "800", letterSpacing: -0.4 },
+  subtitle: { fontSize: 13, lineHeight: 20, marginTop: 4 },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  metric: {
-    flexGrow: 1,
-    flexBasis: 190,
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderRadius: 14,
-    padding: 18,
-    gap: 12,
-  },
-  metricTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  metricLabel: {
-    color: "#52667a",
-    fontWeight: "600",
-    fontSize: 13,
-    flexShrink: 1,
-  },
-  metricIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "#e6f4fb",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  metricValue: {
-    color: "#103c5b",
-    fontSize: 28,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
-  },
-  metricDescription: { color: "#52667a", fontSize: 12, lineHeight: 19 },
+  metric: { flexGrow: 1, flexBasis: 190, borderWidth: 1, padding: 18, gap: 12 },
+  metricTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  metricLabel: { fontWeight: "600", fontSize: 13, flexShrink: 1 },
+  metricIcon: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  metricValue: { fontSize: 28, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  metricDescription: { fontSize: 12, lineHeight: 19 },
   sectionHead: { flexDirection: "row", alignItems: "center", gap: 12 },
-  sectionTitle: { color: "#103c5b", fontSize: 17, fontWeight: "700" },
+  sectionTitle: { fontSize: 17, fontWeight: "700" },
 });

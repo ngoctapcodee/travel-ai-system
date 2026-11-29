@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { useAuth } from "@/context/auth";
 import { useMembership } from "@/context/membership";
+import { useTheme } from "@/context/theme";
 import { api } from "@/services/api";
 import { VipConcierge } from "@/components/vip-concierge";
 import { VoiceRecorder } from "@/components/voice";
@@ -33,12 +34,44 @@ const DEST_PROMPTS: Record<string, string> = {
     "Lập lịch trình 2 ngày khám phá Cố Đô Huế, tham quan Đại Nội, Lăng Khải Định, Lăng Tự Đức và thưởng thức Bún bò Huế, Cơm hến.",
   "ha-giang":
     "Lập lịch trình 3 ngày khám phá Cao nguyên đá Hà Giang, đèo Mã Pí Lèng, Dinh thự họ Vương, chợ phiên Đồng Văn và ẩm thực vùng cao.",
+  "ha-long":
+    "Lập lịch trình 2 ngày khám phá Vịnh Hạ Long, du thuyền thăm hang động đá vôi, chèo kayak và thưởng thức chả mực giã tay.",
+  "da-nang":
+    "Lập lịch trình 3 ngày khám phá Đà Nẵng, Cầu Rồng, Cầu Vàng Bà Nà Hills, Ngũ Hành Sơn và ẩm thực Mì Quảng.",
+  "ninh-binh":
+    "Lập lịch trình 2 ngày khám phá Tràng An, Tam Cốc - Bích Động, Hang Múa và thưởng thức dê núi Ninh Bình.",
+  "sa-pa":
+    "Lập lịch trình 3 ngày khám phá Sa Pa, đỉnh Fansipan, bản Cát Cát, ruộng bậc thang Mường Hoa và thắng cố vùng cao.",
+  "phu-quoc":
+    "Lập lịch trình 3 ngày nghỉ dưỡng Phú Quốc, lặn ngắm san hô quần đảo An Thới, hoàng hôn Dinh Cậu và bún quậy Kiến Xây.",
+  "ha-noi":
+    "Lập lịch trình 2 ngày khám phá Hà Nội, Hồ Hoàn Kiếm, Văn Miếu, Chùa Một Cột và tour ẩm thực Phở, Bún chả phố cổ.",
+  "tp-hcm":
+    "Lập lịch trình 2 ngày khám phá TP. Hồ Chí Minh, Dinh Độc Lập, Nhà thờ Đức Bà, Chợ Bến Thành và ẩm thực Sài Gòn.",
+};
+
+const DEST_PROVINCE: Record<string, string> = {
+  "hoi-an": "Quảng Nam",
+  hue: "Thừa Thiên Huế",
+  "ha-giang": "Hà Giang",
+  "ha-long": "Quảng Ninh",
+  "da-nang": "Đà Nẵng",
+  "ninh-binh": "Ninh Bình",
+  "sa-pa": "Lào Cai",
+  "phu-quoc": "Kiên Giang",
+  "ha-noi": "Hà Nội",
+  "tp-hcm": "TP. Hồ Chí Minh",
 };
 
 export default function AiChat() {
   const { user } = useAuth();
+  const { tokens } = useTheme();
   const membership = useMembership();
-  const params = useLocalSearchParams<{ prompt?: string; dest?: string }>();
+  const params = useLocalSearchParams<{ prompt?: string; dest?: string; province?: string }>();
+  const resolvedProvince =
+    (typeof params.province === "string" && params.province.trim()) ||
+    (typeof params.dest === "string" && DEST_PROVINCE[params.dest.trim().toLowerCase()]) ||
+    "Đà Nẵng";
   const resolveInitialMessage = () => {
     if (typeof params.prompt === "string" && params.prompt.trim()) {
       return params.prompt.trim();
@@ -89,23 +122,36 @@ export default function AiChat() {
       subtitle="Trao đổi trực tiếp để lên lịch trình Việt Nam, tìm hiểu phong tục địa phương và nghe đọc tiếng Việt."
       protected
     >
-      <VipConcierge />
-      <View style={s.noticeBox}>
-        <Text style={s.noticeLabel}>QUYỀN HẠN AI & LƯU Ý QUYỀN RIÊNG TƯ</Text>
-        <Text style={ui.text}>
+      <VipConcierge defaultProvince={resolvedProvince} />
+      <View
+        style={[
+          s.noticeBox,
+          {
+            borderColor: tokens.border,
+            backgroundColor: tokens.surface,
+            borderRadius: tokens.radiusMd,
+          },
+        ]}
+      >
+        <Text style={[s.noticeLabel, { color: tokens.inkMuted }]}>
+          QUYỀN HẠN AI & LƯU Ý QUYỀN RIÊNG TƯ
+        </Text>
+        <Text style={[ui.text, { color: tokens.ink }]}>
           {membership.isPremium
             ? `${membership.badge} Bạn đang dùng Trợ lý AI không giới hạn lượt trong ngày.`
             : "Tài khoản Free có 10 lượt hỏi đáp AI/ngày. Tin nhắn gửi ở đây được chuyển tới Google Gemini (không gửi mật khẩu hoặc thông tin thẻ)."}
         </Text>
-        <Text style={ui.muted}>
+        <Text style={[ui.muted, { color: tokens.inkMuted }]}>
           Nội dung trả lời có thể không chính xác. Vui lòng kiểm tra lại thông tin thực tế trước khi khởi hành.
         </Text>
       </View>
       <Card>
         {turns.length === 0 && (
           <View style={s.emptyWrap}>
-            <Text style={ui.heading}>Bạn muốn tìm hiểu điều gì về chuyến đi?</Text>
-            <Text style={ui.muted}>
+            <Text style={[ui.heading, { color: tokens.ink }]}>
+              Bạn muốn tìm hiểu điều gì về chuyến đi?
+            </Text>
+            <Text style={[ui.muted, { color: tokens.inkMuted }]}>
               Chọn nhanh một gợi ý dưới đây hoặc nhập câu hỏi của riêng bạn:
             </Text>
             <View style={s.promptGrid}>
@@ -116,10 +162,17 @@ export default function AiChat() {
                   onPress={() => setMessage(prompt)}
                   style={({ pressed }) => [
                     s.promptChip,
+                    {
+                      borderColor: tokens.border,
+                      backgroundColor: tokens.surfaceAlt,
+                      borderRadius: tokens.radiusMd,
+                    },
                     pressed && { opacity: 0.8 },
                   ]}
                 >
-                  <Text style={s.promptChipText}>{prompt}</Text>
+                  <Text style={[s.promptChipText, { color: tokens.ink }]}>
+                    {prompt}
+                  </Text>
                 </Pressable>
               ))}
             </View>
@@ -133,18 +186,29 @@ export default function AiChat() {
                 key={index}
                 style={[
                   s.turnBlock,
-                  turn.role === "user" ? s.userTurn : s.modelTurn,
+                  { borderRadius: tokens.radiusMd },
+                  turn.role === "user"
+                    ? {
+                        alignSelf: "flex-end",
+                        maxWidth: "88%",
+                        backgroundColor: tokens.accentSoft,
+                        borderWidth: 1,
+                        borderColor: tokens.accent,
+                      }
+                    : {
+                        alignSelf: "stretch",
+                        backgroundColor: tokens.surfaceAlt,
+                        borderWidth: 1,
+                        borderColor: tokens.border,
+                        borderLeftWidth: 3,
+                        borderLeftColor: tokens.accent,
+                      },
                 ]}
               >
-                <Text
-                  style={[
-                    s.turnEyebrow,
-                    turn.role === "user" && { color: "#075782" },
-                  ]}
-                >
+                <Text style={[s.turnEyebrow, { color: tokens.accent }]}>
                   {turn.role === "user" ? "CÂU HỎI CỦA BẠN" : "TRAVELAI · GEMINI"}
                 </Text>
-                <Text style={ui.text}>{turn.text}</Text>
+                <Text style={[ui.text, { color: tokens.ink }]}>{turn.text}</Text>
                 {turn.role === "model" && (
                   <View style={{ alignSelf: "flex-start", marginTop: 4 }}>
                     <Action
@@ -226,17 +290,13 @@ export default function AiChat() {
 const s = StyleSheet.create({
   noticeBox: {
     padding: 16,
-    borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    backgroundColor: "#ffffff",
     gap: 4,
   },
   noticeLabel: {
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1.4,
-    color: "#52667a",
   },
   emptyWrap: { gap: 10 },
   promptGrid: {
@@ -249,42 +309,21 @@ const s = StyleSheet.create({
     flexBasis: 260,
     flexGrow: 1,
     padding: 14,
-    borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#dde7f0",
-    backgroundColor: "#f7fafc",
   },
   promptChipText: {
     fontSize: 14,
     lineHeight: 20,
-    color: "#103c5b",
     fontWeight: "600",
   },
   thread: { gap: 14 },
   turnBlock: {
     padding: 16,
-    borderRadius: 12,
     gap: 8,
-  },
-  userTurn: {
-    alignSelf: "flex-end",
-    maxWidth: "88%",
-    backgroundColor: "#f0f7fc",
-    borderWidth: 1,
-    borderColor: "#bae6fd",
-  },
-  modelTurn: {
-    alignSelf: "stretch",
-    backgroundColor: "#f7fafc",
-    borderWidth: 1,
-    borderColor: "#dde7f0",
-    borderLeftWidth: 3,
-    borderLeftColor: "#087fba",
   },
   turnEyebrow: {
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1.4,
-    color: "#087fba",
   },
 });

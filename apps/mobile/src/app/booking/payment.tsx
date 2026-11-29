@@ -16,6 +16,7 @@ import {
   useAction,
 } from "@/components/ui";
 import { useAuth } from "@/context/auth";
+import { useTheme } from "@/context/theme";
 import { useResource } from "@/hooks/use-resource";
 import { api, ApiError, operationKey } from "@/services/api";
 import type { Bank, Booking, Itinerary, Offer, Review } from "@/services/types";
@@ -29,10 +30,31 @@ function ReceiptRow({
   value: string;
   bold?: boolean;
 }) {
+  const { tokens } = useTheme();
   return (
-    <View style={[s.receiptRow, bold && s.receiptRowTotal]}>
-      <Text style={bold ? s.receiptKeyBold : s.receiptKey}>{label}</Text>
-      <Text style={bold ? s.receiptValBold : s.receiptVal}>{value}</Text>
+    <View
+      style={[
+        s.receiptRow,
+        { borderBottomColor: tokens.border },
+        bold && [s.receiptRowTotal, { borderTopColor: tokens.border }],
+      ]}
+    >
+      <Text
+        style={[
+          bold ? s.receiptKeyBold : s.receiptKey,
+          { color: bold ? tokens.ink : tokens.inkMuted },
+        ]}
+      >
+        {label}
+      </Text>
+      <Text
+        style={[
+          bold ? s.receiptValBold : s.receiptVal,
+          { color: bold ? tokens.accent : tokens.ink },
+        ]}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
@@ -44,15 +66,16 @@ function ItinerarySummary({
   title: string;
   itinerary: Itinerary;
 }) {
+  const { tokens } = useTheme();
   return (
     <Card>
       <View style={s.sectionHead}>
-        <Text style={ui.eyebrow}>CHI TIẾT HÀNH TRÌNH</Text>
-        <Text style={ui.heading}>
+        <Text style={[ui.eyebrow, { color: tokens.accent }]}>CHI TIẾT HÀNH TRÌNH</Text>
+        <Text style={[ui.heading, { color: tokens.ink }]}>
           {title} · {itinerary.name}
         </Text>
       </View>
-      <View style={ui.divider} />
+      <View style={[ui.divider, { backgroundColor: tokens.border }]} />
       <View style={s.receiptTable}>
         <ReceiptRow
           label="Thời gian"
@@ -77,8 +100,17 @@ function ItinerarySummary({
           ),
         )}
       </View>
-      <View style={s.policyNote}>
-        <Text style={ui.muted}>
+      <View
+        style={[
+          s.policyNote,
+          {
+            backgroundColor: tokens.surfaceAlt,
+            borderColor: tokens.border,
+            borderRadius: tokens.radiusSm,
+          },
+        ]}
+      >
+        <Text style={[ui.muted, { color: tokens.inkMuted }]}>
           Chính sách {itinerary.offeringVersion}. Đổi lịch trước{" "}
           {itinerary.changeHours} giờ, hủy trước{" "}
           {itinerary.policy.cancellationHours} giờ. Hạn đổi lịch{" "}
@@ -98,6 +130,7 @@ function ItinerarySummary({
 export default function Payment() {
   const { review: id } = useLocalSearchParams<{ review?: string }>();
   const { user } = useAuth();
+  const { tokens } = useTheme();
   const review = useResource<Review>(
     user && id ? `/booking/reviews/${encodeURIComponent(id)}` : null,
   );
@@ -153,7 +186,7 @@ export default function Payment() {
       <ErrorText message={review.error || bank.error || action.error} />
       {!id && (
         <Card>
-          <Text style={ui.text}>
+          <Text style={[ui.text, { color: tokens.ink }]}>
             Chọn tour hoặc khách sạn và tạo lượt xem lại trước.
           </Text>
         </Card>
@@ -161,7 +194,7 @@ export default function Payment() {
       {completed ? (
         <Card>
           <PaymentResult success />
-          <View style={ui.divider} />
+          <View style={[ui.divider, { backgroundColor: tokens.border }]} />
           <View style={s.receiptTable}>
             <ReceiptRow label="Trạng thái" value={completed.status} bold />
             <ReceiptRow label="Mã đặt chỗ" value={completed.id} />
@@ -171,7 +204,7 @@ export default function Payment() {
               bold
             />
           </View>
-          <Text style={ui.muted}>
+          <Text style={[ui.muted, { color: tokens.inkMuted }]}>
             Giao dịch thanh toán đã được ghi nhận. Tổng đã trả{" "}
             {money(completed.totalPaid)}.
           </Text>
@@ -193,8 +226,8 @@ export default function Payment() {
             )}
             {data.status !== "PENDING" && (
               <Card>
-                <Text style={ui.eyebrow}>TRẠNG THÁI GIỮ CHỖ</Text>
-                <Text style={ui.text}>
+                <Text style={[ui.eyebrow, { color: tokens.accent }]}>TRẠNG THÁI GIỮ CHỖ</Text>
+                <Text style={[ui.text, { color: tokens.ink }]}>
                   Lượt giữ chỗ đã hết hạn hoặc không còn hiệu lực. Vui lòng chọn
                   lại lịch và chỗ; hệ thống sẽ kiểm tra lại trước khi thanh
                   toán.
@@ -245,11 +278,22 @@ export default function Payment() {
             />
             <Card>
               <View style={s.sectionHead}>
-                <Text style={ui.eyebrow}>BẢNG KÊ CHI PHÍ SIMULATED</Text>
-                <Text style={ui.heading}>Biên nhận thanh toán</Text>
+                <Text style={[ui.eyebrow, { color: tokens.accent }]}>
+                  BẢNG KÊ CHI PHÍ SIMULATED
+                </Text>
+                <Text style={[ui.heading, { color: tokens.ink }]}>Biên nhận thanh toán</Text>
               </View>
-              <View style={s.statusBanner}>
-                <Text style={ui.muted}>
+              <View
+                style={[
+                  s.statusBanner,
+                  {
+                    backgroundColor: tokens.surfaceAlt,
+                    borderColor: tokens.border,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
+                <Text style={[ui.muted, { color: tokens.inkMuted }]}>
                   Trạng thái {data.status}. Giữ chỗ đến{" "}
                   {serviceTime(data.expiresAt)}. Tình trạng chỗ đã được server
                   kiểm tra khi tạo lượt xem lại và sẽ kiểm tra lại trong giao
@@ -263,11 +307,11 @@ export default function Payment() {
                   value={money(data.quote.originalAmount)}
                 />
                 {!!data.quote.memberDiscount && data.quote.memberDiscount > 0 && (
-                  <View style={s.receiptRow}>
-                    <Text style={[s.receiptKey, { color: "#047857", fontWeight: "700" }]}>
+                  <View style={[s.receiptRow, { borderBottomColor: tokens.border }]}>
+                    <Text style={[s.receiptKey, { color: tokens.success, fontWeight: "700" }]}>
                       Ưu đãi hội viên {data.quote.memberTier} (-{data.quote.memberDiscountPercent}%)
                     </Text>
-                    <Text style={[s.receiptVal, { color: "#047857", fontWeight: "800" }]}>
+                    <Text style={[s.receiptVal, { color: tokens.success, fontWeight: "800" }]}>
                       -{money(data.quote.memberDiscount)}
                     </Text>
                   </View>
@@ -295,8 +339,17 @@ export default function Payment() {
                   value={money(data.quote.holidayDifference)}
                 />
                 {data.quote.nights.map((night) => (
-                  <View key={`${night.room}/${night.date}`} style={s.nightRow}>
-                    <Text style={s.nightText}>
+                  <View
+                    key={`${night.room}/${night.date}`}
+                    style={[
+                      s.nightRow,
+                      {
+                        backgroundColor: tokens.surfaceAlt,
+                        borderBottomColor: tokens.border,
+                      },
+                    ]}
+                  >
+                    <Text style={[s.nightText, { color: tokens.ink }]}>
                       {night.date} · phòng {night.room} ·{" "}
                       {night.holiday ? "ngày lễ" : "ngày thường"} · giá mới{" "}
                       {money(night.price)} · giá cũ{" "}
@@ -314,18 +367,29 @@ export default function Payment() {
                 />
               </View>
 
-              <View style={s.policyCallout}>
-                <Text style={s.policyTitle}>CHÍNH SÁCH HOÀN HỦY ÁP DỤNG</Text>
-                <Text style={ui.text}>
+              <View
+                style={[
+                  s.policyCallout,
+                  {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
+                <Text style={[s.policyTitle, { color: tokens.accent }]}>
+                  CHÍNH SÁCH HOÀN HỦY ÁP DỤNG
+                </Text>
+                <Text style={[ui.text, { color: tokens.ink }]}>
                   Hủy tự nguyện hợp lệ hoàn 65%, giữ phí 35%. Đổi lịch rẻ hơn
                   không hoàn chênh lệch âm.
                 </Text>
               </View>
 
-              <View style={ui.divider} />
+              <View style={[ui.divider, { backgroundColor: tokens.border }]} />
 
               <View style={{ gap: 10 }}>
-                <Text style={ui.label}>Ngân hàng liên kết SIMULATED</Text>
+                <Text style={[ui.label, { color: tokens.ink }]}>Ngân hàng liên kết SIMULATED</Text>
                 {bank.data?.cards.map((item) => (
                   <Action
                     key={item.cardId}
@@ -352,13 +416,23 @@ export default function Payment() {
                 autoCorrect={false}
               />
 
-              <View style={s.confirmRow}>
+              <View
+                style={[
+                  s.confirmRow,
+                  {
+                    backgroundColor: tokens.surfaceAlt,
+                    borderColor: tokens.border,
+                    borderRadius: tokens.radiusMd,
+                  },
+                ]}
+              >
                 <Switch
                   value={confirmed}
                   onValueChange={setConfirmed}
+                  trackColor={{ false: tokens.border, true: tokens.accent }}
                   accessibilityLabel="Xác nhận thông tin và chính sách thanh toán"
                 />
-                <Text style={[ui.text, { flex: 1 }]}>
+                <Text style={[ui.text, { flex: 1, color: tokens.ink }]}>
                   Tôi xác nhận dịch vụ, lịch, số khách, chỗ chọn, tổng tiền
                   SIMULATED và chính sách hủy.
                 </Text>
@@ -385,7 +459,7 @@ export default function Payment() {
                   })
                 }
               />
-              <Text style={ui.muted}>
+              <Text style={[ui.muted, { color: tokens.inkMuted }]}>
                 Nếu kết nối bị gián đoạn, thử lại cùng yêu cầu để truy vấn kết
                 quả. Nếu lịch/giá đã thay đổi, tạo lượt xem lại mới.
               </Text>
@@ -408,74 +482,55 @@ const s = StyleSheet.create({
     gap: 8,
     paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: "#edf3f8",
   },
   receiptRowTotal: {
     marginTop: 4,
     paddingTop: 14,
     borderBottomWidth: 0,
     borderTopWidth: 1,
-    borderTopColor: "#cbd9e6",
   },
-  receiptKey: { fontSize: 14, color: "#52667a" },
+  receiptKey: { fontSize: 14 },
   receiptVal: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#103c5b",
     textAlign: "right",
     flexShrink: 1,
   },
-  receiptKeyBold: { fontSize: 16, fontWeight: "700", color: "#103c5b" },
+  receiptKeyBold: { fontSize: 16, fontWeight: "700" },
   receiptValBold: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#075782",
     textAlign: "right",
   },
   nightRow: {
     paddingVertical: 9,
     paddingHorizontal: 12,
-    backgroundColor: "#f7fafc",
     borderBottomWidth: 1,
-    borderBottomColor: "#edf3f8",
   },
-  nightText: { fontSize: 13, lineHeight: 20, color: "#334155" },
+  nightText: { fontSize: 13, lineHeight: 20 },
   statusBanner: {
     padding: 12,
-    borderRadius: 12,
-    backgroundColor: "#f7fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
   policyNote: {
     padding: 12,
-    borderRadius: 10,
-    backgroundColor: "#f7fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
   policyCallout: {
     padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#f0f7fc",
     borderWidth: 1,
-    borderColor: "#bae6fd",
     gap: 4,
   },
   policyTitle: {
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1.4,
-    color: "#087fba",
   },
   confirmRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#f7fafc",
     borderWidth: 1,
-    borderColor: "#dde7f0",
   },
 });
