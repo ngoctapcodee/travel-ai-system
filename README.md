@@ -1,126 +1,113 @@
-# TravelAI 2.0
+# TravelAI System
 
-[Hướng dẫn cài đặt và chạy bằng tiếng Việt](HUONG_DAN_CHAY.md)
+[Hướng dẫn cài đặt và chạy bằng tiếng Việt](HUONG_DAN_CHAY.md) · [Handoff guide for Duc](HANDOFF.md)
 
-TravelAI uses one Expo / React Native application for Web, Android and iOS. Traveler and administrator screens live in `apps/mobile`. Spring Boot provides the shared API and PostgreSQL persistence. FastAPI calls Google Cloud Vision using server-side credentials.
+TravelAI is a cross-platform Vietnam travel application built on one **Expo / React Native** codebase (`apps/mobile`) for Web, Android, and iOS, backed by a **Spring Boot + PostgreSQL** API (`backend`) and a **FastAPI** computer-vision service (`ai-service`). It features the interactive **Hội An Hero Journey** (`<DestinationFrames>`), a unified warm Hội An light/dark design system across all routes, landmark recognition, AI itinerary planning, community feed, simulated bookings, and subscriptions/sponsored placements.
 
-## Start the application
+## Folder Map
 
-Use Node.js 22.18 or newer. From the repository root
+```text
+travel-ai-system/
+├── apps/mobile/
+│   ├── src/
+│   │   ├── app/                  # Expo Router screens (+html.tsx, _layout.tsx, tabs, booking, destination, admin)
+│   │   ├── components/           # Shared UI (ui.tsx, DestinationFrames*.tsx, catalog, admin, monetization)
+│   │   ├── context/              # Auth, membership, and live light/dark ThemeModeProvider (theme.tsx)
+│   │   ├── hero-journey/         # Hero & DestinationFrames engine (WebGL dual polaroid, Lenis, GSAP, drawer, quality)
+│   │   ├── screens/              # Landmark recognition screen (/detection)
+│   │   ├── services/             # API client, hero-sync, theme-tokens, landmark-media, monetization helpers
+│   │   └── styles/               # Single design-token stylesheet (travelai-tokens.css)
+│   ├── public/images/            # Local verified destination, landmark, culture, and responsive WebP (opt/) assets
+│   ├── scripts/check-images.mjs  # Asset integrity check (npm run check:images)
+│   ├── tests/                    # Node unit tests & Jest component tests
+│   └── e2e/                      # Playwright end-to-end specs (including hero-sync.spec.ts)
+├── backend/                      # Spring Boot REST/WebSocket API + additive SQL migrations (src/main/resources/db/)
+├── ai-service/                   # FastAPI landmark recognition service (ONNX / Google Cloud Vision)
+├── scripts/                      # Local dev orchestration (dev.sh), DB/encryption helpers, model download
+├── .env.example                  # Environment variable template (placeholders only)
+├── README.md                     # This guide
+└── HANDOFF.md                    # Integration and handoff notes for Duc
+```
+
+## How to Run
+
+### Prerequisites
+- Node.js `>= 22.18`, npm
+- PostgreSQL running on `localhost:5432` (database `travel_ai`)
+- Java (JDK 21+) & Maven (`mvn`) for Spring Boot
+- Python `3.10+` with `ai-service` dependencies (optional if only running web UI + tests)
+
+### 1. Configure environment variables
+Copy `.env.example` into your local environment (do **not** commit `.env*` files):
 
 ```bash
+cp .env.example .env
+# Export SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD before starting the backend
+```
+
+### 2. Install & start the full local stack (Web)
+```bash
 npm --prefix apps/mobile ci
-# PostgreSQL must already be running and configured for the backend.
-npm run dev:web  # start/reuse backend and AI, then open Expo Web
-# Or run Expo for a phone:
+npm run dev:web
+# Starts/reuses Spring Boot (:8080), FastAPI AI service (:8000), and Expo Web (:8084)
+```
+
+For mobile devices on LAN:
+```bash
 npm run dev
 ```
 
-The application contains discovery and destination details, tour/hotel search and details, explicit inventory selection, review and SIMULATED payment, booking history, rescheduling/cancellation, account/profile/password settings, moderated posts with images/comments/likes/shares/follows, private messaging, notifications and role-protected administration. User-facing lists and recognition results are fetched from the backend. Empty databases show empty states.
-
-During LAN development, native clients derive the server hostname from the Expo development host. Web uses the current hostname with backend port 8080 and AI port 8000. Override endpoints for custom networks, Expo tunnels or deployment before starting/building Expo
-
+Override API endpoints when using custom hosts or tunnels:
 ```bash
 EXPO_PUBLIC_API_URL=https://your-backend.example/api \
 EXPO_PUBLIC_AI_API_URL=https://your-ai.example \
-npm start
+npm --prefix apps/mobile start
 ```
 
-Both endpoints should use HTTPS in deployed environments. Expo Web's `web.output=server` export requires an Expo-compatible server deployment. Android/iOS exports contain JavaScript bundles and assets. Creating signed native binaries and running on physical devices are separate steps. The development helper requires the backend's PostgreSQL on localhost:5432, Python dependencies for the AI service, Maven and a compatible JDK. It starts or reuses the two services and stops the processes it started when exited. The AI service must run for image recognition; the backend and PostgreSQL must run for application data.
-
-## Backend
-
-Set `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` as private environment variables on the backend server before startup. Do not commit database credentials. Configure the existing PostgreSQL datasource through the server environment. The Maven project defaults to Java 25. Start with a compatible installed JDK using `./mvnw spring-boot:run` in `backend`. Local automated validation uses installed JDK21 with the explicit Maven override `-Djava.version=21`.
-
-For existing databases, review the additive SQL under `backend/src/main/resources/db` before deploying. It adds the simulated booking/session schema and message retry identifier. Existing tour/hotel booking records are available as legacy history. New bookings use the transactional review/payment API.
-
-Chat message content is encrypted at rest using AES-256-GCM on the backend. This is not end-to-end encryption: the backend can decrypt it, and metadata and notification text are not covered. Use HTTPS/WSS in deployment. The default key is `backend/.secrets/message.key` (override with `TRAVELAI_MESSAGE_KEY_FILE`). Store a secure independent backup of this key; losing it makes encrypted messages and the encrypted database backup unreadable. Never commit it. For an existing installation, run `python3 scripts/migrate_message_encryption.py` to inspect, then `python3 scripts/migrate_message_encryption.py --apply` before starting the updated backend. The latter creates and verifies an encrypted database backup and migrates existing plaintext messages transactionally. Do not generate a new key to replace one already used.
-
-Backend and AI are separate processes; booking, simulated banking and inventory remain in the backend's PostgreSQL database so their transactions remain atomic. Chat, notifications, feed and inventory have in-app WebSocket updates with polling fallback. This is not an operating-system push notification service, and other screens may load or poll data instead.
-
-On a new database, register an account through the application. An authorized database operator can assign its ADMIN role to bootstrap administration. There is no default administrator password or seeded catalog. Use the admin screens to populate places, tours/hotels, physical room/departure inventory, required cutoff/hold policies and year-specific official holiday calendars. Link each booking offering to its tour/hotel catalog ID. Synthetic SIMULATED bank records must already be provisioned through the restricted backend API before travelers can link them; the traveler interface does not top up balances.
-
-All monetary displays and transactions use SIMULATED VND and synthetic SIM-MC / TEST identifiers. Administrator policy/calendar changes are versioned. Travelers explicitly confirm authoritative server reviews before payment. The booking/refund policies remain defined in `specs/001-travelai-cross-platform/spec.md`.
-
-## Khôi phục mật khẩu qua email
-
-Mã xác nhận được gửi đến địa chỉ đã đăng ký, có hiệu lực 10 phút và chỉ dùng một lần. Người dùng nhập mã trước; chỉ sau khi xác nhận thành công mới có thể nhập mật khẩu mới. Phiên đổi mật khẩu có hiệu lực tối đa 5 phút, không vượt quá hạn của mã và chỉ dùng một lần. Sau năm lần nhập mã sai, người dùng cần yêu cầu mã mới; sau khi đổi mật khẩu, các phiên đăng nhập cũ bị thu hồi. Cần áp dụng `backend/src/main/resources/db/009_password_reset.sql` và `010_password_reset_verification.sql` cho cơ sở dữ liệu hiện có sau khi sao lưu.
-
-Để gửi thư thật, cấu hình các biến môi trường cho tiến trình backend trước khi khởi động:
-
-- `TRAVELAI_SMTP_USERNAME`: địa chỉ Gmail dùng để gửi thư; đây có thể khác địa chỉ người nhận.
-- `TRAVELAI_SMTP_PASSWORD`: mật khẩu ứng dụng Gmail của tài khoản gửi, được giữ trong môi trường máy chủ, không đưa vào Git hoặc ứng dụng.
-- `TRAVELAI_RESET_SECRET`: khóa riêng, ổn định, gồm ít nhất 32 byte ngẫu nhiên mã hóa Base64; có thể tạo bằng `openssl rand -base64 32`. Lưu bí mật này an toàn và giữ nguyên giữa các lần khởi động.
-- Tùy chọn: `TRAVELAI_SMTP_HOST` và `TRAVELAI_SMTP_PORT` (mặc định `smtp.gmail.com` và `587`), `TRAVELAI_SMTP_FROM` (mặc định là tài khoản gửi). Kết nối yêu cầu STARTTLS.
-
-Gmail cần bật xác minh hai bước để tạo mật khẩu ứng dụng. Thiếu cấu hình hoặc máy chủ SMTP từ chối kết nối, API trả lỗi dịch vụ chưa sẵn sàng; không có thư giả lập. Khi gửi thất bại, mã tương ứng bị vô hiệu hóa để người dùng có thể yêu cầu lại. Hệ thống giới hạn yêu cầu trong bộ nhớ của từng tiến trình, vì vậy khi triển khai nhiều máy chủ cần bổ sung giới hạn chung ở tầng hạ tầng.
-
-Để chạy thử trên máy cá nhân, sau khi tạo mật khẩu ứng dụng Gmail và dừng backend cũ, chạy `bash scripts/dev-with-gmail.sh web` (hoặc thay `web` bằng `app`). Nhập địa chỉ Gmail gửi thư và mật khẩu ứng dụng khi được hỏi; mật khẩu không hiện trên màn hình và chỉ tồn tại trong môi trường của tiến trình. Script kiểm tra kết nối bảo mật và đăng nhập SMTP trước khi khởi động, không gửi thư trong bước kiểm tra. Script tạo khóa khôi phục riêng tại `backend/.secrets/password-reset.key` với quyền riêng tư; giữ bản sao an toàn của khóa này. Sau đó chọn **Quên mật khẩu?** và nhập email đã đăng ký để nhận mã.
-
-## Trợ lý Gemini
-
-Đặt `GEMINI_API_KEY` trong môi trường của backend trước khi chạy `npm run dev:web` hoặc `npm run dev`. Tùy chọn `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`). Không đưa khóa vào ứng dụng, Git hoặc chat. Nút AI yêu cầu đăng nhập và chuyển nội dung câu hỏi sang Gemini; cần tài khoản có hạn mức, và dịch vụ có thể phát sinh phí.
-
-Trợ lý hỗ trợ ghi câu hỏi rồi gửi âm thanh tới Gemini sau khi người dùng xác nhận; câu trả lời có thể được đọc bằng giọng nói của thiết bị. Tin nhắn thoại giữa người dùng được mã hóa khi lưu giống nội dung chat. Trình duyệt cần HTTPS hoặc localhost để xin quyền micro/camera. Bản ghi tối đa 20 giây và 600 KB; thiết bị chỉ được yêu cầu quyền micro khi bắt đầu ghi. Android/iOS và khả năng phát chéo WebM/M4A giữa thiết bị cần kiểm thử trên thiết bị thật trước khi công bố.
-
-## AI service
-
+### 3. Run build & tests
 ```bash
-python3 -m uvicorn ai.main:app --app-dir ai-service --host 0.0.0.0 --port 8000
+cd apps/mobile
+npm run check:images
+npm run typecheck
+npm run lint
+npm test
+npm run test:components
+npx expo export --platform web
 ```
 
-The existing `ai-service/ai/service-account.json`, or the file specified by `GOOGLE_APPLICATION_CREDENTIALS`, is loaded only by Python. Configure `AI_ALLOWED_ORIGINS` for the deployed Web origin. See `ai-service/README.md` for provider and upload details.
-
-## Checks
-
+Hero Playwright E2E (requires local server running on `:8084`):
 ```bash
-npm run check
+cd apps/mobile
+UX_TEST_URL=http://127.0.0.1:8084 npx playwright test e2e/hero-sync.spec.ts
+```
+
+Backend & AI tests:
+```bash
 scripts/test-backend.sh
 python3 -m unittest discover -s ai-service/tests -v
-cd apps/mobile
-npx expo export --platform web --platform android --platform ios --output-dir /tmp/travelai-export
 ```
 
-Backend tests create a fresh local PostgreSQL instance using synthetic data. AI contract tests mock external providers. Device camera/permissions, native secure storage and reference-device performance require physical Android/iOS verification.
+## Hero URLs & Query Flags
 
-Sơ đồ các bảng PostgreSQL hiện tại: [docs/database-hien-tai.md](docs/database-hien-tai.md).
+| URL / Flag | Behavior |
+|---|---|
+| `/` | Homepage with interactive Hội An Hero Journey (pinned multi-destination stage + seamless fade into main services) |
+| `/?skipIntro=1` | Skip circular intro reveal and open directly into the interactive hero stage |
+| `/?dest=hoi-an&spot=chua-cau` | Deep-link directly to a destination (`hoi-an`, `hue`, `ha-giang`, etc.) and open a landmark or dish card (`chua-cau`, `bun-bo-hue`, etc.) |
+| `/destination/hoi-an` | Destination detail page rendering the shared `<DestinationFrames mode="page" />` component |
+| `?quality=low\|medium\|high` | Override adaptive rendering quality (`low` forces flat-DOM frames + disables backdrop blur/parallax/petals; `medium` caps DPR/particles; `high` enables full desktop WebGL + radial wipe) |
+| `?auto=1` | Auto-start the guided hero showcase tour after intro/ready |
+| `?flat=1` | Force the flat-DOM polaroid rail engine instead of WebGL (useful for low-GPU environments or testing) |
 
-## Repository layout
+## Included vs. Not Included
 
-- `apps/mobile` contains the universal application and its client tests.
-- `backend` contains shared business APIs, security, inventory and simulated banking.
-- `ai-service` contains image recognition and API tests.
-- `specs`, `.specify` and `.agents` contain requirements and project workflows.
-- `scripts` contains isolated verification commands.
+**Included in this repository:**
+- Complete Expo/React Native Web & Mobile frontend (`apps/mobile`) with unified Hội An light/dark tokens (`data-theme="light|dark"`), `<DestinationFrames>`, `/explore`, `/destination/[id]`, `/detection`, `/feed`, `/profile`, `/booking/*`, `/subscriptions`, `/admin`, `/login`.
+- Spring Boot backend (`backend/`) with additive hero place metadata (`016_hero_places_metadata.sql`) and verified local destination image mappings.
+- FastAPI AI service source (`ai-service/`) and unit/component/E2E tests.
+- Local verified destination/landmark/cuisine images and responsive WebP sets (`apps/mobile/public/images/`).
 
-The separate Vite traveler/admin clients, unused Expo tutorial screens/assets, automatic example-place seeder, old AI source copies and generated backend artifacts were removed during the universal migration. The temporary recovery archive previously stored in `/tmp` is no longer present. This public repository starts with a new history; the previous repository history is not included.
-
-### Đăng nhập trên điện thoại cùng Wi-Fi
-
-Mở Web bằng `http://<IP-WiFi-máy-tính>:8084`, không dùng localhost trên điện thoại.
-Trong `apps/mobile/.env.local`, đặt `EXPO_PUBLIC_API_URL=http://<IP-WiFi-máy-tính>:8080/api`.
-Backend phải đang chạy và điện thoại phải truy cập được cổng 8080. Sau khi đổi địa chỉ, tải
-lại toàn bộ ứng dụng; nếu cần chạy lại từ gốc: `npm --prefix apps/mobile run web -- --lan --port 8084 --clear`.
-File `.env.local` là cấu hình từng máy, không đưa secret vào biến `EXPO_PUBLIC_`.
-Nếu đổi Wi-Fi/IP thì cập nhật lại địa chỉ. Expo tunnel chỉ chuyển tiếp Metro; khi dùng
-tunnel phải cấu hình backend riêng. Client sẽ báo thiếu cấu hình thay vì đoán cổng 8080 của
-host tunnel rồi chờ timeout. Không tự public backend hoặc tắt firewall để vượt lỗi kết nối.
-
-### Chạy demo mà không quên backend
-
-Từ gốc repository, dùng `npm run demo:web` cho Web hoặc `npm run demo:mobile` cho Expo Go
-cùng Wi-Fi. `npm run demo:tunnel` mở Metro tunnel nhưng API vẫn dùng LAN, nên điện thoại
-vẫn phải cùng mạng hoặc bạn phải đặt EXPO_PUBLIC_API_URL thành backend truy cập được.
-Các lệnh demo này bỏ qua AI service; chức năng AI cần chạy/cấu hình riêng.
-
-Lệnh sẽ lấy IP LAN hiện tại, cập nhật duy nhất EXPO_PUBLIC_API_URL trong
-`apps/mobile/.env.local`, khởi động/dùng lại backend và chờ API trả kết quả trước khi mở Expo.
-Biến EXPO_PUBLIC_API_URL được export sẵn trong terminal được ưu tiên nếu bạn dùng backend khác.
-Giữ terminal này mở. Ctrl+C dừng các dịch vụ do chính lệnh đó khởi động; dịch vụ được dùng lại
-không bị dừng. Nếu cổng Expo đang có tiến trình, dừng đúng Expo cũ trước khi chạy lệnh mới.
-
-Khóa gốc phải có ở `backend/.secrets/message.key` hoặc đường dẫn TRAVELAI_MESSAGE_KEY_FILE.
-Không tự tạo/thay khóa để vượt lỗi nếu database đã có tin nhắn mã hóa. Với PostgreSQL cần
-mật khẩu, nhập mật khẩu vào biến môi trường như phần cấu hình database trước khi chạy.
-Chế độ đăng nhập không mật khẩu chỉ được dùng nếu PostgreSQL local đã cho phép từ trước;
-script không chỉnh quy tắc xác thực database.
+**Not included (excluded by `.gitignore`):**
+- Private secrets, `.env*` files, `backend/.secrets/message.key`, `service-account.json`, keystores (`*.keystore`, `*.jks`).
+- Large ONNX/ML weights (`ai-service/models/landmark_classifier.onnx`, ~77 MB) — provision locally with `python3 scripts/download-landmark-model.py`.
+- Build outputs and local caches (`node_modules/`, `dist/`, `build/`, `.expo/`, `target/`, `.venv/`).
