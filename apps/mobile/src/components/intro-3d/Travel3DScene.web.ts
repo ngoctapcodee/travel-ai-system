@@ -454,14 +454,15 @@ export function createTravel3DScene(options: Travel3DSceneOptions): Travel3DScen
   let disposed = false;
   let rafId = 0;
   let aspect = 16 / 9;
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
   const lookTarget = new THREE.Vector3();
 
-  const renderFrame = () => {
+  const renderFrame = (ts?: number) => {
     if (disposed) return;
     if (active) {
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
+      timer.update(ts);
+      const dt = Math.min(timer.getDelta(), 0.05);
+      const elapsed = timer.getElapsed();
 
       currentProgress = lerp(currentProgress, targetProgress, reducedMotion ? 1 : 0.075);
       currentPtrX = lerp(currentPtrX, targetPtrX, 0.06);
@@ -538,6 +539,7 @@ export function createTravel3DScene(options: Travel3DSceneOptions): Travel3DScen
     dispose() {
       disposed = true;
       window.cancelAnimationFrame(rafId);
+      timer.dispose();
       skyGeo.dispose();
       skyMat.dispose();
       terrainGeo.dispose();

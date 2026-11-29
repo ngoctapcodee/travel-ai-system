@@ -320,16 +320,17 @@ export function createRealWorldJourneyCanvas(
   let disposed = false;
   let rafId = 0;
   let frameCounter = 0;
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
   const euler = new THREE.Euler(0, 0, 0, "YXZ");
   const projVec = new THREE.Vector3();
 
   const lerpVal = (a: number, b: number, t: number) => a + (b - a) * t;
 
-  const renderFrame = () => {
+  const renderFrame = (ts?: number) => {
     if (disposed) return;
     if (active) {
-      const elapsed = clock.elapsedTime;
+      timer.update(ts);
+      const elapsed = timer.getElapsed();
       currentRawProgress = lerpVal(currentRawProgress, targetRawProgress, reducedMotion ? 1 : 0.055);
       currentPtrX = lerpVal(currentPtrX, targetPtrX, 0.05);
       currentPtrY = lerpVal(currentPtrY, targetPtrY, 0.05);
@@ -463,6 +464,7 @@ export function createRealWorldJourneyCanvas(
     dispose() {
       disposed = true;
       window.cancelAnimationFrame(rafId);
+      timer.dispose();
       if (loadedMeshRoot) scene.remove(loadedMeshRoot);
       cylGeo.dispose();
       mat.dispose();

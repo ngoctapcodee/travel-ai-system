@@ -427,13 +427,14 @@ export function createFrames3D({
     });
   }
 
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
   let running = false, raf = 0;
 
-  function frame() {
+  function frame(ts) {
     if (!running || destroyed) return;
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 1 / 30), t = clock.elapsedTime;
+    timer.update(ts);
+    const dt = Math.min(timer.getDelta(), 1 / 30), t = timer.getElapsed();
 
     focus += (target - focus) * (1 - Math.pow(0.004, dt));
 
@@ -504,7 +505,7 @@ export function createFrames3D({
 
   const io = new IntersectionObserver(([en]) => {
     if (destroyed) return;
-    if (en.isIntersecting && !running) { running = true; resize(); clock.getDelta(); frame(); }
+    if (en.isIntersecting && !running) { running = true; resize(); timer.reset(); frame(performance.now()); }
     else if (!en.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
   });
   io.observe(canvas);
@@ -521,6 +522,7 @@ export function createFrames3D({
       destroyed = true;
       running = false;
       cancelAnimationFrame(raf);
+      timer.dispose();
       io.disconnect();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('pointermove', onPointerMove);
