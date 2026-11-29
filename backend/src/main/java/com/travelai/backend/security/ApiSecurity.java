@@ -30,9 +30,18 @@ public class ApiSecurity implements WebMvcConfigurer {
                 String path=request.getRequestURI(), method=request.getMethod();
                 if (method.equals("OPTIONS") || path.equals("/api/auth/login") || path.equals("/api/auth/register") || (method.equals("POST") && (path.equals("/api/auth/password-reset/request") || path.equals("/api/auth/password-reset/verify") || path.equals("/api/auth/password-reset/confirm")))) return true;
                 if (method.equals("GET") && (path.matches("/api/(places|tours|hotels)(/.*)?") || path.matches("/api/ratings/(TOUR|HOTEL)/[0-9]+") || path.equals("/api/booking/offers") || path.equals("/api/system-settings"))) return true;
+                if (path.equals("/api/marketplace/payments/vnpay/ipn") || path.equals("/api/marketplace/payments/vnpay/return") || path.equals("/api/marketplace/payments/momo/ipn")) return true;
+                if (method.equals("GET") && (path.equals("/api/marketplace/subscriptions/plans") || path.matches("/api/marketplace/shops(/\\d+)?"))) return true;
+                if ((method.equals("GET") && path.equals("/api/marketplace/ads")) || (method.equals("POST") && path.equals("/api/marketplace/ads/events"))) {
+                    String authHeader = request.getHeader("Authorization");
+                    if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                        request.setAttribute("travelai.actor", sessions.authenticate(authHeader));
+                    }
+                    return true;
+                }
                 SessionService.Actor actor=sessions.authenticate(request.getHeader("Authorization"));
                 request.setAttribute("travelai.actor",actor);
-                if ((!method.equals("GET") && path.equals("/api/system-settings")) || path.matches("/api/(admin|users|settings)(/.*)?")) actor.requireAdmin();
+                if ((!method.equals("GET") && path.equals("/api/system-settings")) || path.matches("/api/(admin|users|settings)(/.*)?") || path.matches("/api/marketplace/admin(/.*)?")) actor.requireAdmin();
                 if (path.matches("/api/(tour|hotel)-bookings(/.*)?")) {
                     if (!method.equals("GET")) throw new ResponseStatusException(HttpStatus.CONFLICT,
                             "Use /api/booking/reviews for SIMULATED payment-backed booking changes");

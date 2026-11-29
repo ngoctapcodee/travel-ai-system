@@ -33,4 +33,7 @@ public class Tour {
 
     @Column(columnDefinition = "TEXT")
     private String image;
+
+    @Column(name = "shop_id")
+    private Long shopId;
 }

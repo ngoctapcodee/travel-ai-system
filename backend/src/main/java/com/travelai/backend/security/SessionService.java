@@ -15,8 +15,10 @@ import java.util.*;
 @Transactional
 public class SessionService {
     public record Actor(long id, String role) {
-        public boolean admin() { return "ADMIN".equals(role); }
+        public boolean admin() { return "ADMIN".equalsIgnoreCase(role); }
+        public boolean shop() { return "SHOP".equalsIgnoreCase(role); }
         public void requireAdmin() { if (!admin()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrator access required"); }
+        public void requireShopOrAdmin() { if (!shop() && !admin()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Shop or administrator access required"); }
         public void requireOwner(long owner) { if (id != owner && !admin()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Booking belongs to another traveler"); }
     }
     private final UserRepository users;

@@ -1,12 +1,14 @@
+import { MotionEntry } from "@/components/motion-entry";
+import { MotionScroll } from "@/components/motion-scroll";
 import { Image } from "expo-image";
-import { Ionicons } from "@expo/vector-icons";
-import { Link } from "expo-router";
+import { HydrationSafeIonicon as Ionicons } from "@/components/hydration-safe-icon";
+import { Link, useFocusEffect } from "expo-router";
 import { api } from "@/services/api";
 import type { Place } from "@/services/types";
 import * as Linking from "expo-linking";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -14,25 +16,25 @@ import {
   Switch,
   TextInput,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
-import Animated, {
-  Extrapolation,
-  FadeInUp,
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-} from "react-native-reanimated";
+
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CapturePhoto } from "@/components/capture-photo";
 import { LiveScan } from "@/components/live-scan";
 import { recognizeImage, type RecognitionResult } from "@/services/recognition";
 import { searchPlaces } from "@/services/place-search";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 export default function RecognitionScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const hydrated = useHydrated();
+  const wide = hydrated && width >= 900;
+  const compact = !hydrated || width < 600;
+
   const [uri, setUri] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,81 +48,33 @@ export default function RecognitionScreen() {
   const [placeError, setPlaceError] = useState("");
   const [placesBusy, setPlacesBusy] = useState(false);
   const [showLiveScan, setShowLiveScan] = useState(false);
-  const reducedMotion = useReducedMotion();
-  const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scrollY.value = event.contentOffset.y;
-  });
-  const headingMotion = useAnimatedStyle(() =>
-    reducedMotion
-      ? {}
-      : {
-          opacity: interpolate(
-            scrollY.value,
-            [0, 140],
-            [1, 0.55],
-            Extrapolation.CLAMP,
-          ),
-          transform: [
-            {
-              translateY: interpolate(
-                scrollY.value,
-                [0, 140],
-                [0, -8],
-                Extrapolation.CLAMP,
-              ),
-            },
-          ],
-        },
-  );
+  const [showCamera, setShowCamera] = useState(false);
   const pending = useRef<AbortController | null>(null);
 
   useEffect(() => () => pending.current?.abort(), []);
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        pending.current?.abort();
+        setShowCamera(false);
+        setShowLiveScan(false);
+      },
+      [],
+    ),
+  );
 
-  async function chooseImage(camera: boolean) {
+  async function chooseImage() {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
-      if (camera) {
-        const permission = await ImagePicker.requestCameraPermissionsAsync();
-        if (!permission.granted)
-          throw new Error(
-            "Cần quyền camera để chụp ảnh. Bạn có thể chọn ảnh từ thư viện.",
-          );
-      }
-      const selection = camera
-        ? await ImagePicker.launchCameraAsync({
-            mediaTypes: ["images"],
-            quality: 0.85,
-          })
-        : await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ["images"],
-            quality: 0.85,
-          });
+      const selection = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 0.85,
+      });
       if (selection.canceled) return;
       const asset = selection.assets[0];
-      // Normalize HEIC and other phone formats to the server's supported JPEG format.
-      const context = ImageManipulator.manipulate(asset.uri);
-      if (Math.max(asset.width, asset.height) > 1600) {
-        context.resize(
-          asset.width >= asset.height
-            ? { width: 1600, height: null }
-            : { width: null, height: 1600 },
-        );
-      }
-      const rendered = await context.renderAsync();
-      const prepared = await rendered.saveAsync({
-        format: SaveFormat.JPEG,
-        compress: 0.85,
-      });
-      setUri(prepared.uri);
-      setConsent(false);
-      setResult(null);
-      setMatchedPlace(null);
-      setSelectedPlace(null);
-      setManualOpen(false);
-      setPlaceQuery("");
+      await prepareImage(asset.uri, asset.width, asset.height);
     } catch (failure) {
       setError(
         failure instanceof Error ? failure.message : "Không mở được ảnh.",
@@ -128,6 +82,31 @@ export default function RecognitionScreen() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function prepareImage(imageUri: string, imageWidth: number, imageHeight: number) {
+    const asset = { uri: imageUri, width: imageWidth, height: imageHeight };
+    // Normalize HEIC and other phone formats to the server's supported JPEG format.
+    const context = ImageManipulator.manipulate(asset.uri);
+    if (Math.max(asset.width, asset.height) > 1600) {
+      context.resize(
+        asset.width >= asset.height
+          ? { width: 1600, height: null }
+          : { width: null, height: 1600 },
+      );
+    }
+    const rendered = await context.renderAsync();
+    const prepared = await rendered.saveAsync({
+      format: SaveFormat.JPEG,
+      compress: 0.85,
+    });
+    setUri(prepared.uri);
+    setConsent(false);
+    setResult(null);
+    setMatchedPlace(null);
+    setSelectedPlace(null);
+    setManualOpen(false);
+    setPlaceQuery("");
   }
 
   async function recognize() {
@@ -148,10 +127,15 @@ export default function RecognitionScreen() {
         setResult(response);
         if (response.landmarkCode && response.recognitionStatus === "identified") {
           try {
-            const place = await api<Place>(`/places/resolve?landmarkCode=${encodeURIComponent(response.landmarkCode)}`, { signal: controller.signal });
+            const place = await api<Place>(
+              `/places/resolve?landmarkCode=${encodeURIComponent(response.landmarkCode)}`,
+              { signal: controller.signal },
+            );
             if (!controller.signal.aborted) setMatchedPlace(place);
           } catch {
-            if (!controller.signal.aborted) setError("Không tải được danh mục địa điểm từ backend.");
+            if (!controller.signal.aborted) {
+              setError("Không tải được danh mục địa điểm từ backend.");
+            }
           }
         }
       }
@@ -182,8 +166,14 @@ export default function RecognitionScreen() {
     setPlacesBusy(true);
     try {
       const data = await api<Place[]>("/places");
-      if (!Array.isArray(data)) throw new Error("Danh mục địa điểm không hợp lệ.");
-      setPlaces(data.filter((place) => typeof place?.id === "number" && typeof place.name === "string"));
+      if (!Array.isArray(data)) {
+        throw new Error("Danh mục địa điểm không hợp lệ.");
+      }
+      setPlaces(
+        data.filter(
+          (place) => typeof place?.id === "number" && typeof place.name === "string",
+        ),
+      );
     } catch {
       setPlaceError("Không tải được danh mục địa điểm. Vui lòng thử lại.");
     } finally {
@@ -197,257 +187,554 @@ export default function RecognitionScreen() {
   }
 
   return (
-    <Animated.ScrollView
+    <MotionScroll
       style={styles.screen}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 100 },
+        compact && styles.contentCompact,
+        { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 100 },
       ]}
     >
-      <View style={styles.hero}>
-        <View style={styles.heroIcon}>
-          <Ionicons name="sparkles" size={28} color="#2563eb" />
-        </View>
-        <Animated.View
-          entering={reducedMotion ? undefined : FadeInUp.duration(450)}
-        >
-          <Animated.Text style={[styles.heading, headingMotion]}>
+      <MotionEntry section="detection-intro">
+        <View style={styles.hero}>
+          <View style={styles.heroHeaderRow}>
+            <View style={styles.heroIcon}>
+              <Ionicons name="sparkles-outline" size={22} color="#087fba" />
+            </View>
+            <Text style={styles.eyebrow}>TRÍ TUỆ NHÂN TẠO · THỊ GIÁC ĐỊA DANH</Text>
+          </View>
+          <Text style={[styles.heading, compact && styles.headingCompact]}>
             Khám phá qua hình ảnh
-          </Animated.Text>
-        </Animated.View>
-        <Text style={styles.body}>
-          Một bức ảnh có thể mở ra cả hành trình. Chọn ảnh hoặc chụp một địa
-          điểm để TravelAI giúp bạn khám phá.
-        </Text>
-      </View>
-      <View style={styles.upload}>
-        <Ionicons name="images-outline" size={36} color="#2563eb" />
-        <Text style={styles.title}>Bắt đầu với một bức ảnh</Text>
-        <Text style={styles.helper}>
-          Ảnh địa danh, thiên nhiên, món ăn hoặc vật phẩm văn hóa
-        </Text>
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            style={styles.primary}
-            disabled={busy}
-            onPress={() => chooseImage(false)}
-          >
-            <Ionicons name="image-outline" size={20} color="#fff" />
-            <Text style={styles.primaryText}>Chọn ảnh từ thiết bị</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            style={styles.secondary}
-            disabled={busy}
-            onPress={() => chooseImage(true)}
-          >
-            <Ionicons name="camera-outline" size={20} color="#2563eb" />
-            <Text style={styles.secondaryText}>Chụp ảnh</Text>
-          </Pressable>
-        </View>
-      </View>
-      {uri && (
-        <Image
-          source={{ uri }}
-          contentFit="contain"
-          style={styles.preview}
-          accessibilityLabel="Ảnh đã chọn để nhận diện"
-        />
-      )}
-      {uri && (
-        <View style={styles.permission}>
-          <Switch
-            value={consent}
-            onValueChange={changeConsent}
-            accessibilityLabel="Đồng ý gửi ảnh đến Google Cloud Vision"
-          />
-          <Text style={styles.permissionText}>
-            Tôi đồng ý gửi ảnh này đến Google Cloud Vision để nhận diện và xác
-            nhận ảnh không chứa dữ liệu cá nhân hoặc riêng tư.
+          </Text>
+          <Text style={styles.body}>
+            Một bức ảnh có thể mở ra cả hành trình. Chọn ảnh hoặc chụp một địa
+            điểm để TravelAI giúp bạn khám phá.
           </Text>
         </View>
-      )}
-      <Pressable
-        accessibilityRole="button"
-        style={[
-          styles.primary,
-          (!uri || !consent || busy) && { opacity: 0.45 },
-        ]}
-        disabled={!uri || !consent || busy}
-        onPress={recognize}
-      >
-        <Ionicons name="sparkles-outline" size={20} color="#fff" />
-        <Text style={styles.primaryText}>Phân tích hình ảnh</Text>
-      </Pressable>
-      {busy && <ActivityIndicator accessibilityLabel="Đang xử lý ảnh" />}
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      </MotionEntry>
+
+      <View style={[styles.studioGrid, wide && styles.studioGridWide]}>
+        <View style={styles.studioCol}>
+          <MotionEntry section="detection-upload">
+            <View style={styles.upload}>
+              <View style={styles.uploadBadge}>
+                <Ionicons name="images-outline" size={28} color="#087fba" />
+              </View>
+              <Text style={styles.title}>Bắt đầu với một bức ảnh</Text>
+              <Text style={styles.helper}>
+                Ảnh địa danh, thiên nhiên, món ăn hoặc vật phẩm văn hóa
+              </Text>
+              <View style={styles.actions}>
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.primary}
+                  disabled={busy}
+                  onPress={() => chooseImage()}
+                >
+                  <Ionicons name="image-outline" size={18} color="#ffffff" />
+                  <Text style={styles.primaryText}>Chọn ảnh từ thiết bị</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.secondary}
+                  disabled={busy}
+                  onPress={() => {
+                    setShowLiveScan(false);
+                    setShowCamera(true);
+                  }}
+                >
+                  <Ionicons name="camera-outline" size={18} color="#075782" />
+                  <Text style={styles.secondaryText}>Mở camera chụp ngay</Text>
+                </Pressable>
+              </View>
+            </View>
+          </MotionEntry>
+
+          {showCamera && (
+            <CapturePhoto
+              onSelect={prepareImage}
+              onClose={() => setShowCamera(false)}
+            />
+          )}
+
+          <Pressable
+            accessibilityRole="button"
+            style={styles.secondaryFull}
+            onPress={() => setShowLiveScan(!showLiveScan)}
+          >
+            <Ionicons name="scan-outline" size={18} color="#075782" />
+            <Text style={styles.secondaryText}>
+              {showLiveScan ? "Đóng quét camera" : "Quét camera trực tiếp"}
+            </Text>
+          </Pressable>
+          {showLiveScan && <LiveScan />}
+        </View>
+
+        <View style={styles.studioCol}>
+          <View style={styles.panel}>
+            <Text style={styles.panelEyebrow}>XEM TRƯỚC & XÁC NHẬN QUYỀN RIÊNG TƯ</Text>
+            {uri ? (
+              <>
+                <Image
+                  source={{ uri }}
+                  contentFit="contain"
+                  style={styles.preview}
+                  accessibilityLabel="Ảnh đã chọn để nhận diện"
+                />
+                <View style={styles.divider} />
+                <View style={styles.permission}>
+                  <Switch
+                    value={consent}
+                    onValueChange={changeConsent}
+                    accessibilityLabel="Đồng ý gửi ảnh đến Google Cloud Vision"
+                  />
+                  <Text style={styles.permissionText}>
+                    Tôi đồng ý gửi ảnh này đến Google Cloud Vision để nhận diện
+                    và xác nhận ảnh không chứa dữ liệu cá nhân hoặc riêng tư.
+                  </Text>
+                </View>
+              </>
+            ) : (
+              <View style={styles.guideBox}>
+                <Text style={styles.guideTitle}>Quy trình nhận diện minh bạch</Text>
+                <Text style={styles.guideStep}>
+                  1. Chọn ảnh sẵn có hoặc kích hoạt camera khi bạn chủ động cho phép.
+                </Text>
+                <Text style={styles.guideStep}>
+                  2. Xem lại ảnh và bật xác nhận gửi tới Google Cloud Vision.
+                </Text>
+                <Text style={styles.guideStep}>
+                  3. Xem độ tin cậy, nguồn tham khảo và kết nối điểm đến TravelAI.
+                </Text>
+              </View>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              style={[
+                styles.primary,
+                (!uri || !consent || busy) && { opacity: 0.45 },
+              ]}
+              disabled={!uri || !consent || busy}
+              onPress={recognize}
+            >
+              <Ionicons name="sparkles-outline" size={18} color="#ffffff" />
+              <Text style={styles.primaryText}>Phân tích hình ảnh</Text>
+            </Pressable>
+            {busy && <ActivityIndicator color="#087fba" accessibilityLabel="Đang xử lý ảnh" />}
+            {!!error && (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {error}
+              </Text>
+            )}
+          </View>
+        </View>
+      </View>
+
       {result && (
         <View style={styles.result}>
-          <Text style={styles.status}>
-            {result.recognitionStatus === "identified"
-              ? "Đã nhận diện"
-              : result.recognitionStatus === "predicted"
-                ? "AI dự đoán"
-                : "Chưa xác định"}
-          </Text>
-          <Text style={styles.title}>
+          <View style={styles.resultTop}>
+            <View style={styles.statusPill}>
+              <Text style={styles.status}>
+                {result.recognitionStatus === "identified"
+                  ? "Đã nhận diện"
+                  : result.recognitionStatus === "predicted"
+                    ? "AI dự đoán"
+                    : "Chưa xác định"}
+              </Text>
+            </View>
+            <Text style={styles.provenance}>Nguồn xử lý {result.engine}</Text>
+          </View>
+          <Text style={styles.resultTitle}>
             {result.displayName ||
               result.name ||
               "Chưa xác định được đối tượng"}
           </Text>
-          <Text style={styles.body}>{result.description}</Text>
-          {!!result.reason && <Text style={styles.body}>{result.reason}</Text>}
+          {!!result.description && <Text style={styles.body}>{result.description}</Text>}
+          {!!result.reason && <Text style={styles.mutedBody}>{result.reason}</Text>}
+
           {!!result.labels?.length && (
-            <Text style={styles.body}>{result.labels.join(", ")}</Text>
+            <View style={styles.tagWrap}>
+              {result.labels.map((label) => (
+                <View key={label} style={styles.tag}>
+                  <Text style={styles.tagText}>{label}</Text>
+                </View>
+              ))}
+            </View>
           )}
+
           {!!result.objects?.length && (
-            <Text style={styles.body}>
+            <Text style={styles.mutedBody}>
               Đối tượng quan sát {result.objects.join(", ")}
             </Text>
           )}
           {!!result.ocrText && (
-            <Text selectable style={styles.body}>
+            <Text selectable style={styles.mutedBody}>
               Văn bản trong ảnh {result.ocrText}
             </Text>
           )}
           {result.coordinates && (
-            <Text selectable style={styles.body}>
+            <Text selectable style={styles.mutedBody}>
               Vị trí {result.coordinates.latitude},{" "}
               {result.coordinates.longitude}
             </Text>
           )}
-          {result.knowledgeUrl?.startsWith("https://") && (
+
+          <View style={styles.divider} />
+
+          <View style={styles.actions}>
+            {result.knowledgeUrl?.startsWith("https://") && (
+              <Pressable
+                accessibilityRole="link"
+                style={styles.secondary}
+                onPress={() => {
+                  void Linking.openURL(result.knowledgeUrl!).catch(() =>
+                    setError("Không mở được liên kết tham khảo."),
+                  );
+                }}
+              >
+                <Text style={styles.secondaryText}>
+                  Đọc nguồn {result.knowledgeSource || "tham khảo"} →
+                </Text>
+              </Pressable>
+            )}
             <Pressable
-              accessibilityRole="link"
+              accessibilityRole="button"
               style={styles.secondary}
-              onPress={() => {
-                void Linking.openURL(result.knowledgeUrl!).catch(() =>
-                  setError("Không mở được liên kết tham khảo."),
-                );
-              }}
+              disabled={placesBusy}
+              onPress={() => void openPlacePicker()}
             >
               <Text style={styles.secondaryText}>
-                Đọc nguồn {result.knowledgeSource || "tham khảo"} →
+                {manualOpen
+                  ? "Tải lại danh mục địa điểm"
+                  : "Chọn hoặc xác nhận địa điểm"}
               </Text>
             </Pressable>
-          )}
-          {!!matchedPlace && <Link href={{ pathname: "/destination/[id]", params: { id: String(matchedPlace.id) } }} style={styles.secondaryText}>Xác nhận {matchedPlace.name} và xem dịch vụ →</Link>}
-          <Pressable accessibilityRole="button" style={styles.secondary} disabled={placesBusy} onPress={() => void openPlacePicker()}>
-            <Text style={styles.secondaryText}>{manualOpen ? "Tải lại danh mục địa điểm" : "Chọn hoặc xác nhận địa điểm"}</Text>
-          </Pressable>
-          {manualOpen && (
-            <View style={styles.picker}>
-              <Text style={styles.body}>Tìm và chọn đúng địa điểm trong danh mục để xem tour, khách sạn cùng tỉnh.</Text>
-              <TextInput accessibilityLabel="Tên địa điểm hoặc tỉnh thành" value={placeQuery} onChangeText={(text) => { setPlaceQuery(text); setSelectedPlace(null); }} placeholder="Ví dụ: Chợ Bến Thành" style={styles.input} />
-              {placesBusy && <ActivityIndicator accessibilityLabel="Đang tải danh mục địa điểm" />}
-              {!!placeError && <Text accessibilityRole="alert" style={styles.error}>{placeError}</Text>}
-              {places && placeQuery.trim().length >= 2 && searchPlaces(places, placeQuery).length === 0 && <Text style={styles.body}>Chưa tìm thấy địa điểm trong danh mục. Hãy thử tên khác.</Text>}
-              {places && searchPlaces(places, placeQuery).map((place) => (
-                <Pressable key={place.id} accessibilityRole="button" accessibilityState={{ selected: selectedPlace?.id === place.id }} onPress={() => setSelectedPlace(place)} style={[styles.placeOption, selectedPlace?.id === place.id && styles.placeSelected]}>
-                  <Text style={styles.secondaryText}>{place.name}{place.province ? ` · ${place.province}` : ""}</Text>
-                </Pressable>
-              ))}
-              {selectedPlace && <Link href={{ pathname: "/destination/[id]", params: { id: String(selectedPlace.id) } }} style={styles.secondaryText}>Xác nhận {selectedPlace.name} và xem dịch vụ →</Link>}
+          </View>
+
+          {!!matchedPlace && (
+            <View style={styles.matchBanner}>
+              <Text style={styles.panelEyebrow}>ĐIỂM ĐẾN KHỚP TRONG HỆ THỐNG</Text>
+              <Link
+                href={{
+                  pathname: "/destination/[id]",
+                  params: { id: String(matchedPlace.id) },
+                }}
+                style={styles.matchLink}
+              >
+                Xác nhận {matchedPlace.name} và xem dịch vụ →
+              </Link>
             </View>
           )}
-          <Text style={styles.body}>Nguồn xử lý {result.engine}</Text>
+
+          {manualOpen && (
+            <View style={styles.picker}>
+              <Text style={styles.mutedBody}>
+                Tìm và chọn đúng địa điểm trong danh mục để xem tour, khách sạn
+                cùng tỉnh.
+              </Text>
+              <TextInput
+                accessibilityLabel="Tên địa điểm hoặc tỉnh thành"
+                value={placeQuery}
+                onChangeText={(text) => {
+                  setPlaceQuery(text);
+                  setSelectedPlace(null);
+                }}
+                placeholder="Ví dụ: Chợ Bến Thành"
+                placeholderTextColor="#64748b"
+                style={styles.input}
+              />
+              {placesBusy && (
+                <ActivityIndicator
+                  color="#087fba"
+                  accessibilityLabel="Đang tải danh mục địa điểm"
+                />
+              )}
+              {!!placeError && (
+                <Text accessibilityRole="alert" style={styles.error}>
+                  {placeError}
+                </Text>
+              )}
+              {places &&
+                placeQuery.trim().length >= 2 &&
+                searchPlaces(places, placeQuery).length === 0 && (
+                  <Text style={styles.mutedBody}>
+                    Chưa tìm thấy địa điểm trong danh mục. Hãy thử tên khác.
+                  </Text>
+                )}
+              {places &&
+                searchPlaces(places, placeQuery).map((place) => (
+                  <Pressable
+                    key={place.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: selectedPlace?.id === place.id }}
+                    onPress={() => setSelectedPlace(place)}
+                    style={[
+                      styles.placeOption,
+                      selectedPlace?.id === place.id && styles.placeSelected,
+                    ]}
+                  >
+                    <Text style={styles.secondaryText}>
+                      {place.name}
+                      {place.province ? ` · ${place.province}` : ""}
+                    </Text>
+                  </Pressable>
+                ))}
+              {selectedPlace && (
+                <Link
+                  href={{
+                    pathname: "/destination/[id]",
+                    params: { id: String(selectedPlace.id) },
+                  }}
+                  style={styles.matchLink}
+                >
+                  Xác nhận {selectedPlace.name} và xem dịch vụ →
+                </Link>
+              )}
+            </View>
+          )}
         </View>
       )}
-      <Pressable
-        accessibilityRole="button"
-        style={styles.secondary}
-        onPress={() => setShowLiveScan(!showLiveScan)}
-      >
-        <Ionicons name="scan-outline" size={20} color="#2563eb" />
-        <Text style={styles.secondaryText}>
-          {showLiveScan ? "Đóng quét camera" : "Quét camera trực tiếp"}
-        </Text>
-      </Pressable>
-      {showLiveScan && <LiveScan />}
-    </Animated.ScrollView>
+    </MotionScroll>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 12, paddingVertical: 12 },
-  heroIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    backgroundColor: "#e6efff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  upload: {
-    alignItems: "center",
-    gap: 12,
-    padding: 32,
-    borderWidth: 1.5,
-    borderStyle: "dashed",
-    borderColor: "#a9c5f7",
-    borderRadius: 24,
-    backgroundColor: "#fff",
-  },
-  helper: { color: "#94a3b8", textAlign: "center", lineHeight: 21 },
-  primary: {
-    minHeight: 52,
-    borderRadius: 14,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 9,
-    backgroundColor: "#2563eb",
-  },
-  primaryText: { color: "#fff", fontWeight: "800", fontSize: 15 },
-  secondary: {
-    minHeight: 52,
-    borderRadius: 14,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 9,
-    backgroundColor: "#eff5ff",
-  },
-  secondaryText: { color: "#2563eb", fontWeight: "700", fontSize: 15 },
-  screen: { flex: 1, backgroundColor: "#f8fafc" },
+  screen: { flex: 1, backgroundColor: "#f7fafc" },
   content: {
-    paddingHorizontal: 24,
-    gap: 20,
-    maxWidth: 800,
+    paddingHorizontal: 28,
+    gap: 24,
+    maxWidth: 1120,
     width: "100%",
     alignSelf: "center",
   },
-  heading: { fontSize: 28, fontWeight: "700", color: "#0f172a" },
-  title: { fontSize: 22, fontWeight: "600", color: "#0f172a" },
-  body: { fontSize: 16, lineHeight: 25, color: "#475569" },
+  contentCompact: { paddingHorizontal: 16 },
+  hero: {
+    gap: 10,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#dde7f0",
+  },
+  heroHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  heroIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#f0f7fc",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  eyebrow: {
+    color: "#087fba",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1.5,
+  },
+  heading: {
+    fontSize: 34,
+    lineHeight: 42,
+    fontWeight: "800",
+    letterSpacing: -0.9,
+    color: "#103c5b",
+  },
+  headingCompact: { fontSize: 27, lineHeight: 34 },
+  title: {
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: "700",
+    color: "#103c5b",
+    textAlign: "center",
+  },
+  body: { fontSize: 15, lineHeight: 25, color: "#334155" },
+  mutedBody: { fontSize: 14, lineHeight: 22, color: "#52667a" },
+  studioGrid: { gap: 20 },
+  studioGridWide: { flexDirection: "row", alignItems: "flex-start" },
+  studioCol: { flex: 1, minWidth: 0, gap: 16 },
+  upload: {
+    alignItems: "center",
+    gap: 12,
+    padding: 28,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: "#cbd9e6",
+    borderRadius: 14,
+    backgroundColor: "#ffffff",
+  },
+  uploadBadge: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    backgroundColor: "#f0f7fc",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  helper: {
+    color: "#52667a",
+    fontSize: 14,
+    textAlign: "center",
+    lineHeight: 22,
+  },
   actions: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: 12,
+    gap: 10,
+  },
+  primary: {
+    minHeight: 48,
+    borderRadius: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#087fba",
+  },
+  primaryText: { color: "#ffffff", fontWeight: "700", fontSize: 14 },
+  secondary: {
+    minHeight: 48,
+    borderRadius: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#f7fafc",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+  },
+  secondaryFull: {
+    minHeight: 48,
+    borderRadius: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+  },
+  secondaryText: { color: "#075782", fontWeight: "700", fontSize: 14 },
+  panel: {
+    padding: 24,
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    borderRadius: 14,
+    gap: 16,
+  },
+  panelEyebrow: {
+    color: "#52667a",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1.3,
   },
   preview: {
     width: "100%",
-    height: 280,
-    borderRadius: 16,
-    backgroundColor: "#e2e8f0",
+    height: 260,
+    borderRadius: 12,
+    backgroundColor: "#f0f4f8",
   },
+  divider: { height: 1, backgroundColor: "#dde7f0", width: "100%" },
   permission: { flexDirection: "row", alignItems: "center", gap: 12 },
-  permissionText: { flex: 1, color: "#475569", lineHeight: 23 },
-  result: { padding: 20, backgroundColor: "#fff", borderRadius: 16, gap: 12 },
-  picker: { gap: 10, paddingTop: 8 },
-  input: { borderWidth: 1, borderColor: "#cbd5e1", borderRadius: 12, padding: 12, color: "#0f172a", backgroundColor: "#fff" },
-  placeOption: { padding: 12, borderRadius: 12, backgroundColor: "#f1f5f9" },
-  placeSelected: { backgroundColor: "#dbeafe", borderWidth: 1, borderColor: "#2563eb" },
-  status: { color: "#1d4ed8", fontWeight: "600" },
-  error: { color: "#b91c1c", lineHeight: 24 },
+  permissionText: { flex: 1, color: "#334155", fontSize: 14, lineHeight: 22 },
+  guideBox: {
+    padding: 18,
+    borderRadius: 12,
+    backgroundColor: "#f7fafc",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    gap: 8,
+  },
+  guideTitle: { fontSize: 16, fontWeight: "700", color: "#103c5b" },
+  guideStep: { fontSize: 14, lineHeight: 21, color: "#52667a" },
+  result: {
+    padding: 24,
+    backgroundColor: "#ffffff",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    gap: 14,
+  },
+  resultTop: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  statusPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: "#f0f7fc",
+    borderWidth: 1,
+    borderColor: "#bae6fd",
+  },
+  status: { color: "#075782", fontSize: 12, fontWeight: "700" },
+  provenance: { color: "#52667a", fontSize: 12, fontWeight: "600" },
+  resultTitle: {
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: "800",
+    color: "#103c5b",
+    letterSpacing: -0.4,
+  },
+  tagWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tag: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: "#f7fafc",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+  },
+  tagText: { fontSize: 12, color: "#334155", fontWeight: "600" },
+  matchBanner: {
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: "#f0f7fc",
+    borderWidth: 1,
+    borderColor: "#bae6fd",
+    gap: 6,
+  },
+  matchLink: { color: "#075782", fontSize: 15, fontWeight: "700" },
+  picker: {
+    gap: 10,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: "#dde7f0",
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    borderRadius: 12,
+    padding: 12,
+    minHeight: 46,
+    color: "#103c5b",
+    backgroundColor: "#ffffff",
+  },
+  placeOption: {
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    backgroundColor: "#f7fafc",
+  },
+  placeSelected: {
+    backgroundColor: "#f0f7fc",
+    borderColor: "#087fba",
+  },
+  error: { color: "#b91c1c", fontSize: 14, lineHeight: 22 },
 });

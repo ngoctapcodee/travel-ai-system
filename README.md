@@ -94,3 +94,33 @@ Sơ đồ các bảng PostgreSQL hiện tại: [docs/database-hien-tai.md](docs/
 - `scripts` contains isolated verification commands.
 
 The separate Vite traveler/admin clients, unused Expo tutorial screens/assets, automatic example-place seeder, old AI source copies and generated backend artifacts were removed during the universal migration. The temporary recovery archive previously stored in `/tmp` is no longer present. This public repository starts with a new history; the previous repository history is not included.
+
+### Đăng nhập trên điện thoại cùng Wi-Fi
+
+Mở Web bằng `http://<IP-WiFi-máy-tính>:8084`, không dùng localhost trên điện thoại.
+Trong `apps/mobile/.env.local`, đặt `EXPO_PUBLIC_API_URL=http://<IP-WiFi-máy-tính>:8080/api`.
+Backend phải đang chạy và điện thoại phải truy cập được cổng 8080. Sau khi đổi địa chỉ, tải
+lại toàn bộ ứng dụng; nếu cần chạy lại từ gốc: `npm --prefix apps/mobile run web -- --lan --port 8084 --clear`.
+File `.env.local` là cấu hình từng máy, không đưa secret vào biến `EXPO_PUBLIC_`.
+Nếu đổi Wi-Fi/IP thì cập nhật lại địa chỉ. Expo tunnel chỉ chuyển tiếp Metro; khi dùng
+tunnel phải cấu hình backend riêng. Client sẽ báo thiếu cấu hình thay vì đoán cổng 8080 của
+host tunnel rồi chờ timeout. Không tự public backend hoặc tắt firewall để vượt lỗi kết nối.
+
+### Chạy demo mà không quên backend
+
+Từ gốc repository, dùng `npm run demo:web` cho Web hoặc `npm run demo:mobile` cho Expo Go
+cùng Wi-Fi. `npm run demo:tunnel` mở Metro tunnel nhưng API vẫn dùng LAN, nên điện thoại
+vẫn phải cùng mạng hoặc bạn phải đặt EXPO_PUBLIC_API_URL thành backend truy cập được.
+Các lệnh demo này bỏ qua AI service; chức năng AI cần chạy/cấu hình riêng.
+
+Lệnh sẽ lấy IP LAN hiện tại, cập nhật duy nhất EXPO_PUBLIC_API_URL trong
+`apps/mobile/.env.local`, khởi động/dùng lại backend và chờ API trả kết quả trước khi mở Expo.
+Biến EXPO_PUBLIC_API_URL được export sẵn trong terminal được ưu tiên nếu bạn dùng backend khác.
+Giữ terminal này mở. Ctrl+C dừng các dịch vụ do chính lệnh đó khởi động; dịch vụ được dùng lại
+không bị dừng. Nếu cổng Expo đang có tiến trình, dừng đúng Expo cũ trước khi chạy lệnh mới.
+
+Khóa gốc phải có ở `backend/.secrets/message.key` hoặc đường dẫn TRAVELAI_MESSAGE_KEY_FILE.
+Không tự tạo/thay khóa để vượt lỗi nếu database đã có tin nhắn mã hóa. Với PostgreSQL cần
+mật khẩu, nhập mật khẩu vào biến môi trường như phần cấu hình database trước khi chạy.
+Chế độ đăng nhập không mật khẩu chỉ được dùng nếu PostgreSQL local đã cho phép từ trước;
+script không chỉnh quy tắc xác thực database.

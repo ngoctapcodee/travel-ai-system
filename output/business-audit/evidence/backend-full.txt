@@ -1,0 +1,331 @@
+waiting for server to start.... done
+server started
+Isolated test evidence directory: /tmp/travelai-backend-test-RfzVwd
+[INFO] Scanning for projects...
+[INFO] Loaded 24572 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ------------------------< com.travelai:backend >------------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ backend ---
+[INFO] Copying 18 resources from src/main/resources to ../../../../../tmp/travelai-backend-test-RfzVwd/build/classes
+[INFO] Copying 3 resources from ../shared to ../../../../../tmp/travelai-backend-test-RfzVwd/build/classes/catalog
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 88 source files with javac [debug parameters release 21] to ../../../../../tmp/travelai-backend-test-RfzVwd/build/classes
+[WARNING] /home/ngoc49/WorkSpace/travel-ai-system-public/backend/src/main/java/com/travelai/backend/entity/User.java:[28,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /home/ngoc49/WorkSpace/travel-ai-system-public/backend/src/main/java/com/travelai/backend/entity/User.java:[30,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ backend ---
+[INFO] Copying 1 resource from src/test/resources to ../../../../../tmp/travelai-backend-test-RfzVwd/build/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 14 source files with javac [debug parameters release 21] to ../../../../../tmp/travelai-backend-test-RfzVwd/build/test-classes
+[WARNING] /home/ngoc49/WorkSpace/travel-ai-system-public/backend/src/test/java/com/travelai/backend/security/PasswordResetIntegrationTest.java:[33,6] org.springframework.boot.test.mock.mockito.MockBean in org.springframework.boot.test.mock.mockito has been deprecated and marked for removal
+[WARNING] /home/ngoc49/WorkSpace/travel-ai-system-public/backend/src/test/java/com/travelai/backend/security/PasswordResetIntegrationTest.java:[33,6] org.springframework.boot.test.mock.mockito.MockBean in org.springframework.boot.test.mock.mockito has been deprecated and marked for removal
+[WARNING] /home/ngoc49/WorkSpace/travel-ai-system-public/backend/src/test/java/com/travelai/backend/security/PasswordResetIntegrationTest.java:[33,6] org.springframework.boot.test.mock.mockito.MockBean in org.springframework.boot.test.mock.mockito has been deprecated and marked for removal
+[WARNING] /home/ngoc49/WorkSpace/travel-ai-system-public/backend/src/test/java/com/travelai/backend/security/PasswordResetIntegrationTest.java:[33,6] org.springframework.boot.test.mock.mockito.MockBean in org.springframework.boot.test.mock.mockito has been deprecated and marked for removal
+[WARNING] /home/ngoc49/WorkSpace/travel-ai-system-public/backend/src/test/java/com/travelai/backend/security/PasswordResetIntegrationTest.java:[33,6] org.springframework.boot.test.mock.mockito.MockBean in org.springframework.boot.test.mock.mockito has been deprecated and marked for removal
+[INFO] 
+[INFO] --- surefire:3.5.5:test (default-test) @ backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.travelai.backend.security.SocketSecurityTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/ngoc49/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.634 s -- in com.travelai.backend.security.SocketSecurityTest
+[INFO] Running com.travelai.backend.security.PasswordResetIntegrationTest
+17:03:15.891 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.travelai.backend.BackendApplication for test class com.travelai.backend.security.PasswordResetIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.14)
+
+2026-11-22T17:03:16.131+07:00  INFO 28861 --- [backend] [           main] c.t.b.s.PasswordResetIntegrationTest     : Starting PasswordResetIntegrationTest using Java 21 with PID 28861 (started by ngoc49 in /home/ngoc49/WorkSpace/travel-ai-system-public/backend)
+2026-11-22T17:03:16.132+07:00  INFO 28861 --- [backend] [           main] c.t.b.s.PasswordResetIntegrationTest     : The following 1 profile is active: "test"
+2026-11-22T17:03:16.519+07:00  INFO 28861 --- [backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-22T17:03:16.566+07:00  INFO 28861 --- [backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 42 ms. Found 14 JPA repository interfaces.
+2026-11-22T17:03:16.862+07:00  INFO 28861 --- [backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-22T17:03:16.895+07:00  INFO 28861 --- [backend] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.49.Final
+2026-11-22T17:03:16.911+07:00  INFO 28861 --- [backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-22T17:03:16.969+07:00  INFO 28861 --- [backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-22T17:03:16.984+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-22T17:03:17.036+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4c579b5b
+2026-11-22T17:03:17.037+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-22T17:03:17.071+07:00  INFO 28861 --- [backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 18.6
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-22T17:03:17.691+07:00  INFO 28861 --- [backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-22T17:03:17.737+07:00  INFO 28861 --- [backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-22T17:03:18.592+07:00  INFO 28861 --- [backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-22T17:03:18.592+07:00  INFO 28861 --- [backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-22T17:03:18.593+07:00  INFO 28861 --- [backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-22T17:03:18.604+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-11-22T17:03:18.604+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@1cbb6037]]
+2026-11-22T17:03:18.605+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-11-22T17:03:18.611+07:00  INFO 28861 --- [backend] [           main] c.t.b.s.PasswordResetIntegrationTest     : Started PasswordResetIntegrationTest in 2.628 seconds (process running for 3.846)
+2026-11-22T17:03:19.014+07:00  WARN 28861 --- [backend] [           main] c.t.b.security.PasswordResetService      : Password reset email delivery failed (IllegalStateException)
+2026-11-22T17:03:19.315+07:00  WARN 28861 --- [backend] [           main] c.t.b.security.PasswordResetService      : Password reset email connection failed (IllegalStateException)
+2026-11-22T17:03:19.318+07:00  WARN 28861 --- [backend] [           main] c.t.b.security.PasswordResetService      : Password reset email connection failed (IllegalStateException)
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.253 s -- in com.travelai.backend.security.PasswordResetIntegrationTest
+[INFO] Running com.travelai.backend.security.PasswordHashesTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.172 s -- in com.travelai.backend.security.PasswordHashesTest
+[INFO] Running com.travelai.backend.security.NotificationPublisherTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in com.travelai.backend.security.NotificationPublisherTest
+[INFO] Running com.travelai.backend.security.MessageCryptographyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.travelai.backend.security.MessageCryptographyTest
+[INFO] Running com.travelai.backend.security.AiControllerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.travelai.backend.security.AiControllerTest
+[INFO] Running com.travelai.backend.catalog.SceneValidationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.travelai.backend.catalog.SceneValidationTest
+[INFO] Running com.travelai.backend.catalog.LandmarkCatalogTest
+2026-11-22T17:03:20.271+07:00  INFO 28861 --- [backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.travelai.backend.catalog.LandmarkCatalogTest]: LandmarkCatalogTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-22T17:03:20.277+07:00  INFO 28861 --- [backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.travelai.backend.BackendApplication for test class com.travelai.backend.catalog.LandmarkCatalogTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.14)
+
+2026-11-22T17:03:20.296+07:00  INFO 28861 --- [backend] [           main] c.t.backend.catalog.LandmarkCatalogTest  : Starting LandmarkCatalogTest using Java 21 with PID 28861 (started by ngoc49 in /home/ngoc49/WorkSpace/travel-ai-system-public/backend)
+2026-11-22T17:03:20.296+07:00  INFO 28861 --- [backend] [           main] c.t.backend.catalog.LandmarkCatalogTest  : The following 1 profile is active: "test"
+2026-11-22T17:03:20.369+07:00  INFO 28861 --- [backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-22T17:03:20.378+07:00  INFO 28861 --- [backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 8 ms. Found 14 JPA repository interfaces.
+2026-11-22T17:03:20.428+07:00  INFO 28861 --- [backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-22T17:03:20.429+07:00  INFO 28861 --- [backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-22T17:03:20.432+07:00  INFO 28861 --- [backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-22T17:03:20.433+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-11-22T17:03:20.437+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@b722630
+2026-11-22T17:03:20.438+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-11-22T17:03:20.442+07:00  INFO 28861 --- [backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-2)']
+	Database driver: undefined/unknown
+	Database version: 18.6
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-22T17:03:20.517+07:00  INFO 28861 --- [backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-22T17:03:20.557+07:00  INFO 28861 --- [backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-22T17:03:20.735+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-11-22T17:03:20.735+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@939f06]]
+2026-11-22T17:03:20.736+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-11-22T17:03:20.737+07:00  INFO 28861 --- [backend] [           main] c.t.backend.catalog.LandmarkCatalogTest  : Started LandmarkCatalogTest in 0.458 seconds (process running for 5.972)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.580 s -- in com.travelai.backend.catalog.LandmarkCatalogTest
+[INFO] Running com.travelai.backend.catalog.ImmersiveScenesTest
+2026-11-22T17:03:20.852+07:00  INFO 28861 --- [backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.travelai.backend.catalog.ImmersiveScenesTest]: ImmersiveScenesTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-22T17:03:20.853+07:00  INFO 28861 --- [backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.travelai.backend.BackendApplication for test class com.travelai.backend.catalog.ImmersiveScenesTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.travelai.backend.catalog.ImmersiveScenesTest
+[INFO] Running com.travelai.backend.booking.BookingPoliciesTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.travelai.backend.booking.BookingPoliciesTest
+[INFO] Running com.travelai.backend.booking.BookingTransactionsTest
+2026-11-22T17:03:20.888+07:00  INFO 28861 --- [backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.travelai.backend.BackendApplication for test class com.travelai.backend.booking.BookingTransactionsTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.14)
+
+2026-11-22T17:03:20.899+07:00  INFO 28861 --- [backend] [           main] c.t.b.booking.BookingTransactionsTest    : Starting BookingTransactionsTest using Java 21 with PID 28861 (started by ngoc49 in /home/ngoc49/WorkSpace/travel-ai-system-public/backend)
+2026-11-22T17:03:20.899+07:00  INFO 28861 --- [backend] [           main] c.t.b.booking.BookingTransactionsTest    : The following 1 profile is active: "test"
+2026-11-22T17:03:20.978+07:00  INFO 28861 --- [backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-22T17:03:20.986+07:00  INFO 28861 --- [backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 7 ms. Found 14 JPA repository interfaces.
+2026-11-22T17:03:21.022+07:00  INFO 28861 --- [backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-22T17:03:21.023+07:00  INFO 28861 --- [backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-22T17:03:21.026+07:00  INFO 28861 --- [backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-22T17:03:21.027+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-11-22T17:03:21.031+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@27294098
+2026-11-22T17:03:21.031+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-11-22T17:03:21.034+07:00  INFO 28861 --- [backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-3)']
+	Database driver: undefined/unknown
+	Database version: 18.6
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-22T17:03:21.099+07:00  INFO 28861 --- [backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-22T17:03:21.139+07:00  INFO 28861 --- [backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-22T17:03:21.307+07:00  INFO 28861 --- [backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-22T17:03:21.307+07:00  INFO 28861 --- [backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-22T17:03:21.308+07:00  INFO 28861 --- [backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-22T17:03:21.311+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-11-22T17:03:21.311+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@60c952ea]]
+2026-11-22T17:03:21.311+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-11-22T17:03:21.314+07:00  INFO 28861 --- [backend] [           main] c.t.b.booking.BookingTransactionsTest    : Started BookingTransactionsTest in 0.425 seconds (process running for 6.549)
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.206 s -- in com.travelai.backend.booking.BookingTransactionsTest
+[INFO] Running com.travelai.backend.booking.BookingCancellationAuditTest
+2026-11-22T17:03:24.091+07:00  INFO 28861 --- [backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.travelai.backend.booking.BookingCancellationAuditTest]: BookingCancellationAuditTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-22T17:03:24.094+07:00  INFO 28861 --- [backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.travelai.backend.BackendApplication for test class com.travelai.backend.booking.BookingCancellationAuditTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.14)
+
+2026-11-22T17:03:24.113+07:00  INFO 28861 --- [backend] [           main] c.t.b.b.BookingCancellationAuditTest     : Starting BookingCancellationAuditTest using Java 21 with PID 28861 (started by ngoc49 in /home/ngoc49/WorkSpace/travel-ai-system-public/backend)
+2026-11-22T17:03:24.113+07:00  INFO 28861 --- [backend] [           main] c.t.b.b.BookingCancellationAuditTest     : The following 1 profile is active: "test"
+2026-11-22T17:03:24.194+07:00  INFO 28861 --- [backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-22T17:03:24.201+07:00  INFO 28861 --- [backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 6 ms. Found 14 JPA repository interfaces.
+2026-11-22T17:03:24.331+07:00  INFO 28861 --- [backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-11-22T17:03:24.338+07:00  INFO 28861 --- [backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-22T17:03:24.339+07:00  INFO 28861 --- [backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.54]
+2026-11-22T17:03:24.364+07:00  INFO 28861 --- [backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-22T17:03:24.364+07:00  INFO 28861 --- [backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 250 ms
+2026-11-22T17:03:24.391+07:00  INFO 28861 --- [backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-22T17:03:24.392+07:00  INFO 28861 --- [backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-22T17:03:24.396+07:00  INFO 28861 --- [backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-22T17:03:24.396+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-11-22T17:03:24.400+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection org.postgresql.jdbc.PgConnection@2fdd7467
+2026-11-22T17:03:24.400+07:00  INFO 28861 --- [backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-11-22T17:03:24.403+07:00  INFO 28861 --- [backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-4)']
+	Database driver: undefined/unknown
+	Database version: 18.6
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-22T17:03:24.470+07:00  INFO 28861 --- [backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-22T17:03:24.507+07:00  INFO 28861 --- [backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-22T17:03:24.626+07:00  INFO 28861 --- [backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring TestDispatcherServlet ''
+2026-11-22T17:03:24.626+07:00  INFO 28861 --- [backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-22T17:03:24.626+07:00  INFO 28861 --- [backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-22T17:03:24.640+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-11-22T17:03:24.640+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@5ed7b9aa]]
+2026-11-22T17:03:24.640+07:00  INFO 28861 --- [backend] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-11-22T17:03:24.648+07:00  INFO 28861 --- [backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 33567 (http) with context path '/'
+2026-11-22T17:03:24.651+07:00  INFO 28861 --- [backend] [           main] c.t.b.b.BookingCancellationAuditTest     : Started BookingCancellationAuditTest in 0.554 seconds (process running for 9.887)
+2026-11-22T17:03:26.581+07:00  INFO 28861 --- [backend] [o-auto-1-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-22T17:03:26.581+07:00  INFO 28861 --- [backend] [o-auto-1-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-22T17:03:26.581+07:00  INFO 28861 --- [backend] [o-auto-1-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+[ERROR] Tests run: 10, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 4.234 s <<< FAILURE! -- in com.travelai.backend.booking.BookingCancellationAuditTest
+[ERROR] com.travelai.backend.booking.BookingCancellationAuditTest.cancellationAuditHistoryMustContainContributingChargeReferencesAndEvaluatedCutoff -- Time elapsed: 0.037 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+FR027 cancellation evidence (2 failures)
+	org.opentest4j.AssertionFailedError: CANCELLED history is missing contributing successful charge references ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: CANCELLED history is missing evaluated saved cancellation cutoff ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at com.travelai.backend.booking.BookingCancellationAuditTest.cancellationAuditHistoryMustContainContributingChargeReferencesAndEvaluatedCutoff(BookingCancellationAuditTest.java:175)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	Suppressed: org.opentest4j.AssertionFailedError: CANCELLED history is missing contributing successful charge references ==> expected: <true> but was: <false>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+		at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+		at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+		at com.travelai.backend.booking.BookingCancellationAuditTest.lambda$cancellationAuditHistoryMustContainContributingChargeReferencesAndEvaluatedCutoff$14(BookingCancellationAuditTest.java:175)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 6 more
+	Suppressed: org.opentest4j.AssertionFailedError: CANCELLED history is missing evaluated saved cancellation cutoff ==> expected: <true> but was: <false>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+		at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+		at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+		at com.travelai.backend.booking.BookingCancellationAuditTest.lambda$cancellationAuditHistoryMustContainContributingChargeReferencesAndEvaluatedCutoff$15(BookingCancellationAuditTest.java:176)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 6 more
+
+[ERROR] com.travelai.backend.booking.BookingCancellationAuditTest.administratorRefundsAllOriginalAndReschedulingChargesWithoutResellingUnavailableService -- Time elapsed: 0.045 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <false> but was: <true>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:31)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:231)
+	at com.travelai.backend.booking.BookingCancellationAuditTest.administratorRefundsAllOriginalAndReschedulingChargesWithoutResellingUnavailableService(BookingCancellationAuditTest.java:123)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.travelai.backend.booking.BankDataCipherTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.travelai.backend.booking.BankDataCipherTest
+[INFO] Running com.travelai.backend.BackendApplicationTests
+2026-11-22T17:03:28.327+07:00  INFO 28861 --- [backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.travelai.backend.BackendApplicationTests]: BackendApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-22T17:03:28.329+07:00  INFO 28861 --- [backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.travelai.backend.BackendApplication for test class com.travelai.backend.BackendApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.travelai.backend.BackendApplicationTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   BookingCancellationAuditTest.administratorRefundsAllOriginalAndReschedulingChargesWithoutResellingUnavailableService:123 expected: <false> but was: <true>
+[ERROR]   BookingCancellationAuditTest.cancellationAuditHistoryMustContainContributingChargeReferencesAndEvaluatedCutoff:175 FR027 cancellation evidence (2 failures)
+	org.opentest4j.AssertionFailedError: CANCELLED history is missing contributing successful charge references ==> expected: <true> but was: <false>
+	org.opentest4j.AssertionFailedError: CANCELLED history is missing evaluated saved cancellation cutoff ==> expected: <true> but was: <false>
+[INFO] 
+[ERROR] Tests run: 72, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[WARNING] Corrupted channel by directly writing to native stream in forked JVM 1. See FAQ web page and the dump file /tmp/travelai-backend-test-RfzVwd/build/surefire-reports/2026-11-22T17-03-14_678-jvmRun1.dumpstream
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.342 s
+[INFO] Finished at: 2026-11-22T17:03:28+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.5:test (default-test) on project backend: There are test failures.
+[ERROR] 
+[ERROR] See /tmp/travelai-backend-test-RfzVwd/build/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

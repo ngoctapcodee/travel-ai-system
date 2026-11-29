@@ -1,0 +1,30 @@
+{
+  "status": "quarantined-research-only",
+  "assets": [
+    {
+      "id": "sketchfab-o7pvI",
+      "sourceUrl": "https://skfb.ly/o7pvI",
+      "modelUrl": null,
+      "thumbnailUrl": null,
+      "author": null,
+      "license": null,
+      "attribution": null,
+      "fileSize": null,
+      "format": null,
+      "version": null,
+      "optimizationStatus": "blocked-source-identity-and-license-unverified",
+      "landmarkCode": null,
+      "candidate": {
+        "name": "Tomb of Tu Duc",
+        "author": "matousekfoto",
+        "page": "https://sketchfab.com/3d-models/tomb-of-tu-duc-77728a86ad1d4964824b63844d50bfe7",
+        "trianglesApprox": 699800,
+        "verticesApprox": 428300,
+        "licenseLabel": "CC Attribution",
+        "downloadLabel": "Download Free 3D model",
+        "catalogCandidate": "lang_tu_duc",
+        "warning": "Primary search result only; short-link-to-model identity and license version not verified. Not a release manifest."
+      }
+    }
+  ]
+}

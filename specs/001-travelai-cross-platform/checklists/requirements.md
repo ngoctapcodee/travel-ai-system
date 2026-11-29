@@ -1,53 +1,59 @@
-# Specification Quality Checklist: TravelAI 2.0 Cross-Platform Development
+# Bảng Kiểm Tra Chất Lượng Đặc Tả: TravelAI 2.0 (Requirements Checklist)
 
-**Purpose**: Validate requirements quality before planning; track unresolved clarification gates.
-**Created**: 2026-11-04
-**Feature**: [spec.md](../spec.md)
-**Review Ownership**: Built-in specify/clarify lifecycle; checked items mean specification quality reviewed, not implementation complete.
+* **Mục đích**: Xác thực chất lượng yêu cầu trước khi lập kế hoạch; theo dõi các cổng làm rõ còn tồn đọng.
+* **Ngày tạo**: 2026-11-04 (Cập nhật: 2026-11-22)
+* **Tính năng**: [spec.md](../spec.md)
+* **Quyền đánh giá**: Vòng đời Specify / Clarify; các mục được tick đồng nghĩa chất lượng tài liệu đã được rà soát, không phải tính năng đã triển khai hoàn tất.
 
-## Content Quality
+---
 
-- [x] Focused on user value and business needs (US-01–US-08 and all FRs).
-- [x] Written for stakeholders; source evidence and mandated stack are isolated as context/constraints.
-- [x] All mandatory template sections completed in the resolved section order.
-- [x] No implementation design prescribed; named platforms/providers/services are explicit user/constitution constraints, retained as authorized exceptions to the generic no-technology wording.
+## 1. Chất Lượng Nội Dung (Content Quality)
 
-## Requirement Completeness
+- [x] Tập trung vào giá trị người dùng và nhu cầu nghiệp vụ (từ US-01 đến US-08 và toàn bộ các FR).
+- [x] Soạn thảo cho các bên liên quan; bằng chứng mã nguồn và công nghệ bắt buộc được cô lập thành bối cảnh/ràng buộc.
+- [x] Hoàn thành toàn bộ các phần mẫu bắt buộc theo đúng thứ tự phần đã giải quyết.
+- [x] Không áp đặt thiết kế triển khai chi tiết; các nền tảng/nhà cung cấp/dịch vụ nêu tên là ràng buộc cụ thể từ người dùng và hiến chương, được giữ lại như các ngoại lệ được ủy quyền.
 
-- [x] No clarification markers remain — Q1, Q2 and Q3 were accepted on 2026-11-06 and integrated.
-- [x] All requirements are fully testable and unambiguous — accepted source-account/business rules, FR-014 privacy deadlines and FR-005/FR-006/FR-017/FR-019 evaluation bounds are explicit.
-- [x] All success criteria have approved measurable bounds — SC-005/SC-006 and FR-019 use the accepted Q2/Q3 periods, metrics, datasets, devices and load/network conditions.
-- [x] Success criteria describe user outcomes rather than implementation mechanisms.
-- [x] Normal and error acceptance scenarios are defined with the accepted policy dependencies and delivery evidence obligations.
-- [x] Edge cases are identified for every FR.
-- [x] Release scope is fully bounded — W/A/I traveler coverage, A/I live detection, retained Admin CMS, USER/ADMIN roles, administrator-managed offerings and SIMULATED-only payments are confirmed in Actors, Platform Scope, and Value.
-- [x] Dependencies, baseline limitations and unsupported assumptions are explicit.
+---
 
-## Feature Readiness
+## 2. Tính Đầy Đủ Của Yêu Cầu (Requirement Completeness)
 
-- [x] Every FR has a stable ID, linked story, platforms, acceptance conditions, errors and verification approach.
-- [x] User scenarios cover all requested primary feature areas.
-- [x] Functional acceptance criteria are final — original booking, payment source, holds, cancellation, rescheduling, no-show, account/community/reminder rules and accepted policy thresholds are integrated.
-- [ ] All feature outcomes are established and verified — no runtime/model/device evidence; future delivery verification required.
-- [x] No feature implementation or technical plan generated.
+- [x] Không còn đánh dấu chưa làm rõ — Toàn bộ các gói Q1, Q2 và Q3 đã được người dùng phê duyệt và tích hợp ngày 06/11/2026.
+- [x] Mọi yêu cầu đều có thể kiểm thử đầy đủ và không mơ hồ — Các quy tắc nghiệp vụ/tài khoản nguồn, thời hạn quyền riêng tư FR-014 và giới hạn đánh giá FR-005/FR-006/FR-017/FR-019 đều rõ ràng.
+- [x] Mọi tiêu chí thành công đều có ngưỡng đo lường được duyệt — SC-005/SC-006 và FR-019 sử dụng đúng khoảng thời gian, chỉ số, bộ dữ liệu, thiết bị và điều kiện tải/mạng của Q2/Q3.
+- [x] Tiêu chí thành công mô tả kết quả người dùng thay vì cơ chế triển khai kỹ thuật.
+- [x] Các kịch bản nghiệm thu thông thường và lỗi được định nghĩa rõ ràng kèm các phụ thuộc chính sách và nghĩa vụ bằng chứng bàn giao.
+- [x] Các trường hợp biên (edge cases) được xác định cho từng FR.
+- [x] Phạm vi phát hành được giới hạn rõ ràng — Bao phủ người dùng trên Web/Android/iOS, nhận diện trực tiếp trên Android/iOS, giữ nguyên Admin CMS, vai trò USER/ADMIN, dịch vụ do quản trị viên quản lý và thanh toán HOÀN TOÀN MÔ PHỎNG (SIMULATED-only).
+- [x] Các phụ thuộc, hạn chế đường cơ sở và giả định không được hỗ trợ đều được nêu rõ.
 
-## Constitution Gates
+---
 
-- [x] All eleven principles reviewed; governance and source preservation retained.
-- [x] Implemented code, partial and planned features are distinguished from verified working behavior.
-- [x] No credentials, production records, personal images or external requests needed for inspection.
-- [x] Requirement traceability is specified for later tasks, testing and convergence.
-- [x] Critical clarification findings resolved — user approved all Q1–Q3 packages and the affected requirements were revalidated.
-- [ ] Required checklist fully complete — STOP affected dependent work pending user clarification.
+## 3. Mức Độ Sẵn Sàng Của Tính Năng (Feature Readiness)
 
-## Notes
+- [x] Mỗi FR có một mã định danh ổn định (stable ID), liên kết user story, nền tảng, điều kiện nghiệm thu, trạng thái lỗi và phương pháp xác minh.
+- [x] Kịch bản người dùng bao phủ toàn bộ các khu vực tính năng chính được yêu cầu.
+- [x] Tiêu chí nghiệm thu chức năng là quyết định cuối cùng — Đặt chỗ gốc, tài khoản nguồn thanh toán, giữ chỗ tạm thời, hủy chỗ, đổi lịch, vắng mặt không báo trước, quy tắc tài khoản/cộng đồng/nhắc lịch và các ngưỡng chính sách đã được tích hợp.
+- [ ] Toàn bộ kết quả tính năng được thiết lập và xác minh thực tế — Hiện tại chưa có bằng chứng runtime / mô hình / thiết bị thực tế; việc xác minh bàn giao tương lai vẫn là bắt buộc.
+- [x] Không tự tiện sinh ra mã triển khai hoặc kế hoạch kỹ thuật khi chưa qua rà soát đặc tả.
 
-Review 2026-11-06 integrated explicit user approval of all Q1–Q3 packages. Checklist count changed from 16/23 to 21/23. Newly passing items are clarification markers, unambiguous/testable requirements, measurable success bounds, final functional acceptance and resolved critical findings. All 30 FR identifiers and their story/platform/acceptance/error/verification/dependency fields were validated.
+---
 
-Two items remain open. Established and verified feature outcomes require executed application/model/device evidence under FR-019 and Constitution I/IX. Overall checklist completion depends on that item as well as every other criterion. Their acceptance meaning and unchecked state are preserved.
+## 4. Các Cổng Kiểm Soát Hiến Chương (Constitution Gates)
 
-Specification review covered the constitution, accepted spec.md and this checklist. No executable application/model/device test evidence was produced by this document-editing activity. The updated acceptance definitions are verification obligations for later authorized delivery work. No CONVERGED claim is made.
+- [x] Đã rà soát toàn bộ 11 nguyên tắc cốt lõi; nguyên tắc quản trị và bảo tồn mã nguồn được duy trì.
+- [x] Phân biệt rành mạch giữa mã đã triển khai, tính năng làm một phần và tính năng mới dự kiến với hành vi đã được kiểm chứng hoạt động.
+- [x] Không đòi hỏi thông tin đăng nhập thật, bản ghi production, ảnh cá nhân hoặc request bên ngoài cho quá trình khảo sát.
+- [x] Khả năng truy vết yêu cầu được chỉ định rõ cho các nhiệm vụ, kiểm thử và quá trình hội tụ sau này.
+- [x] Các phát hiện làm rõ trọng yếu đã được giải quyết — Người dùng đã phê duyệt toàn bộ gói Q1–Q3 và các yêu cầu liên quan đã được tái xác thực.
+- [ ] Bảng kiểm tra bắt buộc hoàn thành 100% — Hiện trạng: 21/23 mục đã tick. **DỪNG** công việc phụ thuộc bị ảnh hưởng để chờ xác minh thực tế theo hiến chương.
 
-Extension hooks were checked before and after clarification. `.specify/extensions.yml` is absent, so no hooks were dispatched. Source preservation and the documentation scope remain in effect.
+---
 
-Local checks 2026-11-06 produced passing web/admin production builds, a failing mobile typecheck (TS2322 at app-tabs.web.tsx:38) and an unavailable mobile lint executable. Source inspection found timer-based checkout success, direct tour update/approval and Expo starter mobile routes. Detailed commands and observations are recorded in spec.md under Local delivery-evidence audit. These results preserve the two unchecked delivery/overall criteria and the 21/23 count. Application/model/device acceptance tests and remediation remain outstanding.
+## Ghi Chú Đánh Giá
+
+* Rà soát ngày 06/11/2026 đã tích hợp phê duyệt rõ ràng từ người dùng cho toàn bộ gói Q1–Q3. Số lượng mục kiểm tra đạt đã tăng từ 16/23 lên **21/23**.
+* Hai mục còn mở gồm:
+  1. *Kết quả tính năng được thiết lập và xác minh thực tế*: Đòi hỏi bằng chứng ứng dụng/mô hình/thiết bị thực thi theo FR-019 và Hiến chương I/IX.
+  2. *Toàn bộ checklist hoàn thành*: Phụ thuộc vào mục trên cùng toàn bộ các tiêu chí khác.
+* Kết quả này khẳng định trạng thái minh bạch, không tuyên bố CONVERGED giả tạo khi chưa có bằng chứng thiết bị thực tế.

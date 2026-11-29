@@ -1,0 +1,368 @@
+{
+  "total": 72,
+  "pass": 72,
+  "fail": 0,
+  "skip": 0,
+  "cases": [
+    {
+      "class": "com.travelai.backend.BackendApplicationTests",
+      "test": "contextLoads",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BankDataCipherTest",
+      "test": "codeIsNotRecoverableAndCannotBeReusedForAnotherCard",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BankDataCipherTest",
+      "test": "encryptsWithRandomNoncesAndBindsCiphertextToTheCard",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "refundNotificationIsPersistedRetrievedDisplayedAndMarkedReadThroughRealApi",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "tourRefund65PercentIsCreditedExactlyOnceAndSeatResells",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "cancellationEnforcesOwnerRoleCutoffAndUnchangedBalance",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "hotelChargesTwoNightsRefunds65PercentAndReleasesTheSameRoom",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "cancellationAuditHistoryMustContainContributingChargeReferencesAndEvaluatedCutoff",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "concurrentTravelerAdminCancellationHasOneFinancialOutcome",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "failureAfterFlushedCancellationRollsBackCreditLedgerInventoryHistoryAndNotice",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "concurrentDifferentKeysCannotRefundOrReleaseTwice",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "refundStillCreditsSourceAfterExpiryLockSuspensionOrClosure",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingCancellationAuditTest",
+      "test": "administratorRefundsAllOriginalAndReschedulingChargesWithoutResellingUnavailableService",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "completedReviewCanRecoverBookingAfterClientReload",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "insufficientBalanceRecordsDeclineWithoutChargingOrConfirming",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "deactivatingCatalogHidesAndBlocksNewPaymentsWithoutDisablingOffer",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "declinedPaymentIsRecordedOnceAndCanBeRetried",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "unpaidHoldExpiresAtExactBoundary",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "concurrentLastSeatAllowsOnlyOneHold",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "successfulReschedulingReleasesOriginalSeatForAnotherTraveler",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "failedChangePreservesOriginalAndSuccessfulChangeChargesHolidayAndFixedFee",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "moderationAndProfileOwnershipUseServerIdentity",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "sessionRestoreAndDirectoryExposeOnlyAllowedFields",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "promotionAppliesToTourAndReschedulingPolicyUsesAmountActuallyPaid",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "physicalHotelRoomsRejectOverlapAndAllowAdjacentStays",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "exactCurrentDeadlineRejectsWithoutDebit",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "availabilityExcludesReplaceableOwnHoldsAndProtectsOtherTravelers",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "hotelProvinceCanBeSetWithoutErasingItFromOlderClients",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "messagingRetriesOnceAndRejectsOutsiders",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "inactiveHotelIsHiddenFromCatalogAndBookingsButVisibleToAdmin",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "reviewRetrievalAndCatalogDetailsMatchCrossPlatformContract",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "legacyShortPasswordUpgradesWhileNewPasswordsKeepTheirMinimum",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "promotionAppliesOnlyToHotelNightsInConfiguredRange",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "bookingRemindersAreTimedAndIdempotent",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "apiRequiresSessionAndAdministratorPrivileges",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "unknownTourEndCannotBeRated",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "bankLinkRequiresSyntheticCredentialsAndOwner",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "bankUsesThreeDigitTestCodeAndEncryptsAccountIdentifier",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "concurrentDuplicatePaymentProducesOneCharge",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "voiceMessagesUseEncryptionAndIdempotentDelivery",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "ratingsRequireOwnerAndCompletedItineraryAndAreUnique",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingTransactionsTest",
+      "test": "repeatedPaymentChargesOnce",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "matchedNightsUseOrdinalPricesWithNoNegativeOffset",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "addedRoomsAndNightsChargeFullPriceOnlyOnHolidayNights",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "invalidMoneyAndOverflowRejectInsteadOfWrapping",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "cardExpiryUsesVietnamNextMonthMidnightAndActiveStatus",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "ordinaryWeekendsAndPeakDatesNeverAddPriceDifference",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "feeAlwaysUsesOriginalAmountAndHalfUpRounding",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "bothStrictCutoffsMustPassAtOneRequestTime",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "noShowIsEligibleAtGraceEndAndZeroGrace",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "aggregateRefundAndRetainedRemainderReconcile",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.booking.BookingPoliciesTest",
+      "test": "removedNightsAndRoomsHaveNoRefundAndNightIntervalExcludesCheckout",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.catalog.ImmersiveScenesTest",
+      "test": "persistsOrderedHotelAndDestinationScenesAndRemoval",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.catalog.LandmarkCatalogTest",
+      "test": "resolvesCatalogAndKeepsOnlySameProvince",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.catalog.SceneValidationTest",
+      "test": "refusesExecutableAndUnattributedSources",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.catalog.SceneValidationTest",
+      "test": "acceptsPublishedScenesAndExplicitRemoval",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.catalog.SceneValidationTest",
+      "test": "boundsTourSizeAndCategory",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.AiControllerTest",
+      "test": "missingKeyAndInvalidInputDoNotInventResponses",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.MessageCryptographyTest",
+      "test": "validatesKeyLength",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.MessageCryptographyTest",
+      "test": "encryptsWithRandomNoncesAndDecryptsVietnameseText",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.MessageCryptographyTest",
+      "test": "rejectsTamperingAndChangingParticipants",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.NotificationPublisherTest",
+      "test": "eventIsSentOnlyAfterTheTransactionCommits",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.NotificationPublisherTest",
+      "test": "administratorNotificationUsesProtectedChannel",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.PasswordHashesTest",
+      "test": "missingOrMalformedPasswordsNeverAuthenticate",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.PasswordHashesTest",
+      "test": "hashesAreSaltedAndVerifyOnlyTheOriginalPassword",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.PasswordResetIntegrationTest",
+      "test": "sendFailureInvalidatesCodeAndAllowsImmediateRetry",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.PasswordResetIntegrationTest",
+      "test": "smtpConnectionFailureReturnsServiceErrorForRegisteredAndUnknownEmail",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.PasswordResetIntegrationTest",
+      "test": "verifiedTicketExpiresAndNewRequestInvalidatesPreviousTicket",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.PasswordResetIntegrationTest",
+      "test": "rejectsExpiredAndAfterFiveWrongAttempts",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.PasswordResetIntegrationTest",
+      "test": "sendsOnlyToRegisteredAddressAndResetsOnceRevokingSessions",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.PasswordResetIntegrationTest",
+      "test": "resendCooldownDoesNotGenerateAdditionalEmails",
+      "result": "PASS"
+    },
+    {
+      "class": "com.travelai.backend.security.SocketSecurityTest",
+      "test": "connectionAndSubscriptionUseServerAuthenticatedIdentity",
+      "result": "PASS"
+    }
+  ]
+}

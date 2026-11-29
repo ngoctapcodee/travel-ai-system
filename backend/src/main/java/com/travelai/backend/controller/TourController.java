@@ -6,6 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import jakarta.persistence.EntityManager;
+import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/tours")
@@ -13,15 +15,17 @@ import java.util.Map;
 public class TourController {
 
     private final TourRepository tourRepository;
+    private final EntityManager entityManager;
 
-    public TourController(TourRepository tourRepository) {
+    public TourController(TourRepository tourRepository, EntityManager entityManager) {
         this.tourRepository = tourRepository;
+        this.entityManager = entityManager;
     }
 
     @GetMapping
     public ResponseEntity<?> getAllTours() {
         return ResponseEntity.ok(
-                tourRepository.findAllByOrderByIdDesc()
+                tourRepository.findAllByOrderByIdDesc().stream().filter(item -> "active".equalsIgnoreCase(item.getStatus())).toList()
         );
     }
 
@@ -29,7 +33,7 @@ public class TourController {
     public ResponseEntity<?> getTourById(@PathVariable Long id) {
         Tour tour = tourRepository.findById(id).orElse(null);
 
-        if (tour == null) {
+        if (tour == null || !"active".equalsIgnoreCase(tour.getStatus())) {
             return ResponseEntity.badRequest().body(
                     Map.of("message", "Tour not found")
             );
@@ -62,11 +66,15 @@ public class TourController {
         return ResponseEntity.ok(tourRepository.save(tour));
     }
 
+    @Transactional
     @PutMapping("/{id}")
     public ResponseEntity<?> updateTour(
             @PathVariable Long id,
             @RequestBody Tour request
     ) {
+        entityManager.createNativeQuery("insert into booking_barrier(id) values (1) on conflict do nothing").executeUpdate();
+        entityManager.createNativeQuery("select id from booking_barrier where id=1 for update").getSingleResult();
+        entityManager.clear();
         Tour tour = tourRepository.findById(id).orElse(null);
 
         if (tour == null) {

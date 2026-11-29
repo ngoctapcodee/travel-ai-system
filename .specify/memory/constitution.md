@@ -1,265 +1,113 @@
-# TravelAI 2.0 Constitution
+# Hiến Chương Phát Triển TravelAI 2.0 (TravelAI 2.0 Constitution)
 
-## Core Principles
+## Các Nguyên Tắc Cốt Lõi (Core Principles)
 
-### I. Test-First and Quality
+### I. Ưu Tiên Kiểm Thử và Chất Lượng (Test-First and Quality)
 
-Every new feature MUST have appropriate automated tests. Measurable acceptance criteria and the
-corresponding test cases MUST be defined before implementation; executable tests MUST be written
-before the behavior they verify. Relevant tests MUST run after every implementation task. A task
-MUST NOT be marked complete while required tests fail, are skipped, or lack execution evidence.
-Existing functionality MUST NOT regress. This makes completion an evidence-based decision.
+Mọi tính năng mới **BẮT BUỘC** phải có các bài kiểm thử tự động (automated tests) phù hợp. Tiêu chí nghiệm thu có thể đo lường và các ca kiểm thử tương ứng **BẮT BUỘC** phải được định nghĩa trước khi triển khai mã nguồn; các bài kiểm thử thực thi được **BẮT BUỘC** phải được viết trước hành vi mà chúng kiểm chứng (Test-First). Các bài kiểm thử liên quan **BẮT BUỘC** phải chạy sau mỗi nhiệm vụ triển khai. Một nhiệm vụ **TUYỆT ĐỐI KHÔNG ĐƯỢC** đánh dấu hoàn thành khi các bài kiểm thử bắt buộc thất bại, bị bỏ qua hoặc thiếu bằng chứng thực thi. Chức năng hiện có **TUYỆT ĐỐI KHÔNG ĐƯỢC** bị suy thoái (regression). Điều này biến việc hoàn thành thành một quyết định dựa trên bằng chứng thực tế.
 
-Changes MUST remain scoped, readable, and organized around explicit client, domain, persistence,
-and AI boundaries. New dependencies or architectural layers MUST have a documented need. Changed
-business rules MUST have automated unit tests; changed service boundaries MUST have integration
-or contract tests; affected critical user journeys MUST have automated regression coverage.
-Security-sensitive changes MUST test unauthorized access and ownership failures. Recognition changes
-MUST test invalid inputs, unknown results, provider failures, and model quality against versioned
-fixtures or datasets. Routine automated tests MUST use controlled doubles for paid providers;
-external integration checks MUST be separately identified. Builds and configured static checks
-MUST pass for affected modules. A successful build or manual demonstration alone is insufficient
-proof of correct behavior.
+Các thay đổi **BẮT BUỘC** phải nằm trong phạm vi kiểm soát, dễ đọc và được tổ chức rõ ràng theo ranh giới giữa client, nghiệp vụ (domain), lưu trữ (persistence) và AI. Bất kỳ thư viện phụ thuộc mới hoặc tầng kiến trúc mới nào **BẮT BUỘC** phải có tài liệu giải trình nhu cầu. Quy tắc nghiệp vụ thay đổi **BẮT BUỘC** phải có kiểm thử đơn vị tự động (unit tests); ranh giới dịch vụ thay đổi **BẮT BUỘC** phải có kiểm thử tích hợp (integration tests) hoặc hợp đồng (contract tests); các luồng người dùng trọng yếu bị ảnh hưởng **BẮT BUỘC** phải có độ phủ kiểm thử hồi quy tự động. Các thay đổi liên quan đến bảo mật **BẮT BUỘC** phải kiểm thử các trường hợp truy cập trái phép và vi phạm quyền sở hữu. Thay đổi về nhận diện AI **BẮT BUỘC** phải kiểm thử đầu vào không hợp lệ, kết quả không xác định, lỗi nhà cung cấp và chất lượng mô hình trên các bộ dữ liệu hoặc fixture được đánh phiên bản. Kiểm thử tự động thông thường **BẮT BUỘC** phải sử dụng đối tượng giả lập (controlled doubles/mocks) cho các nhà cung cấp có tính phí; các kiểm tra tích hợp bên ngoài **BẮT BUỘC** phải được tách riêng. Quá trình build và các công cụ phân tích tĩnh đã cấu hình **BẮT BUỘC** phải vượt qua (pass) đối với các module bị ảnh hưởng. Việc build thành công hoặc demo thủ công đơn thuần không phải bằng chứng chứng minh hành vi đúng đắn.
 
-### II. Data Privacy and Security
+### II. Quyền Riêng Tư Dữ Liệu và Bảo Mật (Data Privacy and Security)
 
-User personal data MUST NOT be transmitted to external services without explicit user authorization.
-Every external data transfer MUST have explicit user approval covering the destination, purpose,
-and data scope before transmission; a previously approved scope MAY be reused only while it remains
-applicable. Production databases, credentials, tokens, and private user information MUST NOT be sent
-to AI services. Tests MUST use synthetic or anonymized data with re-identification risk addressed.
-Access MUST follow least privilege, and sensitive information MUST use secure storage.
+Dữ liệu cá nhân của người dùng **TUYỆT ĐỐI KHÔNG ĐƯỢC** truyền tới các dịch vụ bên ngoài mà không có sự ủy quyền rõ ràng từ người dùng. Mọi giao dịch truyền dữ liệu ra ngoài **BẮT BUỘC** phải có sự chấp thuận rõ ràng của người dùng về đích đến, mục đích và phạm vi dữ liệu trước khi gửi; phạm vi đã được phê duyệt trước đó **CÓ THỂ** được tái sử dụng chỉ khi nó vẫn còn phù hợp. Cơ sở dữ liệu production, thông tin đăng nhập, token và thông tin cá nhân riêng tư của người dùng **TUYỆT ĐỐI KHÔNG ĐƯỢC** gửi tới các dịch vụ AI. Kiểm thử **BẮT BUỘC** phải sử dụng dữ liệu tổng hợp (synthetic) hoặc dữ liệu đã được ẩn danh (anonymized) có xử lý rủi ro nhận dạng lại. Truy cập **BẮT BUỘC** phải tuân theo nguyên tắc đặc quyền tối thiểu (least privilege), và thông tin nhạy cảm **BẮT BUỘC** phải sử dụng lưu trữ an toàn.
 
-Using Codex or another coding assistant MUST NOT be assumed private by default. Before selecting
-content for a prompt, tool output, attachment, log, or other service upload, inspect what content
-may be shared and minimize or redact it. Unverified privacy or retention settings MUST be recorded
-as unknown; authorization MUST NOT be inferred from tool availability. Review MUST avoid exposing
-sensitive content in the process of inspecting it. Cloud Vision, Kaggle, AI enrichment, and external
-integration tests are subject to the same approval and data restrictions.
+Việc sử dụng Codex hoặc bất kỳ trợ lý lập trình nào **TUYỆT ĐỐI KHÔNG ĐƯỢC** mặc định coi là riêng tư. Trước khi chọn nội dung cho prompt, đầu ra của công cụ, tệp đính kèm, nhật ký (log) hoặc tải lên dịch vụ khác, hãy kiểm tra nội dung nào có thể bị chia sẻ, giảm thiểu tối đa hoặc che giấu (redact) nội dung đó. Các cài đặt về quyền riêng tư hoặc lưu trữ chưa được xác minh **BẮT BUỘC** phải ghi nhận là "chưa rõ"; quyền hạn **TUYỆT ĐỐI KHÔNG ĐƯỢC** suy diễn chỉ dựa trên sự sẵn có của công cụ. Quá trình kiểm tra **BẮT BUỘC** phải tránh làm lộ nội dung nhạy cảm trong lúc kiểm tra. Google Cloud Vision, Kaggle, tính năng bổ sung AI và các kiểm thử tích hợp ngoài đều phải tuân thủ sự chấp thuận và hạn chế dữ liệu này.
 
-Protected HTTP and WebSocket operations MUST enforce server-side authentication, resource ownership,
-and role-based authorization, including administrator actions. Client-supplied user identifiers MUST
-NOT establish authority. Passwords MUST use an adaptive password hash; secrets MUST be supplied
-through protected runtime configuration and MUST NOT appear in source, client bundles, model
-artifacts, notebooks, or logs. Production transport MUST use TLS with restricted origins and
-least-privilege service credentials. Image and camera flows MUST validate content type, size, and
-decoding limits, enforce appropriate request limits, and request platform permissions explicitly.
-Images, location, and account data MUST have documented collection, retention, and deletion rules;
-logs MUST exclude secrets and sensitive payloads. Legacy security gaps MUST be recorded and
-remediated through scoped changes; preservation MUST NOT justify shipping a known exploitable
-path in an affected release.
+Các thao tác HTTP và WebSocket được bảo vệ **BẮT BUỘC** phải thực thi xác thực phía máy chủ (server-side authentication), quyền sở hữu tài nguyên (resource ownership) và phân quyền dựa trên vai trò (RBAC), bao gồm cả hành động của quản trị viên (Admin). Định danh người dùng do client gửi lên **TUYỆT ĐỐI KHÔNG ĐƯỢC** dùng để xác lập quyền lực. Mật khẩu **BẮT BUỘC** phải sử dụng hàm băm mật khẩu thích ứng (adaptive hash như PBKDF2/BCrypt); bí mật (secrets/keys) **BẮT BUỘC** phải được cung cấp qua cấu hình runtime an toàn và **TUYỆT ĐỐI KHÔNG ĐƯỢC** xuất hiện trong mã nguồn, bundle client, artifact mô hình, notebook hoặc log. Kết nối production **BẮT BUỘC** phải sử dụng TLS với nguồn gốc hạn chế (strict CORS allowlists) và thông tin xác thực dịch vụ đặc quyền tối thiểu. Luồng xử lý ảnh và camera **BẮT BUỘC** phải xác thực định dạng nội dung (content-type/magic bytes), giới hạn kích thước và dung lượng giải mã, thực thi giới hạn yêu cầu (rate limit) phù hợp, và yêu cầu quyền thiết bị một cách minh bạch. Dữ liệu hình ảnh, vị trí và tài khoản **BẮT BUỘC** phải có quy tắc thu thập, lưu giữ và xóa bỏ được ghi chép tài liệu; log **BẮT BUỘC** phải loại trừ bí mật và payload nhạy cảm. Các lỗ hổng bảo mật cũ (legacy) **BẮT BUỘC** phải được ghi nhận và khắc phục qua các thay đổi có phạm vi rõ ràng; việc bảo tồn mã cũ không biện minh cho việc xuất xưởng một lỗ hổng đã biết.
 
-### III. Specification Quality
+### III. Chất Lượng Đặc Tả Yêu Cầu (Specification Quality)
 
-Every feature specification MUST define WHAT is built, WHO it serves, and WHY it is needed.
-Requirements MUST have stable identifiers, clear scope, and testable statements. Each mandatory
-requirement MUST map to measurable acceptance criteria, including applicable failure cases and
-platform differences. Critical ambiguities MUST be resolved before planning. Unclear, contradictory,
-or untestable requirements MUST be corrected in the specification before work advances.
+Mỗi tài liệu đặc tả tính năng **BẮT BUỘC** phải định nghĩa rõ: XÂY DỰNG CÁI GÌ (WHAT), PHỤC VỤ AI (WHO), và TẠI SAO CẦN NÓ (WHY). Các yêu cầu **BẮT BUỘC** phải có mã định danh ổn định (stable IDs: FR-xxx), phạm vi rõ ràng và phát biểu kiểm thử được. Mỗi yêu cầu bắt buộc **BẮT BUỘC** phải ánh xạ tới các tiêu chí nghiệm thu có thể đo lường, bao gồm các trường hợp lỗi và khác biệt nền tảng. Các điểm mơ hồ trọng yếu **BẮT BUỘC** phải được làm rõ trước khi lập kế hoạch. Yêu cầu không rõ ràng, mâu thuẫn hoặc không thể kiểm thử **BẮT BUỘC** phải được hiệu chỉnh trong tài liệu đặc tả trước khi tiếp tục công việc.
 
-### IV. Mandatory Clarification
+### IV. Bắt Buộc Làm Rõ (Mandatory Clarification)
 
-Every stage MUST identify ambiguous requirements, assumptions, and missing decisions. When a
-necessary decision is absent, ask focused questions and record the answers in the governing
-artifact. Business requirements MUST NOT be invented. An unresolved critical question MUST block
-all dependent planning or execution until answered; independent work MAY proceed only if it does
-not assume an answer. Critical questions include decisions affecting scope, acceptance, security,
-data transfers, destructive operations, or API and platform compatibility.
+Mỗi giai đoạn **BẮT BUỘC** phải chủ động nhận diện các yêu cầu mơ hồ, các giả định ngầm và các quyết định còn thiếu. Khi thiếu một quyết định cần thiết, hãy đặt câu hỏi trọng tâm và ghi nhận câu trả lời vào tài liệu chủ quản. Yêu cầu nghiệp vụ **TUYỆT ĐỐI KHÔNG ĐƯỢC** tự ý bịa đặt. Một câu hỏi trọng yếu chưa được giải quyết **BẮT BUỘC** phải chặn mọi hoạt động lập kế hoạch hoặc thực thi phụ thuộc cho đến khi có câu trả lời; công việc độc lập **CÓ THỂ** tiếp tục nếu nó không dựa trên giả định của câu trả lời đó. Các câu hỏi trọng yếu bao gồm quyết định ảnh hưởng đến phạm vi, nghiệm thu, bảo mật, truyền dữ liệu, thao tác phá hủy dữ liệu, hoặc tính tương thích API và nền tảng.
 
-### V. Plan Quality Gate
+### V. Cổng Kiểm Soát Kế Hoạch (Plan Quality Gate)
 
-Before planning, review the specification for completeness, clarity, consistency, testability,
-and resolved critical questions. Reject any specification that fails these checks and update it
-before continuing. Every plan MUST record a constitution compliance assessment, requirement
-coverage, existing-code reuse, service boundaries, dependencies, verification strategy, and
-migration impact. Constitution violations MUST block plan acceptance pending correction or an
-explicitly approved, recorded exception under Governance.
+Trước khi lập kế hoạch, hãy đánh giá đặc tả về tính đầy đủ, rõ ràng, nhất quán, khả năng kiểm thử và các câu hỏi trọng yếu đã được giải quyết. Từ chối bất kỳ đặc tả nào không đạt các kiểm tra này và cập nhật lại trước khi tiếp tục. Mỗi kế hoạch **BẮT BUỘC** phải ghi nhận đánh giá tuân thủ hiến chương, độ bao phủ yêu cầu, tái sử dụng mã hiện có, ranh giới dịch vụ, quan hệ phụ thuộc, chiến lược xác minh và tác động chuyển đổi (migration). Vi phạm hiến chương **BẮT BUỘC** phải chặn việc chấp nhận kế hoạch cho đến khi được sửa chữa hoặc được người dùng phê duyệt ngoại lệ rõ ràng theo quy định Quản Trị.
 
-### VI. Task Dependencies
+### VI. Quan Hệ Phụ Thuộc Của Nhiệm Vụ (Task Dependencies)
 
-Implementation MUST be divided into small, independently verifiable tasks. Every task MUST reference
-its requirement identifiers, declare dependencies, define completion criteria, and identify required
-tests or other verification evidence. Prerequisite and foundational tasks MUST precede dependent
-work. Parallel execution is permitted only where declared dependencies and shared changes allow it.
-Missing traceability or completion criteria MUST be corrected before the task is implemented.
+Việc triển khai **BẮT BUỘC** phải được chia thành các nhiệm vụ nhỏ (tasks), có thể kiểm chứng độc lập. Mỗi nhiệm vụ **BẮT BUỘC** phải tham chiếu mã yêu cầu (FR ID), khai báo các phụ thuộc, định nghĩa tiêu chí hoàn thành (DoD), và xác định các bài kiểm thử hoặc bằng chứng xác minh cần thiết. Các nhiệm vụ nền tảng và điều kiện tiên quyết **BẮT BUỘC** phải đi trước công việc phụ thuộc. Thực thi song song chỉ được phép khi các phụ thuộc đã khai báo và các thay đổi chia sẻ cho phép điều đó. Việc thiếu khả năng truy vết hoặc thiếu tiêu chí hoàn thành **BẮT BUỘC** phải được khắc phục trước khi nhiệm vụ được triển khai.
 
-### VII. Cross-Document Analysis
+### VII. Phân Tích Chéo Tài Liệu (Cross-Document Analysis)
 
-Before implementation, cross-check the constitution, specification, plan, applicable checklists,
-and tasks for missing requirements, contradictions, security risks, and incomplete coverage.
-Mandatory requirements MUST trace through acceptance criteria, planned work, tasks, and verification.
-Required artifacts that are missing MUST be reported as gaps. Critical findings MUST be resolved
-before implementation; changed artifacts MUST be rechecked for affected inconsistencies. Findings,
-resolutions, and supporting evidence MUST be recorded rather than silently discarded.
+Trước khi triển khai, hãy đối chiếu chéo hiến chương, đặc tả, kế hoạch, checklist áp dụng và danh sách nhiệm vụ để phát hiện các yêu cầu còn thiếu, mâu thuẫn, rủi ro bảo mật và độ bao phủ chưa hoàn thiện. Yêu cầu bắt buộc **BẮT BUỘC** phải truy vết xuyên suốt qua tiêu chí nghiệm thu, công việc dự kiến, nhiệm vụ và phương thức xác minh. Các tài liệu bắt buộc bị thiếu **BẮT BUỘC** phải được báo cáo là lỗ hổng (gaps). Phát hiện trọng yếu **BẮT BUỘC** phải được giải quyết trước khi triển khai; các tài liệu thay đổi **BẮT BUỘC** phải được kiểm tra lại về tính không nhất quán liên đới. Các phát hiện, phương án xử lý và bằng chứng hỗ trợ **BẮT BUỘC** phải được ghi nhận thay vì âm thầm loại bỏ.
 
-### VIII. Controlled Implementation
+### VIII. Triển Khai Trong Tầm Kiểm Soát (Controlled Implementation)
 
-Tasks MUST be implemented in dependency order. After each implementation task, run relevant tests,
-verify its completion and acceptance criteria, and record outcomes before updating task status.
-If any required checklist item is unchecked, STOP the affected workflow and request user
-clarification or approval. Incomplete required items MUST NOT be silently skipped or marked checked
-without evidence. Destructive changes MUST NOT be performed without explicit user approval covering
-the proposed operation and impact. Existing local changes and unrelated source MUST be preserved.
-A failed required test MUST keep the task incomplete even if an exception allows investigation
-or other independent work to continue.
+Nhiệm vụ **BẮT BUỘC** phải được triển khai theo đúng thứ tự phụ thuộc. Sau mỗi nhiệm vụ triển khai, chạy các bài kiểm thử liên quan, xác minh tiêu chí hoàn thành và tiêu chí nghiệm thu, đồng thời ghi lại kết quả trước khi cập nhật trạng thái nhiệm vụ. Nếu bất kỳ mục checklist bắt buộc nào chưa được tick, **DỪNG NGAY** quy trình làm việc bị ảnh hưởng và yêu cầu người dùng làm rõ hoặc phê duyệt. Các mục bắt buộc chưa hoàn thành **TUYỆT ĐỐI KHÔNG ĐƯỢC** âm thầm bỏ qua hoặc đánh dấu hoàn thành mà không có bằng chứng. Các thay đổi phá hủy dữ liệu (destructive changes) **TUYỆT ĐỐI KHÔNG ĐƯỢC** thực hiện nếu không có sự phê duyệt rõ ràng từ người dùng về thao tác và tác động. Thay đổi cục bộ hiện tại và mã nguồn không liên quan **BẮT BUỘC** phải được bảo tồn. Một bài kiểm thử bắt buộc thất bại **BẮT BUỘC** phải giữ nhiệm vụ ở trạng thái chưa hoàn thành kể cả khi có ngoại lệ cho phép điều tra hoặc tiếp tục công việc độc lập khác.
 
-### IX. Convergence Loop
+### IX. Vòng Lặp Hội Tụ (Convergence Loop)
 
-Convergence MUST compare actual code and test evidence against the constitution, specification,
-plan, applicable checklists, and tasks. Identify every missing or incomplete mandatory requirement,
-create new tasks with requirement references, dependencies, completion criteria, and verification,
-then repeat implementation and testing. Unresolved critical questions, checklist gates, security
-issues, and constitution violations MUST remain visible blockers.
+Quá trình hội tụ **BẮT BUỘC** phải so sánh mã nguồn thực tế và bằng chứng kiểm thử với hiến chương, đặc tả, kế hoạch, checklist và nhiệm vụ. Xác định mọi yêu cầu bắt buộc còn thiếu hoặc chưa hoàn thiện, tạo các nhiệm vụ mới với tham chiếu yêu cầu, phụ thuộc, tiêu chí hoàn thành và kiểm thử, sau đó lặp lại quy trình triển khai và kiểm thử. Các câu hỏi trọng yếu chưa có lời giải, cổng checklist, sự cố bảo mật và vi phạm hiến chương **BẮT BUỘC** phải được hiển thị rõ ràng dưới dạng các điểm nghẽn (blockers).
 
-Report CONVERGED only when a requirement-to-evidence review confirms full mandatory coverage and
-all required tests pass against the reviewed code state. Otherwise report NOT CONVERGED with the
-specific blockers, missing evidence, and remaining work. Task checkmarks, successful builds, stale
-test results, or a manual demonstration alone MUST NOT establish convergence. Repeat until all
-mandatory requirements pass; if blocked, report the blocker without claiming completion.
+Chỉ báo cáo **CONVERGED** (ĐÃ HỘI TỤ) khi quá trình rà soát yêu cầu - bằng chứng xác nhận đầy đủ độ bao phủ bắt buộc và toàn bộ bài kiểm thử yêu cầu đều PASS trên trạng thái mã nguồn được rà soát. Ngược lại, báo cáo **NOT CONVERGED** kèm theo danh sách các điểm nghẽn cụ thể, bằng chứng còn thiếu và khối lượng công việc còn lại. Checkbox nhiệm vụ, build thành công, kết quả test cũ, hoặc demo thủ công đơn thuần **TUYỆT ĐỐI KHÔNG ĐƯỢC** dùng để xác lập tính hội tụ. Tiếp tục lặp lại cho đến khi mọi yêu cầu bắt buộc đều đạt; nếu bị chặn, báo cáo rõ điểm nghẽn mà không được tự nhận là đã hoàn thành.
 
-### X. Cross-Platform Architecture
+### X. Kiến Trúc Đa Nền Tảng (Cross-Platform Architecture)
 
-TravelAI 2.0 MUST evolve the existing application incrementally. Changes MUST preserve unrelated
-source code, local work, existing user journeys, persisted data, and externally consumed API
-behavior. Blanket rewrites, starter resets, and deletion of existing modules to simplify new work
-are prohibited. An intentional retirement or incompatible migration MUST document its rationale,
-consumer impact, replacement, regression evidence, and rollback plan and receive explicit user approval and maintainer review.
-Repository behavior MUST be inspected before planning; README claims alone are not proof of a
-working feature. This protects the value and continuity of the existing application.
+TravelAI 2.0 **BẮT BUỘC** phải phát triển ứng dụng hiện có theo hướng tăng dần (incremental evolution). Các thay đổi **BẮT BUỘC** phải bảo tồn mã nguồn không liên quan, công việc cục bộ, các luồng hành trình người dùng hiện có, dữ liệu bền vững và hành vi API đang được tiêu thụ bên ngoài. Nghiêm cấm việc viết lại toàn bộ (blanket rewrites), reset về starter ban đầu, hoặc xóa bỏ các module hiện hữu nhằm đơn giản hóa việc mới. Một quyết định loại bỏ có chủ đích hoặc chuyển đổi không tương thích **BẮT BUỘC** phải có tài liệu giải trình lý do, tác động tới bên sử dụng, giải pháp thay thế, bằng chứng hồi quy, kế hoạch khôi phục (rollback) và nhận được sự phê duyệt rõ ràng từ người dùng và maintainer. Hành vi của repository **BẮT BUỘC** phải được kiểm tra thực tế trước khi lập kế hoạch; các tuyên bố trong README đơn thuần không phải bằng chứng về một tính năng đang hoạt động. Điều này bảo vệ giá trị và tính liên tục của ứng dụng hiện tại.
 
-The web application and administration interface MUST remain React applications. Android and iOS
-clients MUST use React Native with Expo. All clients MUST reuse existing backend APIs and domain
-rules. Shared portable API types, validation, and client utilities MUST be reused where compatible;
-platform UI, navigation, permissions, and camera integration MAY remain separate. Business rules
-MUST NOT be independently recreated in each client. Every feature specification MUST identify its
-supported platforms and any intentional differences, including accessible interaction and error
-states. Mobile delivery MUST extend the existing system without requiring a web rewrite.
+Ứng dụng web và giao diện quản trị (Admin) **BẮT BUỘC** phải giữ nguyên là ứng dụng React. Client Android và iOS **BẮT BUỘC** phải sử dụng React Native với Expo. Toàn bộ client **BẮT BUỘC** phải tái sử dụng các API backend và quy tắc nghiệp vụ hiện có. Các kiểu dữ liệu API dùng chung, validation và tiện ích client **BẮT BUỘC** phải được tái sử dụng khi tương thích; UI nền tảng, điều hướng, quyền và tích hợp camera **CÓ THỂ** duy trì riêng biệt. Quy tắc nghiệp vụ **TUYỆT ĐỐI KHÔNG ĐƯỢC** tự tiện tạo lại độc lập trên từng client. Mỗi đặc tả tính năng **BẮT BUỘC** phải xác định rõ các nền tảng được hỗ trợ và bất kỳ khác biệt có chủ đích nào (bao gồm trạng thái lỗi và tương tác trợ năng). Việc phân phối mobile phải mở rộng hệ sinh thái hiện tại mà không đòi hỏi phải viết lại toàn bộ web.
 
-Spring Boot MUST own application business rules, authorization, transactions, and persistence through
-Spring Data JPA and PostgreSQL. FastAPI MUST own AI inference orchestration and model integration.
-Changes MUST inspect existing controllers, services, repositories, and client adapters before adding
-an endpoint or abstraction. Reuse or incremental extraction of existing logic is required unless a
-reviewed technical reason prevents it. API changes MUST document request and response schemas,
-errors, authentication, and compatibility impact. Incompatible changes MUST include a consumer
-migration and rollback plan. Clients MUST NOT access the application database directly or acquire
-cloud service credentials. This keeps behavior consistent across web, admin, Android, and iOS.
+Spring Boot **BẮT BUỘC** phải làm chủ các quy tắc nghiệp vụ, phân quyền, giao dịch (transactions) và lưu trữ dữ liệu thông qua Spring Data JPA và PostgreSQL. FastAPI **BẮT BUỘC** phải làm chủ việc điều phối suy luận AI và tích hợp mô hình. Mọi thay đổi **BẮT BUỘC** phải kiểm tra các controller, service, repository và adapter client hiện hữu trước khi thêm endpoint hoặc abstraction mới. Bắt buộc tái sử dụng hoặc trích xuất tăng dần logic hiện có trừ khi có lý do kỹ thuật đã được xem xét ngăn cản. Thay đổi API **BẮT BUỘC** phải có tài liệu về schema request/response, mã lỗi, xác thực và tác động tương thích. Thay đổi không tương thích ngược **BẮT BUỘC** phải bao gồm kế hoạch chuyển đổi người dùng và kế hoạch rollback. Client **TUYỆT ĐỐI KHÔNG ĐƯỢC** kết nối trực tiếp vào cơ sở dữ liệu ứng dụng hoặc tự lấy thông tin xác thực dịch vụ đám mây. Quy định này giữ cho hành vi đồng nhất trên toàn bộ Web, Admin, Android và iOS.
 
-Database and infrastructure choices MUST be validated against the existing repository before
-planning changes. PostgreSQL and the current service boundaries are the baseline; any replacement
-MUST document compatibility, migration, operational impact, and explicit user approval for any
-destructive step. Platform compatibility MUST be verified for every affected web, Android, and iOS
-consumer; source reuse alone is not evidence of runtime compatibility.
+Lựa chọn cơ sở dữ liệu và hạ tầng **BẮT BUỘC** phải được kiểm chứng dựa trên repository hiện có trước khi lập kế hoạch thay đổi. PostgreSQL và các ranh giới dịch vụ hiện tại là đường cơ sở (baseline); bất kỳ sự thay thế nào **BẮT BUỘC** phải có tài liệu về tính tương thích, chuyển đổi, tác động vận hành và sự phê duyệt rõ ràng từ người dùng đối với bất kỳ bước phá hủy dữ liệu nào. Khả năng tương thích nền tảng **BẮT BUỘC** phải được xác minh cho từng bên sử dụng Web, Android và iOS bị ảnh hưởng; việc chỉ tái sử dụng mã nguồn không phải bằng chứng về tính tương thích lúc runtime.
 
-### XI. Governance at Every Stage
+### XI. Quản Trị Tại Từng Giai Đoạn (Governance at Every Stage)
 
-ALL specification, clarification, planning, checklist generation, task generation, analysis,
-implementation, testing, review, and convergence activities MUST check compliance with this
-constitution. Violations are blocking issues. Exceptions MUST be recorded and explicitly approved
-by the user before dependent work proceeds. No stage MAY silently waive a rule, invent an approval,
-or treat elapsed time as consent. Constitution amendments MUST remain limited to governance;
-feature implementation MUST occur only in a separately authorized implementation activity.
+**MỌI** hoạt động đặc tả, làm rõ, lập kế hoạch, tạo checklist, tạo nhiệm vụ, phân tích, triển khai, kiểm thử, đánh giá và hội tụ **BẮT BUỘC** phải kiểm tra tính tuân thủ hiến chương này. Các vi phạm là vấn đề gây chặn (blocking issues). Các trường hợp ngoại lệ **BẮT BUỘC** phải được ghi nhận và được người dùng phê duyệt rõ ràng trước khi công việc phụ thuộc được tiếp tục. Không giai đoạn nào **ĐƯỢC PHÉP** âm thầm miễn trừ một quy tắc, tự bịa ra sự phê duyệt, hoặc coi thời gian trôi qua là sự đồng thuận. Việc sửa đổi hiến chương **BẮT BUỘC** phải giới hạn trong phạm vi quản trị; việc triển khai tính năng chỉ được diễn ra trong một hoạt động triển khai được ủy quyền riêng biệt.
 
-## Architecture and Technology Constraints
+---
 
-The repository inspection baseline at adoption is:
+## Các Ràng Buộc Kiến Trúc và Công Nghệ (Architecture and Technology Constraints)
 
-- `frontend/`: existing React, Vite, and Tailwind customer web application with detection,
-  destination, hotel and tour booking, payment UI, feed, profile, messages, and notifications routes.
-- `admin/`: separate React and Vite administration application for management and moderation.
-- `apps/mobile/`: React Native and Expo Router starter; Android/iOS business feature parity is a
-  target, not an established capability.
-- `backend/`: Spring Boot with JPA, PostgreSQL, REST controllers, and WebSocket messaging;
-  existing business behavior spans controllers, repositories, and services.
-- `ai-service/ai/main.py`: FastAPI recognition service using Google Cloud Vision with supplementary
-  enrichment. The web AI adapter calls FastAPI directly; Spring Boot's `/api/ai/detect` currently
-  contains filename heuristics and is not an equivalent inference implementation.
-- YOLO inference and a Kaggle training workflow were not found in the inspected application source.
-  They are architectural targets governed by this constitution, not completed features.
-- Web and admin package scripts expose builds without automated test commands; a Spring Boot
-  context-loading test exists. These are baseline gaps, not evidence of regression coverage.
+Đường cơ sở khảo sát repository tại thời điểm áp dụng hiến chương:
 
-Future plans MUST account for these actual boundaries and MUST NOT assume the backend AI endpoint
-already proxies FastAPI. Any change to AI routing MUST document client compatibility and service
-security. Dependency upgrades MUST verify compatibility within each application; shared React code
-MUST account for the distinct web and mobile dependency trees. Existing supplementary functionality
-MUST remain intact unless an approved migration explicitly changes it. No particular YOLO release,
-training dataset, hardware target, or numerical quality threshold is mandated without feature-level
-evaluation and documented selection.
+- `frontend/`: Ứng dụng web khách hàng hiện có với React, Vite và Tailwind gồm các route: nhận diện, điểm đến, đặt phòng tour/khách sạn, UI thanh toán, bảng tin, hồ sơ, tin nhắn và thông báo.
+- `admin/`: Ứng dụng quản trị riêng biệt với React và Vite phục vụ quản lý và kiểm duyệt.
+- `apps/mobile/`: Bộ khởi tạo React Native và Expo Router; tính tương đương về tính năng nghiệp vụ cho Android/iOS là mục tiêu hướng đến, chưa phải năng lực đã hoàn thiện.
+- `backend/`: Spring Boot với JPA, PostgreSQL, các REST controller và WebSocket messaging; hành vi nghiệp vụ hiện có trải rộng qua các controller, repository và service.
+- `ai-service/ai/main.py`: Dịch vụ nhận diện FastAPI sử dụng Google Cloud Vision với chức năng làm giàu dữ liệu bổ sung. Adapter AI của web gọi trực tiếp FastAPI; endpoint `/api/ai/detect` của Spring Boot hiện chứa logic phỏng đoán tên file và chưa phải triển khai suy luận tương đương.
+- Suy luận YOLO và quy trình huấn luyện Kaggle chưa xuất hiện trong mã nguồn ứng dụng được khảo sát. Chúng là mục tiêu kiến trúc chịu sự quản trị của hiến chương này, chưa phải tính năng hoàn thành.
+- Các script package của Web và Admin chỉ cung cấp lệnh build mà thiếu lệnh kiểm thử tự động; Spring Boot có bài kiểm thử context loading cơ bản. Đây là các lỗ hổng đường cơ sở, không phải bằng chứng về độ bao phủ hồi quy.
 
+Các kế hoạch tương lai **BẮT BUỘC** phải tính đến các ranh giới thực tế này và **TUYỆT ĐỐI KHÔNG ĐƯỢC** giả định rằng endpoint AI của backend đã tự động proxy sang FastAPI. Bất kỳ thay đổi nào đối với định tuyến AI **BẮT BUỘC** phải có tài liệu về tính tương thích của client và tính bảo mật dịch vụ. Việc nâng cấp thư viện phụ thuộc **BẮT BUỘC** phải xác minh tính tương thích trong từng ứng dụng; mã React dùng chung **BẮT BUỘC** phải lưu ý cây phụ thuộc khác biệt giữa web và mobile. Chức năng bổ sung hiện hữu **BẮT BUỘC** phải giữ nguyên trừ khi có quy trình chuyển đổi đã được phê duyệt thay đổi nó. Không có phiên bản YOLO, bộ dữ liệu huấn luyện, mục tiêu phần cứng hoặc ngưỡng chất lượng dạng số cụ thể nào được bắt buộc nếu chưa qua đánh giá cấp tính năng và lựa chọn có tài liệu.
 
-Google Cloud Vision MUST remain the primary landmark recognition provider. YOLO MUST be the model
-family for real-time Vietnamese cultural object detection. These tasks MUST have distinct labels,
-contracts, and evaluation sets; generic object labels MUST NOT be presented as verified landmarks
-or authoritative cultural facts. Existing supplementary AI enrichment MAY be preserved behind
-explicit service boundaries. Responses MUST communicate confidence, detection provenance, and
-unknown or unsupported results. Provider outages, low confidence, and malformed images MUST have
-explicit error or fallback behavior. Fabricated confidence or filename heuristics MUST NOT be
-represented as production inference. Before delivery, each recognition feature MUST define and
-measure accuracy and latency acceptance thresholds on representative data and target devices;
-real-time claims MUST include measured frame rate and end-to-end latency.
+Google Cloud Vision **BẮT BUỘC** phải giữ vai trò là nhà cung cấp chính cho việc nhận diện danh lam thắng cảnh. YOLO **BẮT BUỘC** phải là họ mô hình dùng để phát hiện đối tượng văn hóa Việt Nam theo thời gian thực. Các tác vụ này **BẮT BUỘC** phải có nhãn, hợp đồng và bộ dữ liệu đánh giá riêng biệt; nhãn đối tượng chung chung **TUYỆT ĐỐI KHÔNG ĐƯỢC** trình bày như danh lam thắng cảnh đã được xác minh hoặc sự thật văn hóa có thẩm quyền. Khả năng làm giàu AI bổ sung hiện có **CÓ THỂ** được giữ sau các ranh giới dịch vụ rõ ràng. Phản hồi **BẮT BUỘC** phải truyền đạt độ tin cậy (confidence), nguồn gốc phát hiện (provenance) và các kết quả không xác định hoặc không hỗ trợ. Mất kết nối nhà cung cấp, độ tin cậy thấp và ảnh sai định dạng **BẮT BUỘC** phải có hành vi báo lỗi hoặc fallback rõ ràng. Độ tin cậy giả mạo hoặc logic suy diễn tên file **TUYỆT ĐỐI KHÔNG ĐƯỢC** đại diện cho suy luận production. Trước khi phát hành, mỗi tính năng nhận diện **BẮT BUỘC** phải định nghĩa và đo lường ngưỡng chấp nhận độ chính xác và độ trễ trên dữ liệu đại diện và thiết bị mục tiêu; các tuyên bố về thời gian thực **BẮT BUỘC** phải đi kèm tốc độ khung hình (FPS) và độ trễ toàn trình (end-to-end latency) đã đo đạc.
 
-Kaggle MUST be the training and experimentation environment for custom cultural object models.
-Training runs MUST record dataset origin and permitted use, label definitions, dataset version,
-train/validation/test splits, preprocessing, configuration, seeds, dependency versions, and resulting
-model artifacts. Test data MUST remain independent of training and tuning. Evaluation MUST report
-per-class precision and recall, mAP for object detection, and relevant failure cases for Vietnamese
-cultural contexts. Model promotion MUST require the feature's predefined quality and runtime gates,
-a versioned artifact, and a rollback path. Production inference MUST load an approved model artifact
-without depending on a live Kaggle notebook. Personal images and credentials MUST NOT be uploaded
-to Kaggle without explicit user approval and applicable data-use permission.
+Kaggle **BẮT BUỘC** phải là môi trường huấn luyện và thử nghiệm cho các mô hình đối tượng văn hóa tùy chỉnh. Các đợt huấn luyện **BẮT BUỘC** phải ghi lại nguồn gốc dữ liệu và quyền sử dụng được phép, định nghĩa nhãn, phiên bản dataset, phân chia train/validation/test, tiền xử lý, cấu hình tham số, seed ngẫu nhiên, phiên bản thư viện và các artifact mô hình tạo ra. Dữ liệu kiểm thử **BẮT BUỘC** phải độc lập hoàn toàn với dữ liệu huấn luyện và tinh chỉnh (tuning). Báo cáo đánh giá **BẮT BUỘC** phải công bố precision và recall theo từng lớp, mAP cho phát hiện đối tượng, và các trường hợp lỗi điển hình trong bối cảnh văn hóa Việt Nam. Việc thăng cấp mô hình (promotion) **BẮT BUỘC** phải thỏa mãn các cổng chất lượng và runtime đã định trước của tính năng, có artifact được đánh phiên bản và lộ trình khôi phục (rollback path). Suy luận production **BẮT BUỘC** phải tải một artifact mô hình đã được phê duyệt mà không phụ thuộc vào notebook Kaggle đang chạy trực tiếp. Hình ảnh cá nhân và thông tin đăng nhập **TUYỆT ĐỐI KHÔNG ĐƯỢC** tải lên Kaggle nếu không có sự đồng ý rõ ràng của người dùng và quyền sử dụng dữ liệu phù hợp.
 
-Provider selection does not authorize a data transfer. Recognition MUST use authorized inputs;
-training and evaluation MUST use synthetic, anonymized, or appropriately licensed nonpersonal data.
-Production user information and secrets remain prohibited AI-service inputs under Principle II.
+Việc lựa chọn nhà cung cấp không đồng nghĩa với việc cho phép truyền dữ liệu. Nhận diện **BẮT BUỘC** phải sử dụng đầu vào đã được ủy quyền; huấn luyện và đánh giá **BẮT BUỘC** phải sử dụng dữ liệu tổng hợp, ẩn danh hoặc dữ liệu phi cá nhân có giấy phép hợp lệ. Thông tin người dùng production và các mã bí mật luôn bị nghiêm cấm đưa vào dịch vụ AI theo Nguyên tắc II.
 
-## Development Workflow and Quality Gates
+---
 
-1. Inspect affected source and consumers using privacy-preserving reads. Inventory current behavior,
-   existing local changes, reusable APIs, infrastructure, and known security or test gaps.
-2. Define WHAT, WHO, WHY, requirement identifiers, and measurable acceptance criteria. Resolve
-   critical ambiguities through focused clarification before planning.
-3. Review and correct the specification; accept a plan only after its constitution check passes.
-   Define platform support, data handling, service contracts, test strategy, and AI quality budgets.
-4. Generate dependency-ordered tasks with requirement references, completion criteria, and required
-   tests. Cross-analyze all applicable governing artifacts and resolve critical findings.
-5. Check required checklists before implementation. STOP on any unchecked required item and seek
-   user clarification or approval. Confirm explicit approval before destructive changes or external
-   transfers. Implement tests before behavior and preserve unrelated code and local work.
-6. After each implementation task, run relevant tests and verify acceptance criteria. Record the
-   command, reviewed code state, outcome, and limitations. Update completion status only after all
-   required verification passes. Refactoring MUST preserve behavior unless explicitly changed by
-   an approved requirement; persistence changes MUST include migration and recovery guidance.
-7. Before merge, run affected builds, configured lint/type checks, and relevant automated unit,
-   integration, contract, security, and regression checks. Model changes additionally require
-   reproducible evaluation and target-runtime evidence. Address coverage gaps in touched behavior;
-   record unrelated gaps as scoped follow-up work. Provide safe structured diagnostics.
-8. Compare the delivered code and evidence with every mandatory requirement. Add missing tasks,
-   re-run implementation and verification, and repeat the convergence loop. Report CONVERGED only
-   with full verified coverage and passing required tests; otherwise report NOT CONVERGED and blockers.
+## Quy Trình Phát Triển và Các Cổng Chất Lượng (Development Workflow and Quality Gates)
 
-## Governance
+1. **Khảo sát mã nguồn**: Khảo sát mã nguồn và các bên sử dụng bị ảnh hưởng bằng các phương thức đọc bảo toàn quyền riêng tư. Lập danh mục hành vi hiện tại, thay đổi cục bộ sẵn có, API tái sử dụng được, hạ tầng và các lỗ hổng bảo mật hoặc kiểm thử đã biết.
+2. **Định nghĩa yêu cầu**: Xác định rõ CÁI GÌ (WHAT), CHO AI (WHO), TẠI SAO (WHY), mã định danh yêu cầu (FR-xxx) và tiêu chí nghiệm thu có thể đo lường. Giải quyết triệt để các điểm mơ hồ trọng yếu thông qua các câu hỏi làm rõ trước khi lập kế hoạch.
+3. **Đánh giá đặc tả & Chấp thuận kế hoạch**: Rà soát và hoàn thiện đặc tả; chỉ chấp thuận kế hoạch sau khi vượt qua bài kiểm tra tuân thủ hiến chương. Xác định phạm vi hỗ trợ nền tảng, xử lý dữ liệu, hợp đồng dịch vụ, chiến lược kiểm thử và ngân sách chất lượng AI.
+4. **Tạo nhiệm vụ phụ thuộc**: Tạo các nhiệm vụ sắp xếp theo thứ tự phụ thuộc, gắn kèm tham chiếu yêu cầu, tiêu chí hoàn thành và bài kiểm thử bắt buộc. Phân tích chéo toàn bộ tài liệu chủ quản áp dụng và giải quyết dứt điểm các phát hiện trọng yếu.
+5. **Kiểm tra cổng checklist**: Kiểm tra các checklist bắt buộc trước khi triển khai. **DỪNG LẠI** tại bất kỳ mục bắt buộc nào chưa được tick và yêu cầu người dùng làm rõ hoặc phê duyệt. Xác nhận sự phê duyệt rõ ràng trước các thay đổi phá hủy dữ liệu hoặc truyền dữ liệu ra ngoài. Viết kiểm thử trước khi viết mã tính năng (Test-First) và bảo tồn mã nguồn không liên quan cũng như công việc cục bộ.
+6. **Thực thi và xác minh từng bước**: Sau mỗi nhiệm vụ triển khai, chạy các bài kiểm thử liên quan và xác minh tiêu chí nghiệm thu. Ghi lại câu lệnh, trạng thái mã nguồn được rà soát, kết quả và các hạn chế. Chỉ cập nhật trạng thái hoàn thành sau khi toàn bộ bước xác minh yêu cầu đều đạt. Refactoring **BẮT BUỘC** phải bảo toàn hành vi trừ khi được yêu cầu thay đổi rõ ràng; thay đổi lưu trữ **BẮT BUỘC** phải đi kèm hướng dẫn chuyển đổi dữ liệu và khôi phục.
+7. **Kiểm tra trước khi sáp nhập (Merge)**: Trước khi merge, chạy các bản build bị ảnh hưởng, lint/typecheck đã cấu hình, và các bài kiểm thử tự động liên quan (unit, integration, contract, security, regression). Thay đổi mô hình AI đòi hỏi thêm đánh giá tái lập được và bằng chứng runtime trên thiết bị mục tiêu. Khắc phục các khoảng trống về độ phủ trong mã nguồn bị tác động; ghi nhận các khoảng trống không liên quan thành công việc theo dõi riêng biệt. Cung cấp chẩn đoán có cấu trúc an toàn.
+8. **Vòng lặp hội tụ**: So sánh mã nguồn bàn giao và bằng chứng kiểm thử với từng yêu cầu bắt buộc. Bổ sung các nhiệm vụ còn thiếu, chạy lại triển khai và xác minh, lặp lại vòng lặp hội tụ. Chỉ báo cáo **CONVERGED** khi có đầy đủ độ bao phủ đã xác minh và các bài test bắt buộc đều PASS; ngược lại báo cáo **NOT CONVERGED** kèm danh sách các điểm nghẽn.
 
-This constitution governs ALL TravelAI 2.0 specification, planning, task execution, testing, and
-convergence activities, including their supporting clarification, analysis, and review stages.
-Every stage MUST record its compliance assessment. Existing nonconforming code is a migration
-baseline, not evidence of compliance or permission to introduce new violations. New and modified
-behavior MUST comply; broader remediation MUST be tracked without forcing unrelated rewrites.
+---
 
-Amendments MUST propose exact changes, explain rationale and compatibility impact, identify any
-migration, and receive explicit user approval and maintainer review before merge. The user's explicit
-request to amend the constitution authorizes drafting that amendment; it does not authorize features,
-destructive operations, or data transfers. A violation blocks dependent work until corrected or
-covered by an explicitly user-approved exception. Exceptions MUST record the rule, scope,
-justification, risk, owner, expiration, remediation plan, and approval evidence. An exception MUST NOT
-misrepresent a failed test as passing, an unverified task as complete, or incomplete coverage as
-CONVERGED. Permanent policy changes require an amendment. Reviewers MUST verify exception validity.
+## Quản Trị (Governance)
 
-Constitution versions follow semantic versioning: MAJOR for incompatible principle removals or
-redefinitions; MINOR for added principles or materially expanded guidance; PATCH for clarifications
-without policy changes. The application name “2.0” does not determine the constitution version.
-Initial adoption was 1.0.0 on 2026-11-04. Version 2.0.0 introduces incompatible mandatory stage gates
-and replaces maintainer-only exceptions with explicit user approval. Later amendments MUST preserve
-the ratification date and update the last-amended date. The temporary Sync Impact Report MUST be
-removed before the amendment is committed.
+Hiến chương này quản trị **MỌI** hoạt động đặc tả, lập kế hoạch, thực thi nhiệm vụ, kiểm thử và hội tụ của TravelAI 2.0, bao gồm các giai đoạn làm rõ, phân tích và đánh giá hỗ trợ. Mỗi giai đoạn **BẮT BUỘC** phải ghi lại đánh giá mức độ tuân thủ của mình. Mã nguồn hiện hữu chưa tương thích là đường cơ sở chuyển đổi (migration baseline), không phải bằng chứng tuân thủ hay giấy phép để đưa vào các vi phạm mới. Hành vi mới và hành vi sửa đổi **BẮT BUỘC** phải tuân thủ; việc khắc phục diện rộng hơn phải được theo dõi mà không ép buộc phải viết lại toàn bộ mã không liên quan.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-04 | **Last Amended**: 2026-11-04
+Các đề xuất sửa đổi hiến chương **BẮT BUỘC** phải nêu rõ thay đổi chính xác, giải trình lý do và tác động tương thích, xác định bất kỳ quá trình chuyển đổi nào, và nhận được sự phê duyệt rõ ràng từ người dùng và maintainer trước khi merge. Yêu cầu sửa đổi hiến chương từ người dùng chỉ trao quyền soạn thảo đề xuất sửa đổi đó; nó không trao quyền triển khai tính năng, thao tác phá hủy dữ liệu hay truyền dữ liệu ra ngoài. Một vi phạm sẽ chặn công việc phụ thuộc cho đến khi được sửa chữa hoặc được người dùng phê duyệt ngoại lệ rõ ràng. Ngoại lệ **BẮT BUỘC** phải ghi lại quy tắc, phạm vi, giải trình lý do, rủi ro, người chịu trách nhiệm, thời hạn hết hạn, kế hoạch khắc phục và bằng chứng phê duyệt. Một ngoại lệ **TUYỆT ĐỐI KHÔNG ĐƯỢC** bóp méo một test thất bại thành đỗ, một nhiệm vụ chưa xác minh thành hoàn thành, hoặc độ bao phủ chưa đầy đủ thành CONVERGED. Thay đổi chính sách vĩnh viễn đòi hỏi phải sửa đổi hiến chương (Amendment). Người đánh giá **BẮT BUỘC** phải kiểm chứng tính hợp lệ của ngoại lệ.
+
+Phiên bản hiến chương tuân thủ Semantic Versioning:
+- **MAJOR**: Dành cho việc loại bỏ hoặc định nghĩa lại các nguyên tắc không tương thích;
+- **MINOR**: Dành cho việc bổ sung các nguyên tắc hoặc mở rộng đáng kể hướng dẫn;
+- **PATCH**: Dành cho các làm rõ diễn đạt mà không thay đổi chính sách.
+
+Tên ứng dụng “2.0” không quyết định phiên bản hiến chương. Phiên bản áp dụng ban đầu là `1.0.0` vào ngày 04/11/2026. Phiên bản `2.0.0` đưa vào các cổng giai đoạn bắt buộc không tương thích và thay thế các ngoại lệ chỉ do maintainer duyệt bằng sự phê duyệt rõ ràng từ người dùng. Các sửa đổi sau này **BẮT BUỘC** phải bảo tồn ngày phê chuẩn ban đầu và cập nhật ngày sửa đổi gần nhất. Báo cáo Sync Impact tạm thời phải được gỡ bỏ trước khi commit bản sửa đổi hiến chương.
+
+**Phiên bản**: `2.0.0` | **Phê chuẩn**: `2026-11-04` | **Sửa đổi gần nhất**: `2026-11-04`

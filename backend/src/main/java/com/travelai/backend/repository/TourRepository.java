@@ -10,4 +10,5 @@ import java.util.List;
 public interface TourRepository extends JpaRepository<Tour, Long> {
 
     List<Tour> findAllByOrderByIdDesc();
+    List<Tour> findByShopIdOrderByIdDesc(Long shopId);
 }

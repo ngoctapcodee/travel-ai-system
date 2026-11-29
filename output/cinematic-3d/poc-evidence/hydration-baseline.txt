@@ -1,0 +1,14 @@
+npm notice run travelai@1.0.0 test:e2e
+npm notice run playwright test --grep diagnose hydration
+
+Running 1 test using 1 worker
+
+(node:201159) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"port":18085,"route":"/destination/101","errors":["Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."]}
+{"port":18085,"route":"/destination/14","errors":["Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."]}
+{"port":18084,"route":"/destination/101","errors":["Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."]}
+{"port":18084,"route":"/destination/14","errors":["Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."]}
+  ✓  1 e2e/poc-diagnostic.spec.ts:3:1 › diagnose hydration baseline (944ms)
+
+  1 passed (1.4s)

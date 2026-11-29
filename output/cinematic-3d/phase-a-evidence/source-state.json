@@ -1,0 +1,41 @@
+{
+  "beforeHashes": {
+    "apps/mobile/src/components/depth-stage.tsx": "3e2ac9f654256d0d24b8ee24e9b04e14f30c9dfafcf7eb11e9b88492b24759e2",
+    "apps/mobile/src/components/depth-surface.tsx": "1a51fb7aa60dba8f5fdb3c4f5f6072a2b1887267b93c100c2686db2c1aa4cb89",
+    "apps/mobile/src/components/destination-deck.tsx": "a4fd1934546fe27184c1a2affd5f99686995268836dedded8dc1b443bd30c885",
+    "apps/mobile/src/components/motion-icon.tsx": "7d1d27dead3302135322b61de9c7086376d10bda5cd37507dbad7dee1c0af22e",
+    "apps/mobile/src/services/depth-motion.ts": "5890fc90f13473acb063d4dcca4a3ddc8e2e953adf2042f93538005dc1180488",
+    "apps/mobile/tests/depth-motion.test.mjs": "9da54a752ebdcd67fd346ac1b22176ce4322b0f70a4b34f78e27b5f69ad70889",
+    "apps/mobile/package-lock.json": "4ac51eb407b2e24506f406cc46315b20e342e93bbea97db71f58106298b12186",
+    "apps/mobile/package.json": "892495544af94893f09b29eb3e5503ec704ba550f49f3bb10cf3661f9ba7330e",
+    "apps/mobile/src/app/index.tsx": "7de1cebb8ff685cad5fb812aff5dbc223b9cdf8c0a6cdf0db903516db9c726c4",
+    "apps/mobile/src/components/ui.tsx": "6c88dcc4827dac35706f3632944a553fa06c433578e571d7f67a547e32f790ec",
+    "apps/mobile/src/screens/recognition.tsx": "66970ed7534cb39c68342c602b68d25b359f43ac83b2a9d65fc61b43f041b78d"
+  },
+  "afterHashes": {
+    "apps/mobile/src/components/depth-stage.tsx": "711d1b63726d82b5f13c9a3859e34e7ff3e8c993b96047bd52e64e64c233f3f1",
+    "apps/mobile/src/components/depth-surface.tsx": "018d3dcd2f6617fc26a677d42b74384493b3efda796a2fb8967103e62fcf952c",
+    "apps/mobile/src/components/destination-deck.tsx": "dae428f75f8452e3a8156e0362533099e265fc5dfa72c5612bdfcc7431074606",
+    "apps/mobile/src/components/motion-icon.tsx": "20332b5a47370f157aeee0794fab457e35860677e637c141dbf81ee3b54786a6",
+    "apps/mobile/src/services/depth-motion.ts": "d39dcb054c23fbc4d68dca2372a55b3b1430b3fece6ab75a516614a224cbc753",
+    "apps/mobile/tests/depth-motion.test.mjs": "c089f678763c3e9dd76ce4a6bfc38bffa720f6b99281578f0cd29f6e23828700",
+    "apps/mobile/package-lock.json": "222c8c4ff63a9fbe8f18e7ea7ead6090bde2872b4b0f5b3a339413b8cdc2d9af",
+    "apps/mobile/package.json": "c86a13c5d3b6c0954bdc8e2b57f060f0194f1ab235f9bfff781eedb8e00b84f8",
+    "apps/mobile/src/app/index.tsx": "7f8839b1ceaada72ff3e27acde11f85473f3e7d86c69c7612de6154ed368c4a1",
+    "apps/mobile/src/components/ui.tsx": "3bf9f7d51305f8472bb0f87a9dd71224f4aaccb48567f3bb3832987604bc59fe",
+    "apps/mobile/src/screens/recognition.tsx": "8c035a8c8ec90195a92ef140eb19186b35b817a757cc03dddbb16317a4cbcf5d"
+  },
+  "changedSincePhaseApproval": [
+    "apps/mobile/src/components/depth-stage.tsx",
+    "apps/mobile/src/components/depth-surface.tsx",
+    "apps/mobile/src/components/destination-deck.tsx",
+    "apps/mobile/src/components/motion-icon.tsx",
+    "apps/mobile/src/services/depth-motion.ts",
+    "apps/mobile/tests/depth-motion.test.mjs",
+    "apps/mobile/package-lock.json",
+    "apps/mobile/package.json",
+    "apps/mobile/src/app/index.tsx",
+    "apps/mobile/src/components/ui.tsx",
+    "apps/mobile/src/screens/recognition.tsx"
+  ]
+}

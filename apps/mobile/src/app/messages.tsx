@@ -1,10 +1,4 @@
-import { useRealtime } from "@/hooks/use-realtime";
-import { useLocalSearchParams, router } from "expo-router";
-import { useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
-import { isVoice, VoicePlayer, VoiceRecorder } from "@/components/voice";
+import { HydrationSafeIonicon as Ionicons } from "@/components/hydration-safe-icon";
 import {
   Action,
   Card,
@@ -12,16 +6,27 @@ import {
   Field,
   Nav,
   Screen,
+  SearchBar,
   ui,
   useAction,
 } from "@/components/ui";
+import { isVoice, VoicePlayer, VoiceRecorder } from "@/components/voice";
 import { useAuth } from "@/context/auth";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { useRealtime } from "@/hooks/use-realtime";
 import { useResource } from "@/hooks/use-resource";
 import { api, operationKey } from "@/services/api";
 import type { Message, User } from "@/services/types";
+import { Image } from "expo-image";
+import { router, useLocalSearchParams } from "expo-router";
+import { useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+
 export default function Messages() {
   const { user } = useAuth();
   const { peer } = useLocalSearchParams<{ peer?: string }>();
+  const { width } = useWindowDimensions();
+  const compact = !useHydrated() || width < 900;
   const [search, setSearch] = useState("");
   const [text, setText] = useState("");
   const action = useAction();
@@ -59,67 +64,162 @@ export default function Messages() {
       message.senderId === user?.id ? message.receiverName : message.senderName,
     ),
   );
-  return (
-    <Screen title="Tin nhắn" protected>
-      <ErrorText
-        message={
-          people.error || inbox.error || conversation.error || action.error
-        }
-      />
-      <Field label="Tìm người dùng" value={search} onChangeText={setSearch} />
-      {people.data
-        ?.filter((person) => person.id !== user?.id)
-        .map((person) => (
-          <PersonRow key={person.id} person={person} userId={user!.id} />
-        ))}
-      {!peer && <Text style={ui.heading}>Cuộc trò chuyện</Text>}
-      {!peer &&
-        [...peers].map(([id, name]) => (
-          <Nav key={id} href={{ pathname: "/messages", params: { peer: id } }}>
-            💬 {name} →
-          </Nav>
-        ))}
-      {!peer && peers.size === 0 && (
+  const peerName = peer ? peers.get(Number(peer)) || "Cuộc trò chuyện" : "";
+
+  const directoryPane = (
+    <View style={[msgStyles.sidebarCol, compact && msgStyles.colFull]}>
+      <Card>
+        <Text style={msgStyles.kicker}>HỘP THƯ LỮ KHÁCH</Text>
         <Text style={ui.text}>
-          Tìm một người dùng và nhấn Nhắn tin để bắt đầu.
+          Tìm bạn đồng hành hoặc mở cuộc trò chuyện gần đây.
         </Text>
-      )}
-      {peer && (
-        <Card>
-          <View style={msgStyles.header}>
-            <View style={msgStyles.avatar}>
-              <Ionicons name="person" size={23} color="#2563eb" />
-            </View>
-            <View>
-              <Text style={ui.heading}>
-                {peers.get(Number(peer)) || "Cuộc trò chuyện"}
-              </Text>
-              <Text style={msgStyles.meta}>Tin nhắn riêng tư</Text>
-            </View>
-          </View>
-          {conversation.data?.map((message) => (
-            <View
-              key={message.id}
-              style={[
-                msgStyles.bubble,
-                {
-                  backgroundColor:
-                    message.senderId === user?.id ? "#e6efff" : "#f2f5f9",
-                  alignSelf:
-                    message.senderId === user?.id ? "flex-end" : "flex-start",
-                  minWidth: 200,
-                  maxWidth: "90%",
-                },
-              ]}
-            >
-              <Text style={ui.label}>{message.senderName}</Text>
-              {isVoice(message.content) ? (
-                <VoicePlayer content={message.content} />
-              ) : (
-                <Text style={ui.text}>{message.content}</Text>
-              )}
-            </View>
+        <SearchBar
+          loading={people.loading}
+          label="Tìm người dùng"
+          value={search}
+          onChangeText={setSearch}
+        />
+        {people.data
+          ?.filter((person) => person.id !== user?.id)
+          .map((person) => (
+            <PersonRow key={person.id} person={person} userId={user!.id} />
           ))}
+
+        {(!compact || !peer) && (
+          <View style={msgStyles.inboxSection}>
+            <Text style={msgStyles.sectionHeading}>Cuộc trò chuyện</Text>
+            {[...peers].map(([id, name]) => {
+              const active = Number(peer) === id;
+              return (
+                <View
+                  key={id}
+                  style={[
+                    msgStyles.inboxItem,
+                    active && msgStyles.inboxItemActive,
+                  ]}
+                >
+                  <Nav href={{ pathname: "/messages", params: { peer: id } }}>
+                    {name} →
+                  </Nav>
+                </View>
+              );
+            })}
+            {peers.size === 0 && (
+              <Text style={ui.text}>
+                Tìm một người dùng và nhấn Nhắn tin để bắt đầu.
+              </Text>
+            )}
+          </View>
+        )}
+      </Card>
+    </View>
+  );
+
+  const threadPane = peer ? (
+    <View style={[msgStyles.threadCol, compact && msgStyles.colFull]}>
+      <Card>
+        <View style={msgStyles.header}>
+          <View style={msgStyles.avatar}>
+            <Text style={msgStyles.avatarInitial}>
+              {peerName.trim().charAt(0).toUpperCase() || "T"}
+            </Text>
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={ui.heading}>{peerName}</Text>
+            <Text style={msgStyles.meta}>Tin nhắn riêng tư</Text>
+          </View>
+        </View>
+
+        <View style={msgStyles.messageStream}>
+          {conversation.data?.map((message) => {
+            const own = message.senderId === user?.id;
+            const avatar = own
+              ? user?.avatar
+              : people.data?.find((person) => person.id === message.senderId)
+                  ?.avatar;
+            const portrait = (
+              <View style={msgStyles.messageAvatar}>
+                {avatar ? (
+                  <Image
+                    source={avatar}
+                    accessibilityLabel={
+                      own
+                        ? "Ảnh đại diện của bạn"
+                        : `Ảnh đại diện ${message.senderName}`
+                    }
+                    style={{ width: 28, height: 28, borderRadius: 14 }}
+                  />
+                ) : (
+                  <Text style={msgStyles.avatarFallbackText}>
+                    {message.senderName?.trim().charAt(0).toUpperCase() || "?"}
+                  </Text>
+                )}
+              </View>
+            );
+            return (
+              <View
+                key={message.id}
+                testID={`message-${message.id}`}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "flex-end",
+                  justifyContent: own ? "flex-end" : "flex-start",
+                  gap: 8,
+                  width: "100%",
+                }}
+              >
+                {!own && portrait}
+                <View
+                  style={[
+                    msgStyles.bubble,
+                    own ? msgStyles.bubbleOwn : msgStyles.bubblePeer,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      ui.label,
+                      {
+                        color: own ? "#dbeafe" : "#075782",
+                        fontSize: 12,
+                      },
+                    ]}
+                  >
+                    {own ? "Bạn" : message.senderName}
+                  </Text>
+                  {isVoice(message.content) ? (
+                    <VoicePlayer content={message.content} />
+                  ) : (
+                    <Text
+                      style={[
+                        ui.text,
+                        {
+                          color: own ? "#ffffff" : "#103c5b",
+                          lineHeight: 23,
+                        },
+                      ]}
+                    >
+                      {message.content}
+                    </Text>
+                  )}
+                  <Text
+                    style={[
+                      msgStyles.timeMeta,
+                      { color: own ? "#e0f2fe" : "#52667a" },
+                    ]}
+                  >
+                    {new Date(message.createdAt).toLocaleTimeString("vi-VN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </Text>
+                </View>
+                {own && portrait}
+              </View>
+            );
+          })}
+        </View>
+
+        <View style={msgStyles.composerBox}>
           <Field
             label="Tin nhắn mới"
             multiline
@@ -150,57 +250,83 @@ export default function Messages() {
               inbox.reload();
             }}
           />
-          <Action
-            title="Gửi"
-            disabled={action.busy || !text.trim()}
-            onPress={() =>
-              action.run(async () => {
-                if (
-                  !attempt.current ||
-                  attempt.current.content !== text ||
-                  attempt.current.peer !== peer
-                )
-                  attempt.current = {
-                    content: text,
-                    peer,
-                    key: operationKey(),
-                  };
-                await api("/chat/send", {
-                  method: "POST",
-                  body: {
-                    receiverId: Number(peer),
-                    content: text,
-                    clientMessageId: attempt.current.key,
-                  },
-                });
-                setText("");
-                attempt.current = null;
-                conversation.reload();
-                inbox.reload();
-              })
-            }
-          />
-          <Action
-            secondary
-            title="Đánh dấu đã đọc"
-            disabled={action.busy}
-            onPress={() =>
-              action.run(async () => {
-                await api(
-                  `/chat/read?currentUserId=${user!.id}&otherUserId=${peer}`,
-                  { method: "PUT" },
-                );
-                inbox.reload();
-              })
-            }
-          />
-          <Action
-            secondary
-            title="Đóng cuộc trò chuyện"
-            onPress={() => router.replace("/messages")}
-          />
-        </Card>
-      )}
+          <View style={ui.row}>
+            <Action
+              title="Gửi"
+              disabled={action.busy || !text.trim()}
+              onPress={() =>
+                action.run(async () => {
+                  if (
+                    !attempt.current ||
+                    attempt.current.content !== text ||
+                    attempt.current.peer !== peer
+                  )
+                    attempt.current = {
+                      content: text,
+                      peer,
+                      key: operationKey(),
+                    };
+                  await api("/chat/send", {
+                    method: "POST",
+                    body: {
+                      receiverId: Number(peer),
+                      content: text,
+                      clientMessageId: attempt.current.key,
+                    },
+                  });
+                  setText("");
+                  attempt.current = null;
+                  conversation.reload();
+                  inbox.reload();
+                })
+              }
+            />
+            <Action
+              secondary
+              title="Đánh dấu đã đọc"
+              disabled={action.busy}
+              onPress={() =>
+                action.run(async () => {
+                  await api(
+                    `/chat/read?currentUserId=${user!.id}&otherUserId=${peer}`,
+                    { method: "PUT" },
+                  );
+                  inbox.reload();
+                })
+              }
+            />
+            <Action
+              secondary
+              title="Đóng cuộc trò chuyện"
+              onPress={() => router.replace("/messages")}
+            />
+          </View>
+        </View>
+      </Card>
+    </View>
+  ) : !compact ? (
+    <View style={msgStyles.threadCol}>
+      <Card>
+        <Text style={msgStyles.kicker}>TRÒ CHUYỆN RIÊNG TƯ</Text>
+        <Text style={ui.heading}>Chọn một người đồng hành</Text>
+        <Text style={ui.text}>
+          Chọn cuộc trò chuyện từ danh sách bên trái hoặc tìm kiếm người dùng mới để bắt đầu trao đổi lịch trình.
+        </Text>
+      </Card>
+    </View>
+  ) : null;
+
+  return (
+    <Screen title="Tin nhắn" protected>
+      <ErrorText
+        message={
+          people.error || inbox.error || conversation.error || action.error
+        }
+      />
+      <View style={[msgStyles.layout, compact && msgStyles.layoutCompact]}>
+        {directoryPane}
+        {threadPane}
+      </View>
     </Screen>
   );
 }
@@ -211,14 +337,18 @@ function PersonRow({ person, userId }: { person: User; userId: number }) {
   );
   const action = useAction();
   return (
-    <Card>
+    <View style={msgStyles.personCard}>
       <View style={msgStyles.personRow}>
         <View style={msgStyles.personInfo}>
           {person.avatar ? (
-            <Image source={{ uri: person.avatar }} style={msgStyles.avatar} />
+            <Image
+              source={{ uri: person.avatar }}
+              style={msgStyles.personAvatarImg}
+              contentFit="cover"
+            />
           ) : (
             <View style={msgStyles.avatar}>
-              <Ionicons name="person" size={22} color="#2563eb" />
+              <Ionicons name="person" size={20} color="#087fba" />
             </View>
           )}
           <Text style={ui.label}>{person.name}</Text>
@@ -238,6 +368,7 @@ function PersonRow({ person, userId }: { person: User; userId: number }) {
               follow.reload();
             })
           }
+          style={msgStyles.followBtn}
         >
           <Text style={msgStyles.follow}>
             {follow.data?.following ? "Đang theo dõi" : "+ Theo dõi"}
@@ -245,39 +376,169 @@ function PersonRow({ person, userId }: { person: User; userId: number }) {
         </Pressable>
       </View>
       <ErrorText message={action.error || follow.error} />
-    </Card>
+    </View>
   );
 }
+
 const msgStyles = StyleSheet.create({
+  layout: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 24,
+    width: "100%",
+  },
+  layoutCompact: {
+    flexDirection: "column",
+    gap: 18,
+  },
+  sidebarCol: {
+    width: 360,
+    flexShrink: 0,
+  },
+  threadCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  colFull: {
+    width: "100%",
+  },
+  kicker: {
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+    color: "#087fba",
+  },
+  inboxSection: {
+    gap: 6,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#dde7f0",
+  },
+  sectionHeading: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#103c5b",
+    marginBottom: 4,
+  },
+  inboxItem: {
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 2,
+    backgroundColor: "#f8fafc",
+  },
+  inboxItemActive: {
+    borderColor: "#087fba",
+    backgroundColor: "#f0f9ff",
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#e8eef7",
+    borderBottomColor: "#dde7f0",
     paddingBottom: 14,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#eaf2ff",
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#e6f4fb",
+    borderWidth: 1,
+    borderColor: "#cde6f5",
     alignItems: "center",
     justifyContent: "center",
   },
-  meta: { fontSize: 12, color: "#94a3b8" },
-  bubble: { borderRadius: 18, padding: 12, gap: 5 },
+  avatarInitial: {
+    color: "#075782",
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  meta: { fontSize: 12, color: "#52667a" },
+  messageStream: {
+    gap: 12,
+    paddingVertical: 6,
+  },
+  bubble: {
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    gap: 4,
+    minWidth: 0,
+    maxWidth: "82%",
+  },
+  bubbleOwn: {
+    backgroundColor: "#087fba",
+    borderBottomRightRadius: 4,
+  },
+  bubblePeer: {
+    backgroundColor: "#f3f8fc",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    borderBottomLeftRadius: 4,
+  },
+  timeMeta: {
+    alignSelf: "flex-end",
+    fontSize: 11,
+    fontVariant: ["tabular-nums"],
+  },
+  messageAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#e6f4fb",
+    borderWidth: 1,
+    borderColor: "#cde6f5",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    flexShrink: 0,
+  },
+  avatarFallbackText: {
+    color: "#075782",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  composerBox: {
+    gap: 12,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: "#dde7f0",
+  },
+  personCard: {
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    borderRadius: 12,
+    padding: 12,
+    backgroundColor: "#f8fafc",
+    gap: 8,
+  },
   personRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
   },
   personInfo: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     flexGrow: 1,
+    minWidth: 0,
   },
-  follow: { color: "#2563eb", fontWeight: "700" },
+  personAvatarImg: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+  },
+  followBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "#e6f4fb",
+  },
+  follow: { color: "#075782", fontWeight: "700", fontSize: 12 },
 });

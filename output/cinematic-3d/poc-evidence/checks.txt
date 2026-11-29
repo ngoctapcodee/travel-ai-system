@@ -1,0 +1,52 @@
+npm notice run check
+npm notice run npm --prefix apps/mobile run lint && npm --prefix apps/mobile run typecheck && npm --prefix apps/mobile test
+npm notice run travelai@1.0.0 lint
+npm notice run expo lint
+env: load .env.local
+env: export EXPO_PUBLIC_API_URL
+npm notice run travelai@1.0.0 npx
+npm notice run 'eslint' /home/ngoc49/WorkSpace/travel-ai-system-public/apps/mobile/src --fix=false --cache=true --cache-location=/home/ngoc49/WorkSpace/travel-ai-system-public/apps/mobile/.expo/cache/eslint/
+npm notice run travelai@1.0.0 typecheck
+npm notice run tsc --noEmit
+npm notice run travelai@1.0.0 test
+npm notice run node --experimental-strip-types --test --experimental-test-isolation=none tests/*.test.mjs
+✔ unknown payment result retries with its original operation key (0.912917ms)
+✔ changed review confirmation gets a different key (0.128896ms)
+✔ different selected synthetic card is a different operation (0.086433ms)
+✔ definitive payment failure permits a new attempt with corrected test credential (0.078581ms)
+✔ explicit backend is used on an Expo tunnel without deriving port 8080 from the tunnel host (0.171706ms)
+✔ native LAN host retains its hostname and uses the backend port (0.170796ms)
+✔ an Expo tunnel without a configured backend fails immediately with an actionable configuration error (0.288855ms)
+✔ local web continues to use the browser host (0.074292ms)
+✔ remote HTTPS web cannot accidentally send credentials to a guessed port (0.099413ms)
+✔ a public hostname beginning with a private-looking number is not a LAN address (0.146752ms)
+✔ leap February has 29 valid days and Monday-first offset (0.262086ms)
+✔ year boundaries preserve date-only booking values (0.062393ms)
+✔ a stay must contain real dates with checkout strictly after checkin (0.294495ms)
+✔ tour destination images match location without confusing nearby hotels or guessing from province (0.181932ms)
+✔ drag only changes destination for deliberate horizontal movement (0.071708ms)
+✔ vertical and small diagonal gestures never claim the horizontal destination deck (0.07768ms)
+✔ explicit destination controls handle empty, single-item and wraparound catalogues (0.037892ms)
+✔ a reaction jumps upward, returns to rest and its floating heart disappears (0.148856ms)
+✔ reduced motion keeps the button still and hides decorative hearts throughout (0.06168ms)
+✔ every installed morph pair produces a finite SVG at endpoints and during transition (12.369027ms)
+✔ searches actual backend places by name and province without accents (0.66596ms)
+✔ official province names and former provinces map only from explicit address parts (0.334624ms)
+✔ backend response is returned without substituting local data (16.520445ms)
+✔ expired session invokes the expiration handler (0.443902ms)
+✔ conflict preserves the authoritative server reason (0.300954ms)
+✔ network failure is never reported as a successful booking (0.160477ms)
+(node:267) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/ngoc49/WorkSpace/travel-ai-system-public/apps/mobile/src/services/attempt.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/ngoc49/WorkSpace/travel-ai-system-public/apps/mobile/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ server timeout completes with an unknown-result retry message (10.860259ms)
+✔ login timeout never displays payment retry instructions (10.509663ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.40539

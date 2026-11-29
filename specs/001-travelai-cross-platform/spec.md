@@ -1401,3 +1401,39 @@ The build results establish compilation/package output for the checked clients. 
 **Quality gate outcome**
 
 Specification decisions and measurable acceptance definitions are complete. Delivery verification and overall mixed-checklist completion remain open. The authorized activity concludes with the updated specification and checklist.
+
+## Workshop refinement ngày 2026-11-21
+
+Theo phản hồi người dùng: bổ sung calendar chọn ngày khách sạn, ảnh lỗi/thiếu không chặn
+booking có offer hợp lệ, đồng bộ avatar thanh đầu trang và cải thiện bố cục thông báo/tin nhắn/
+chia sẻ. “Giao diện 3D” được làm rõ là hiệu ứng chiều sâu/chuyển cảnh, không phải mô hình cơ sở
+hoặc ảnh panorama 360. Giữ nhãn panorama chỉ với nguồn ảnh thật phù hợp; tôn trọng reduced motion.
+
+FR-020/021: tài khoản SIMULATED được cấp mới có mã kiểm tra đúng 3 chữ số; linked chỉ khi bank,
+identifier, owner và verifier khớp. Giữ đường tương thích mã TEST cũ, không reset credential cũ.
+Mã mới không lưu thô; identifier nhạy cảm mã hóa với lookup có khóa. Không thay số dư/booking
+khi đổi biểu diễn lưu trữ. Migration dữ liệu hiện có là bước riêng cần backup, review và phê duyệt.
+Không tự chuyển đổi khi startup. Camera/cultural inference trên native vẫn cần bằng chứng
+thiết bị theo gate đã chấp nhận, chưa được đánh dấu đạt bởi thay đổi UI/ngân hàng này.
+
+### 2026-11-21 — Tương tác chiều sâu và xanh nước (yêu cầu trực tiếp người dùng)
+
+FR-017 amendment: Traveler UI dùng xanh nước, có chiều sâu khi cuộn, hover/click,
+kéo ảnh đổi điểm đến và chuyển route; đây là chuyển động giao diện, không phải mô hình
+hay ảnh panorama. Gỡ các widget AreaExplorer/ImmersiveTour và bộ lọc 360 khỏi traveler.
+Giữ dữ liệu scene/API cũ để tương thích và phục hồi; không migration database.
+Acceptance: kéo ngang đủ ngưỡng đổi ảnh, kéo dọc vẫn cuộn, chạm ảnh không tự điều hướng;
+có nút trước/sau dùng bàn phím và link chi tiết riêng; reduced-motion tắt tilt/parallax/entry;
+màn hình hẹp không tràn ngang. Booking/auth/bank giữ nguyên nghiệp vụ.
+
+### 2026-11-21 — FR-017 mobile motion follow-up
+Người dùng thấy chuyển động bản đầu chưa đủ trên điện thoại; yêu cầu Morphicons và cảm nhận
+chiều sâu cả viewport khi vuốt/cuộn. Acceptance: icon thực sự morph khi tương tác/trạng thái;
+scroll/touch tạo nghiêng viewport có giới hạn và tự về vị trí trung tính khi dừng; nền có
+parallax nhiều lớp. Vuốt dọc/cuộn, link và nhập form vẫn hoạt động; reduced-motion tắt hiệu ứng.
+Không tạo viewer 3D/360, không di chuyển thanh điều hướng cố định; không thay database/API.
+
+
+### 2026-11-22 — FR-010/FR-017 phản hồi thả tim
+
+Yêu cầu trực tiếp: nút trái tim bật lên như Facebook khi thả tim. Acceptance: khi nhấn Thích trên bài chưa thích, icon bật lên/phóng nhẹ rồi về vị trí cũ; một tim trang trí bay lên và biến mất. Bỏ thích không tạo tim mới. Reduced-motion giữ icon tĩnh, không tim bay. Count/trạng thái vẫn từ backend, lỗi request giữ thông báo hiện có; không tăng like giả hoặc thêm API request. Đây là refinement UI nhỏ được user yêu cầu trực tiếp, không approval cho feature002 hoặc đóng các delivery gate cũ.

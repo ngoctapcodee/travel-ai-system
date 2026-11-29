@@ -1,0 +1,94 @@
+{
+  "scope": "read-only sample for phase3 proposal, not complete proof of safe relocation",
+  "sourceFiles": 91,
+  "imports": {
+    "apps/mobile/src/components/landmark-poc/runtime.ts": [
+      "three",
+      "three/addons/controls/OrbitControls.js"
+    ],
+    "apps/mobile/src/app/messages.tsx": [
+      "@/hooks/use-realtime",
+      "expo-router",
+      "react",
+      "react-native",
+      "@expo/vector-icons",
+      "expo-image",
+      "@/components/voice",
+      "@/components/ui",
+      "@/context/auth",
+      "@/hooks/use-resource",
+      "@/services/api",
+      "@/services/types"
+    ],
+    "apps/mobile/src/app/notifications.tsx": [
+      "react",
+      "@/components/pin-ui",
+      "@expo/vector-icons",
+      "@/hooks/use-realtime",
+      "react-native",
+      "@/components/ui",
+      "@/context/auth",
+      "@/hooks/use-resource",
+      "@/services/api",
+      "@/services/types"
+    ],
+    "apps/mobile/src/app/booking/payment.tsx": [
+      "@/components/payment-result",
+      "@/services/attempt",
+      "expo-router",
+      "react",
+      "react-native",
+      "@/components/ui",
+      "@/context/auth",
+      "@/hooks/use-resource",
+      "@/services/api",
+      "@/services/types"
+    ],
+    "apps/mobile/src/app/bookings/[id]/index.tsx": [
+      "@/components/ratings",
+      "expo-router",
+      "react",
+      "react-native",
+      "@/components/ui",
+      "@/context/auth",
+      "@/hooks/use-resource",
+      "@/services/api",
+      "@/services/types"
+    ],
+    "apps/mobile/src/app/bookings/[id]/reschedule.tsx": [
+      "expo-router",
+      "react-native",
+      "@/components/booking-form",
+      "@/components/ui",
+      "@/context/auth",
+      "@/hooks/use-resource",
+      "@/services/types"
+    ],
+    "apps/mobile/src/components/bank-panel.tsx": [
+      "react",
+      "react-native",
+      "@/components/ui",
+      "@/services/api",
+      "@/hooks/use-resource",
+      "@/services/types"
+    ],
+    "apps/mobile/src/components/booking-form.tsx": [
+      "@/components/date-field",
+      "@/services/calendar",
+      "@/hooks/use-realtime",
+      "@/services/attempt",
+      "expo-router",
+      "react",
+      "react-native",
+      "@/components/ui",
+      "@/services/api",
+      "@/hooks/use-resource",
+      "@/services/types"
+    ],
+    "apps/mobile/src/components/landmark-poc.tsx": [],
+    "apps/mobile/src/components/landmark-poc.web.tsx": [
+      "react",
+      "./landmark-poc/runtime"
+    ]
+  }
+}

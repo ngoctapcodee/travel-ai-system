@@ -6,6 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import jakarta.persistence.EntityManager;
+import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/hotels")
@@ -13,15 +15,17 @@ import java.util.Map;
 public class HotelController {
 
     private final HotelRepository hotelRepository;
+    private final EntityManager entityManager;
 
-    public HotelController(HotelRepository hotelRepository) {
+    public HotelController(HotelRepository hotelRepository, EntityManager entityManager) {
         this.hotelRepository = hotelRepository;
+        this.entityManager = entityManager;
     }
 
     @GetMapping
     public ResponseEntity<?> getAllHotels() {
         return ResponseEntity.ok(
-                hotelRepository.findAllByOrderByIdDesc()
+                hotelRepository.findAllByOrderByIdDesc().stream().filter(item -> "active".equalsIgnoreCase(item.getStatus())).toList()
         );
     }
 
@@ -33,6 +37,7 @@ public class HotelController {
             );
         }
 
+        com.travelai.backend.catalog.SceneValidation.validate(request.getScenes());
         Hotel hotel = Hotel.builder()
                 .name(request.getName())
                 .location(request.getLocation())
@@ -41,17 +46,22 @@ public class HotelController {
                 .rooms(request.getRooms() == null ? 1 : request.getRooms())
                 .price(request.getPrice() == null ? 0.0 : request.getPrice())
                 .status(request.getStatus() == null ? "active" : request.getStatus())
+                .scenes(request.getScenes() == null ? new java.util.ArrayList<>() : request.getScenes())
                 .image(request.getImage())
                 .build();
 
         return ResponseEntity.ok(hotelRepository.save(hotel));
     }
 
+    @Transactional
     @PutMapping("/{id}")
     public ResponseEntity<?> updateHotel(
             @PathVariable Long id,
             @RequestBody Hotel request
     ) {
+        entityManager.createNativeQuery("insert into booking_barrier(id) values (1) on conflict do nothing").executeUpdate();
+        entityManager.createNativeQuery("select id from booking_barrier where id=1 for update").getSingleResult();
+        entityManager.clear();
         Hotel hotel = hotelRepository.findById(id).orElse(null);
 
         if (hotel == null) {
@@ -60,6 +70,8 @@ public class HotelController {
             );
         }
 
+        com.travelai.backend.catalog.SceneValidation.validate(request.getScenes());
+        if (request.getScenes() != null) hotel.setScenes(request.getScenes());
         hotel.setName(request.getName());
         hotel.setLocation(request.getLocation());
         if (request.getProvince() != null) hotel.setProvince(request.getProvince());
@@ -93,7 +105,7 @@ public class HotelController {
 public ResponseEntity<?> getHotelById(@PathVariable Long id) {
     Hotel hotel = hotelRepository.findById(id).orElse(null);
 
-    if (hotel == null) {
+    if (hotel == null || !"active".equalsIgnoreCase(hotel.getStatus())) {
         return ResponseEntity.badRequest().body(
                 Map.of("message", "Hotel not found")
         );

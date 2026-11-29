@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { HydrationSafeIonicon as Ionicons } from "@/components/hydration-safe-icon";
 import { Link, type Href } from "expo-router";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -7,16 +7,19 @@ export function Footer() {
   return (
     <View style={styles.footer}>
       <View style={styles.columns}>
-        <View style={styles.column}>
+        <View style={styles.leadColumn}>
+          <Text style={styles.eyebrow}>NỀN TẢNG DU LỊCH BIÊN TẬP · VIỆT NAM</Text>
           <Text style={styles.brand}>
             Travel<Text style={styles.accent}>AI</Text>
           </Text>
-          <Text style={styles.body}>
-            Khám phá những hành trình mới cùng TravelAI.
+          <Text style={styles.leadBody}>
+            Khám phá những hành trình mới cùng TravelAI — nơi văn hóa bản địa,
+            di sản thiên nhiên và công nghệ gợi ý thông minh gặp nhau trên từng
+            cung đường Việt Nam.
           </Text>
         </View>
         <View style={styles.column}>
-          <Text style={styles.heading}>Khám phá</Text>
+          <Text style={styles.heading}>KHÁM PHÁ</Text>
           <Link style={styles.link} href="/booking/tours">
             Tour du lịch
           </Link>
@@ -31,7 +34,7 @@ export function Footer() {
           </Link>
         </View>
         <View style={styles.column}>
-          <Text style={styles.heading}>Liên hệ</Text>
+          <Text style={styles.heading}>LIÊN HỆ</Text>
           <Text style={styles.body}>
             Đường Tăng Bạt Hổ, xã Đức Cơ, tỉnh Gia Lai
           </Text>
@@ -55,36 +58,96 @@ export function Footer() {
             }
             style={styles.social}
           >
-            <Ionicons name="logo-facebook" size={20} color="#fff" />
+            <Ionicons name="logo-facebook" size={18} color="#7dd3fc" />
             <Text style={styles.link}>Facebook</Text>
           </Pressable>
         </View>
       </View>
-      <Text style={styles.bottom}>TravelAI · Khám phá theo cách của bạn</Text>
+      <View style={styles.bottomRow}>
+        <Text style={styles.bottom}>
+          TravelAI · Khám phá theo cách của bạn
+        </Text>
+        <Text style={styles.bottomMuted}>
+          Ấn phẩm du lịch số Việt Nam · Múi giờ Asia/Ho_Chi_Minh
+        </Text>
+      </View>
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   footer: {
-    marginTop: 84,
-    backgroundColor: "#101e37",
-    padding: 32,
-    borderRadius: 26,
+    marginTop: 88,
+    backgroundColor: "#081a2b",
+    paddingHorizontal: 32,
+    paddingVertical: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#14304a",
   },
-  columns: { flexDirection: "row", flexWrap: "wrap", gap: 32 },
-  column: { flexGrow: 1, flexBasis: 220, gap: 12 },
-  brand: { color: "#fff", fontSize: 26, fontWeight: "900" },
-  accent: { color: "#8fb8ff" },
-  heading: { color: "#fff", fontSize: 16, fontWeight: "800" },
-  body: { color: "#c6d2e3", fontSize: 14, lineHeight: 22 },
-  link: { color: "#d3e1f5", fontSize: 14, lineHeight: 21 },
-  social: { flexDirection: "row", alignItems: "center", gap: 8 },
-  bottom: {
-    color: "#97a9c3",
-    fontSize: 12,
-    marginTop: 35,
-    paddingTop: 20,
+  columns: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 40,
+  },
+  leadColumn: {
+    flexGrow: 1.6,
+    flexBasis: 260,
+    minWidth: 0,
+    gap: 12,
+  },
+  column: {
+    flexGrow: 1,
+    flexBasis: 190,
+    minWidth: 0,
+    gap: 12,
+  },
+  eyebrow: {
+    color: "#7dd3fc",
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1.6,
+  },
+  brand: {
+    color: "#ffffff",
+    fontSize: 28,
+    fontWeight: "800",
+    letterSpacing: -0.7,
+  },
+  accent: { color: "#38bdf8" },
+  leadBody: {
+    color: "#b8cde0",
+    fontSize: 14,
+    lineHeight: 24,
+    maxWidth: 420,
+  },
+  heading: {
+    color: "#e2f3fc",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1.4,
+    marginBottom: 2,
+  },
+  body: { color: "#b8cde0", fontSize: 14, lineHeight: 23 },
+  link: { color: "#e2eef8", fontSize: 14, lineHeight: 22 },
+  social: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
+  bottomRow: {
+    marginTop: 40,
+    paddingTop: 22,
     borderTopWidth: 1,
-    borderTopColor: "#2a3a54",
+    borderTopColor: "#16334d",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  bottom: {
+    color: "#94b3cd",
+    fontSize: 12,
+    letterSpacing: 0.4,
+  },
+  bottomMuted: {
+    color: "#6b8ba8",
+    fontSize: 12,
   },
 });

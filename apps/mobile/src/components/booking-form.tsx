@@ -1,8 +1,10 @@
+import { DateField } from "@/components/date-field";
+import { validStay } from "@/services/calendar";
 import { useRealtime } from "@/hooks/use-realtime";
 import { operationAttempt } from "@/services/attempt";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { Switch, Text, View } from "react-native";
+import { StyleSheet, Switch, Text, View } from "react-native";
 import {
   Action,
   Card,
@@ -25,6 +27,7 @@ export function BookingForm({
   current?: Booking;
 }) {
   const old = current?.itinerary.selection;
+  const [now] = useState(() => Date.now());
   const [departure, setDeparture] = useState(old?.departure || "");
   const [checkIn, setCheckIn] = useState(old?.checkIn || "");
   const [checkOut, setCheckOut] = useState(old?.checkOut || "");
@@ -82,19 +85,120 @@ export function BookingForm({
       params: { review: result.id },
     });
   }
+
+  const guestCount =
+    Number.isInteger(Number(guests)) && Number(guests) > 0
+      ? Number(guests)
+      : 0;
+  const stayNights =
+    offer.kind === "HOTEL" && validStay(checkIn, checkOut)
+      ? Math.max(
+          1,
+          Math.round(
+            (new Date(checkOut).getTime() - new Date(checkIn).getTime()) /
+              86_400_000,
+          ),
+        )
+      : 0;
+  const selectedRoomNumbers = Object.keys(roomGuests)
+    .map(
+      (roomId) =>
+        offer.rooms?.find((room) => room.id === roomId)?.number || roomId,
+    )
+    .filter(Boolean);
+  const estimatedSubtotal =
+    offer.kind === "TOUR"
+      ? selectedDeparture
+        ? selectedDeparture.price * guestCount
+        : 0
+      : stayNights > 0
+        ? Object.keys(roomGuests).reduce(
+            (sum, roomId) =>
+              sum +
+              (offer.rooms?.find((room) => room.id === roomId)?.price || 0) *
+                stayNights,
+            0,
+          )
+        : 0;
+
   return (
     <Card>
-      <Text style={ui.heading}>
-        {current ? "Chọn lịch và chỗ mới" : "Chọn lịch và chỗ"}
-      </Text>
-      {current && (
-        <Text style={ui.text}>
-          Lịch hiện tại {serviceTime(current.itinerary.start)}. Số người được
-          giữ nguyên {old?.guests}. Phí đổi lịch bằng 20% số tiền đặt ban đầu.
-          Chênh lệch dương chỉ áp dụng ngày lễ Việt Nam. Chênh lệch âm không
-          được hoàn.
+      <View style={s.header}>
+        <Text style={ui.eyebrow}>
+          {current ? "ĐỔI LỊCH ĐẶT CHỖ" : "VÉ HÀNH TRÌNH · ĐẶT DỊCH VỤ"}
         </Text>
+        <Text style={ui.heading}>
+          {current ? "Chọn lịch và chỗ mới" : "Chọn lịch và chỗ"}
+        </Text>
+      </View>
+
+      {current && (
+        <View style={s.noticeBox}>
+          <Text style={ui.text}>
+            Lịch hiện tại {serviceTime(current.itinerary.start)}. Số người được
+            giữ nguyên {old?.guests}. Phí đổi lịch bằng 20% số tiền đặt ban
+            đầu. Chênh lệch dương chỉ áp dụng ngày lễ Việt Nam. Chênh lệch âm
+            không được hoàn.
+          </Text>
+        </View>
       )}
+
+      <View style={s.summaryStrip}>
+        <Text style={s.summaryEyebrow}>TÓM TẮT ĐẶT CHỖ</Text>
+        <Text style={s.summaryTitle}>{offer.name}</Text>
+        <View style={s.summaryRows}>
+          <View style={s.summaryRow}>
+            <Text style={s.summaryKey}>Số khách</Text>
+            <Text style={s.summaryVal}>
+              {guestCount > 0 ? `${guestCount} khách` : "Chưa hợp lệ"}
+            </Text>
+          </View>
+          {offer.kind === "TOUR" ? (
+            <>
+              <View style={s.summaryRow}>
+                <Text style={s.summaryKey}>Khởi hành</Text>
+                <Text style={s.summaryVal}>
+                  {selectedDeparture
+                    ? serviceTime(selectedDeparture.start)
+                    : "Chưa chọn lịch"}
+                </Text>
+              </View>
+              <View style={s.summaryRow}>
+                <Text style={s.summaryKey}>Ghế đã chọn</Text>
+                <Text style={s.summaryVal}>
+                  {seats.length ? seats.join(", ") : "Chưa chọn"}
+                </Text>
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={s.summaryRow}>
+                <Text style={s.summaryKey}>Lưu trú</Text>
+                <Text style={s.summaryVal}>
+                  {stayNights > 0
+                    ? `${checkIn} → ${checkOut} (${stayNights} đêm)`
+                    : "Chưa chọn ngày"}
+                </Text>
+              </View>
+              <View style={s.summaryRow}>
+                <Text style={s.summaryKey}>Phòng đã chọn</Text>
+                <Text style={s.summaryVal}>
+                  {selectedRoomNumbers.length
+                    ? `Phòng ${selectedRoomNumbers.join(", ")}`
+                    : "Chưa chọn phòng"}
+                </Text>
+              </View>
+            </>
+          )}
+          <View style={[s.summaryRow, s.summaryTotalRow]}>
+            <Text style={s.summaryTotalKey}>Tạm tính tham khảo</Text>
+            <Text style={s.summaryTotalVal}>
+              {estimatedSubtotal > 0 ? money(estimatedSubtotal) : "—"}
+            </Text>
+          </View>
+        </View>
+      </View>
+
       <Field
         label="Số khách"
         value={guests}
@@ -102,85 +206,134 @@ export function BookingForm({
         keyboardType="number-pad"
         editable={!current}
       />
+
       {offer.kind === "TOUR" ? (
-        <>
-          {offer.departures?.map((item) => (
-            <Action
-              key={item.start}
-              secondary={departure !== item.start}
-              title={`${departure === item.start ? "✓ " : ""}${serviceTime(item.start)} · ${money(item.price)}/khách`}
-              onPress={() => {
-                setDeparture(item.start);
-                setSeats([]);
-              }}
-            />
-          ))}
+        <View style={s.stepBlock}>
+          <Text style={ui.label}>Lịch khởi hành có thể chọn</Text>
+          <Text style={ui.muted}>
+            Chọn một ngày để xem giá và tình trạng giữ chỗ. Giá dưới đây là
+            SIMULATED VND.
+          </Text>
+          <View style={s.listGap}>
+            {offer.departures
+              ?.filter((item) => new Date(item.start).getTime() > now)
+              .map((item) => (
+                <Action
+                  key={item.start}
+                  secondary={departure !== item.start}
+                  title={`${departure === item.start ? "✓ " : ""}${serviceTime(item.start)} · ${money(item.price)}/khách`}
+                  onPress={() => {
+                    setDeparture(item.start);
+                    setSeats([]);
+                  }}
+                />
+              ))}
+          </View>
           {!!selectedDeparture?.seats?.length && (
-            <View style={ui.row}>
-              {selectedDeparture.seats.map((seat) => {
-                const resource = `${offer.id}|T|${departure}|${seat}`;
-                const retained =
-                  current?.itinerary.start === departure &&
-                  old?.seats?.includes(seat);
-                const occupied =
-                  (availability.data?.[resource] || 0) > 0 && !retained;
-                return (
-                  <Action
-                    key={seat}
-                    disabled={occupied}
-                    secondary={!seats.includes(seat)}
-                    title={`Ghế ${seat}${occupied ? " · đã giữ" : ""}`}
-                    onPress={() =>
-                      setSeats((value) =>
-                        value.includes(seat)
-                          ? value.filter((item) => item !== seat)
-                          : [...value, seat],
-                      )
-                    }
-                  />
-                );
-              })}
+            <View style={{ gap: 8 }}>
+              <Text style={ui.label}>Sơ đồ ghế</Text>
+              <View style={ui.row}>
+                {selectedDeparture.seats.map((seat) => {
+                  const resource = `${offer.id}|T|${departure}|${seat}`;
+                  const retained =
+                    current?.itinerary.start === departure &&
+                    old?.seats?.includes(seat);
+                  const occupied =
+                    (availability.data?.[resource] || 0) > 0 && !retained;
+                  return (
+                    <Action
+                      key={seat}
+                      disabled={occupied}
+                      secondary={!seats.includes(seat)}
+                      title={`Ghế ${seat}${occupied ? " · đã giữ" : ""}`}
+                      onPress={() =>
+                        setSeats((value) =>
+                          value.includes(seat)
+                            ? value.filter((item) => item !== seat)
+                            : [...value, seat],
+                        )
+                      }
+                    />
+                  );
+                })}
+              </View>
             </View>
           )}
           {selectedDeparture && !selectedDeparture.seats?.length && (
-            <Text style={ui.text}>
+            <Text style={ui.muted}>
               Sức chứa {selectedDeparture.capacity}. Chỗ đã giữ{" "}
               {availability.data?.[`${offer.id}|T|${departure}`] || 0}. Server
               kiểm tra lại trước thanh toán.
             </Text>
           )}
-        </>
+        </View>
       ) : (
-        <>
-          <Field
-            label="Ngày nhận phòng (YYYY-MM-DD)"
+        <View style={s.stepBlock}>
+          <DateField
+            label="Ngày nhận phòng"
             value={checkIn}
-            onChangeText={setCheckIn}
-            placeholder="YYYY-MM-DD"
+            min={new Date().toLocaleDateString("sv-SE", {
+              timeZone: "Asia/Ho_Chi_Minh",
+            })}
+            onChange={(value) => {
+              setCheckIn(value);
+              if (checkOut && checkOut <= value) setCheckOut("");
+              setRoomGuests({});
+              setPairs({});
+            }}
           />
-          <Field
-            label="Ngày trả phòng (YYYY-MM-DD)"
+          <DateField
+            label="Ngày trả phòng"
             value={checkOut}
-            onChangeText={setCheckOut}
-            placeholder="YYYY-MM-DD"
+            min={
+              checkIn ||
+              new Date().toLocaleDateString("sv-SE", {
+                timeZone: "Asia/Ho_Chi_Minh",
+              })
+            }
+            onChange={(value) => {
+              setCheckOut(value);
+              setRoomGuests({});
+              setPairs({});
+            }}
           />
-          <Text style={ui.text}>
+          {!!checkIn && !!checkOut && !validStay(checkIn, checkOut) && (
+            <Text style={ui.error}>
+              Ngày trả phòng phải sau ngày nhận phòng ít nhất một đêm.
+            </Text>
+          )}
+          <Text style={ui.muted}>
             Nhận phòng {offer.checkInTime}, trả phòng {offer.checkOutTime}, múi
             giờ Asia/Ho_Chi_Minh. Server kiểm tra từng đêm phòng trước khi tạo
             lượt xem lại.
           </Text>
           {offer.rooms?.map((room) => (
-            <Card key={room.id}>
+            <View key={room.id} style={s.roomCard}>
               <View style={ui.row}>
                 <Switch
                   value={room.id in roomGuests}
-                  disabled={roomOccupied(room.id)}
+                  disabled={
+                    !validStay(checkIn, checkOut) || roomOccupied(room.id)
+                  }
                   accessibilityLabel={`Chọn phòng ${room.number}`}
                   onValueChange={(selected) => {
                     setRoomGuests((value) => {
                       const next = { ...value };
-                      if (selected) next[room.id] = 0;
-                      else delete next[room.id];
+                      if (selected) {
+                        next[room.id] = Math.min(
+                          room.maxGuests,
+                          Math.max(
+                            1,
+                            Number(guests) -
+                              Object.values(value).reduce(
+                                (sum, count) => sum + count,
+                                0,
+                              ),
+                          ),
+                        );
+                      } else {
+                        delete next[room.id];
+                      }
                       return next;
                     });
                     setPairs((value) => {
@@ -190,7 +343,7 @@ export function BookingForm({
                     });
                   }}
                 />
-                <Text style={ui.text}>
+                <Text style={[ui.text, { flex: 1 }]}>
                   Phòng {room.number} · tối đa {room.maxGuests} khách ·{" "}
                   {money(room.price)}/đêm ·{" "}
                   {roomOccupied(room.id)
@@ -199,7 +352,7 @@ export function BookingForm({
                 </Text>
               </View>
               {room.id in roomGuests && (
-                <>
+                <View style={s.roomExtra}>
                   <Field
                     label={`Khách phòng ${room.number}`}
                     keyboardType="number-pad"
@@ -212,8 +365,8 @@ export function BookingForm({
                     }
                   />
                   {current && (
-                    <>
-                      <Text style={ui.text}>
+                    <View style={{ gap: 8 }}>
+                      <Text style={ui.muted}>
                         Ghép với phòng cũ để so giá từng đêm. Hiện chọn{" "}
                         {pairs[room.id] || "phòng bổ sung"}.
                       </Text>
@@ -241,22 +394,111 @@ export function BookingForm({
                           }
                         />
                       ))}
-                    </>
+                    </View>
                   )}
-                </>
+                </View>
               )}
-            </Card>
+            </View>
           ))}
-        </>
+        </View>
       )}
+
       <ErrorText message={availability.error || action.error} />
       <Action
         title="Kiểm tra chỗ và xem lại thanh toán"
         disabled={
-          action.busy || !Number.isInteger(Number(guests)) || Number(guests) < 1
+          action.busy ||
+          availability.loading ||
+          !Number.isInteger(Number(guests)) ||
+          Number(guests) < 1 ||
+          (offer.kind === "TOUR"
+            ? !selectedDeparture
+            : !validStay(checkIn, checkOut) ||
+              Object.keys(roomGuests).length === 0 ||
+              Object.entries(roomGuests).some(
+                ([id, value]) =>
+                  !Number.isInteger(value) ||
+                  value < 1 ||
+                  value >
+                    (offer.rooms?.find((room) => room.id === id)?.maxGuests ||
+                      0),
+              ) ||
+              Object.values(roomGuests).reduce(
+                (sum, count) => sum + count,
+                0,
+              ) !== Number(guests))
         }
         onPress={() => action.run(review)}
       />
     </Card>
   );
 }
+
+const s = StyleSheet.create({
+  header: { gap: 4 },
+  noticeBox: {
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: "#f7fafc",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+  },
+  summaryStrip: {
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: "#f7fafc",
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    gap: 8,
+  },
+  summaryEyebrow: {
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1.4,
+    color: "#087fba",
+  },
+  summaryTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#103c5b",
+  },
+  summaryRows: { gap: 6 },
+  summaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
+  },
+  summaryKey: { fontSize: 13, color: "#52667a" },
+  summaryVal: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#103c5b",
+    textAlign: "right",
+    flexShrink: 1,
+  },
+  summaryTotalRow: {
+    marginTop: 4,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: "#dde7f0",
+  },
+  summaryTotalKey: { fontSize: 13, fontWeight: "700", color: "#103c5b" },
+  summaryTotalVal: { fontSize: 14, fontWeight: "800", color: "#075782" },
+  stepBlock: { gap: 12 },
+  listGap: { gap: 8 },
+  roomCard: {
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#dde7f0",
+    backgroundColor: "#ffffff",
+    gap: 12,
+  },
+  roomExtra: {
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: "#edf3f8",
+    gap: 10,
+  },
+});

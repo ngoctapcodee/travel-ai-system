@@ -1,0 +1,33 @@
+{
+  "environment": "Headless Chromium Linux,1280x800,synthetic12places,3x3s scripted scroll; rAF proxy only,not physical display FPS;GPU/UI/native counters unavailable",
+  "browser": "159.0.8154.6",
+  "trials": [
+    {
+      "rafEstimatedFps": 60.001325996154684,
+      "frameIntervalP95Ms": 16.700000000000728,
+      "rafIntervalsOver33ms": 0,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "heapBytes": 17100000,
+      "taskDurationSeconds": 0.167884
+    },
+    {
+      "rafEstimatedFps": 60.00400026668444,
+      "frameIntervalP95Ms": 16.700000000000728,
+      "rafIntervalsOver33ms": 0,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "heapBytes": 17100000,
+      "taskDurationSeconds": 0.18684099999999998
+    },
+    {
+      "rafEstimatedFps": 60.00400026668446,
+      "frameIntervalP95Ms": 16.700000000000728,
+      "rafIntervalsOver33ms": 0,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "heapBytes": 17100000,
+      "taskDurationSeconds": 0.174329
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "apps/mobile/e2e/fixtures/ux.ts": {
+    "before": "ff104f9260cf73135f7cff87e82080cf7991166215993e76c53f7034866cf7f2",
+    "after": "61aa7d0f08544f82224d82fa8ec285fcfccdc6a8bf5f514f45c215d56b2f20e0"
+  },
+  "apps/mobile/src/components/pin-ui/index.tsx": {
+    "before": "3216c230c6731bba1bf7dd8bb2e66695b4999953762562143d0be764ed944806",
+    "after": "0687dddb93eeef1e4d311cb24bef6270bfec3afd9a17f9ef68c64b860b41ef9e"
+  },
+  "apps/mobile/src/app/index.tsx": {
+    "before": "7f8839b1ceaada72ff3e27acde11f85473f3e7d86c69c7612de6154ed368c4a1",
+    "after": "9ddd7b9eb484bbf60add0244fe90319ff1182f02c6fab8fdf7ac621cba1002a0"
+  },
+  "apps/mobile/src/components/ui.tsx": {
+    "before": "3bf9f7d51305f8472bb0f87a9dd71224f4aaccb48567f3bb3832987604bc59fe",
+    "after": "21bf299f76a98b2bf2ff3272f9d1d90320e59498881d6f421b0ee911c44aa6b6"
+  }
+}
