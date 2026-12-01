@@ -1,5 +1,6 @@
 package com.travelai.backend.booking;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.crypto.Cipher;
@@ -7,8 +8,6 @@ import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
@@ -21,16 +20,19 @@ public class BankDataCipher {
     private final byte[] encryptionKey;
     private final byte[] verifierKey;
     private final SecureRandom random = new SecureRandom();
-    public BankDataCipher(@Value("${travelai.bank-key:${travelai.message-key:}}") String encoded,
-                          @Value("${travelai.bank-key-file:${travelai.message-key-file:./.secrets/message.key}}") String file) {
+    @Autowired
+    public BankDataCipher(@Value("${travelai.bank-key:${travelai.message-key:}}") String encoded) {
         try {
-            String value = encoded.isBlank() && Files.isRegularFile(Path.of(file)) ? Files.readString(Path.of(file)).trim() : encoded;
+            String value = encoded == null ? "" : encoded.trim();
             byte[] root = Base64.getDecoder().decode(value);
             if (root.length != 32) throw new IllegalArgumentException("A 32-byte bank encryption key is required");
             encryptionKey = hmac(root, "travelai:bank:encryption:v1");
             verifierKey = hmac(root, "travelai:bank:verification:v1");
             Arrays.fill(root, (byte)0);
-        } catch (Exception error) { throw new IllegalStateException("Configure the original bank/message encryption key before starting", error); }
+        } catch (Exception error) { throw new IllegalStateException("Set TRAVELAI_MESSAGE_KEY (or TRAVELAI_BANK_KEY) to a 32-byte Base64 secret before starting", error); }
+    }
+    public BankDataCipher(String encoded, String ignoredLegacyFile) {
+        this(encoded);
     }
     private static byte[] hmac(byte[] key, String value) {
         try {

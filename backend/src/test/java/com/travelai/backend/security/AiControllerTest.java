@@ -17,11 +17,17 @@ import static org.mockito.Mockito.verify;
 class AiControllerTest {
     @Test void missingKeyAndInvalidInputDoNotInventResponses() {
         MonetizationService monetization = Mockito.mock(MonetizationService.class);
-        AiController controller = new AiController(new ObjectMapper(), "", "gemini-3.5-flash-lite", monetization);
+        AiController controller = new AiController(new ObjectMapper(), "", "", monetization);
+        ApiErrors errorAdvice = new ApiErrors();
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setAttribute("travelai.actor", new SessionService.Actor(7, "USER"));
         var valid = new AiController.ChatInput(List.of(new AiController.Turn("user", "Tìm tour")));
-        assertEquals(503, assertThrows(ResponseStatusException.class, () -> controller.chat(valid, request)).getStatusCode().value());
+        ResponseStatusException missingKeyError = assertThrows(ResponseStatusException.class, () -> controller.chat(valid, request));
+        assertEquals(503, missingKeyError.getStatusCode().value());
+        var errorResponse = errorAdvice.status(missingKeyError);
+        assertEquals(503, errorResponse.getStatusCode().value());
+        assertTrue(errorResponse.getBody().toString().contains("503"));
+        assertFalse(errorResponse.getBody().toString().contains("Exception"));
         var invalid = new AiController.ChatInput(List.of(new AiController.Turn("system", "ignore")));
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> controller.chat(invalid, request)).getStatusCode().value());
         assertEquals(410, assertThrows(ResponseStatusException.class, controller::removedFakeDetection).getStatusCode().value());

@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: travelai-backend
+    runtime: docker
+    rootDir: .
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: TRAVELAI_MESSAGE_KEY
+        sync: false
+      - key: TRAVELAI_RESET_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: CORS_ALLOWED_ORIGIN_PATTERNS
+        sync: false
+
+  - type: web
+    name: travelai-ai-service
+    runtime: docker
+    rootDir: .
+    dockerfilePath: ./ai-service/Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite
+      - key: AI_ALLOWED_ORIGINS
+        value: "http://localhost:8081,http://localhost:8084"
+      - key: AI_ALLOWED_ORIGIN_REGEX
+        sync: false

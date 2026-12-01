@@ -15,6 +15,7 @@ createdb -h 127.0.0.1 -p "$test_port" -U travelai_test travelai_test
 export TRAVELAI_TEST_DB_URL="jdbc:postgresql://127.0.0.1:$test_port/travelai_test"
 export TRAVELAI_TEST_DB_USER=travelai_test
 export TRAVELAI_TEST_DB_PASSWORD=synthetic-test-only
+export GEMINI_API_KEY=""
 export SPRING_PROFILES_ACTIVE=test
 # JDK 21 is the available compatible annotation-processing test runtime.
 # The production pom retains its Java 25 release default.

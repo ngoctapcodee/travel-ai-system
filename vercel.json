@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "framework": null,
+  "installCommand": "npm --prefix apps/mobile ci",
+  "buildCommand": "cd apps/mobile && npx expo export --platform web",
+  "outputDirectory": "apps/mobile/dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://travelai-backend.onrender.com/api/:path*"
+    },
+    {
+      "source": "/ai/:path*",
+      "destination": "https://travelai-ai-service.onrender.com/:path*"
+    },
+    {
+      "source": "/((?!api/|ai/|_expo/|images/|assets/|vendor/|HoiAn/|hoi-an-banner/|landing-pages/|favicon\\.ico).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

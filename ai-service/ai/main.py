@@ -5,6 +5,7 @@ import json
 import base64
 import logging
 import unicodedata
+from contextlib import asynccontextmanager
 from pathlib import Path
 from difflib import SequenceMatcher
 
@@ -15,10 +16,6 @@ import requests
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-from google.cloud import vision
-from google.cloud.vision_v1.services.image_annotator.transports import (
-    ImageAnnotatorRestTransport,
-)
 
 # ============================================================
 # CONFIG
@@ -35,23 +32,102 @@ MAX_IMAGE_SIZE = 10 * 1024 * 1024
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv(
-    "GEMINI_MODEL", "gemini-3.5-flash-lite"
-).strip()
+    "GEMINI_MODEL", "gemini-2.5-flash-lite"
+).strip() or "gemini-2.5-flash-lite"
 
 WIKIMEDIA_USER_AGENT = os.getenv(
     "WIKIMEDIA_USER_AGENT",
     "TravelAI/1.0 (educational image recognition)"
 )
 
-if not os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
-    key_file = BASE_DIR / "service-account.json"
-    if key_file.is_file():
-        os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = str(key_file)
+EMPTY_SIGNALS = {
+    "landmarks": [],
+    "entities": [],
+    "guesses": [],
+    "labels": [],
+    "objects": [],
+    "ocr": "",
+}
+
+vision_client = None
+_vision_initialized = False
+
+
+def init_vision_client(force: bool = False):
+    """Lazily initialize Google Cloud Vision only if env credentials are set and valid."""
+    global vision_client, _vision_initialized
+    if _vision_initialized and not force:
+        return vision_client
+    _vision_initialized = True
+
+    inline_json = os.getenv("GOOGLE_CREDENTIALS_JSON", "").strip()
+    creds_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+
+    if not inline_json and not creds_path:
+        vision_client = None
+        logger.warning(
+            "Google Cloud Vision disabled: neither GOOGLE_CREDENTIALS_JSON nor "
+            "GOOGLE_APPLICATION_CREDENTIALS is set. Skipping Vision tier."
+        )
+        return None
+
+    try:
+        from google.cloud import vision
+        from google.cloud.vision_v1.services.image_annotator.transports import (
+            ImageAnnotatorRestTransport,
+        )
+        from google.oauth2 import service_account
+
+        if inline_json:
+            info = json.loads(inline_json)
+            if not isinstance(info, dict):
+                raise ValueError("GOOGLE_CREDENTIALS_JSON must be a JSON object")
+            credentials = service_account.Credentials.from_service_account_info(info)
+        else:
+            cred_file = Path(creds_path)
+            if not cred_file.is_file():
+                raise FileNotFoundError("GOOGLE_APPLICATION_CREDENTIALS file does not exist")
+            credentials = service_account.Credentials.from_service_account_file(str(cred_file))
+
+        vision_client = vision.ImageAnnotatorClient(
+            transport=ImageAnnotatorRestTransport(credentials=credentials)
+        )
+        logger.info("Google Cloud Vision REST tier enabled")
+        return vision_client
+    except Exception as exc:
+        vision_client = None
+        source_name = (
+            "GOOGLE_CREDENTIALS_JSON" if inline_json else "GOOGLE_APPLICATION_CREDENTIALS"
+        )
+        logger.warning(
+            "Google Cloud Vision disabled: %s is missing or invalid (%s). Skipping Vision tier.",
+            source_name,
+            type(exc).__name__,
+        )
+        return None
+
+
+def get_vision_client():
+    if vision_client is not None:
+        return vision_client
+    if not _vision_initialized:
+        return init_vision_client()
+    return None
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_vision_client()
+    yield
+
 
 app = FastAPI(
     title="TravelAI Image Recognition",
-    version="7.4.0"
+    version="7.5.0",
+    lifespan=lifespan,
 )
+
+_allowed_origin_regex = os.getenv("AI_ALLOWED_ORIGIN_REGEX", "").strip() or None
 
 app.add_middleware(
     CORSMiddleware,
@@ -59,6 +135,7 @@ app.add_middleware(
         "AI_ALLOWED_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8081,http://127.0.0.1:8081,http://localhost:8084,http://127.0.0.1:8084"
     ).split(",") if origin.strip()],
+    allow_origin_regex=_allowed_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -68,15 +145,6 @@ http = requests.Session()
 http.headers.update({
     "User-Agent": WIKIMEDIA_USER_AGENT
 })
-
-try:
-    vision_client = vision.ImageAnnotatorClient(
-        transport=ImageAnnotatorRestTransport()
-    )
-    logger.info("Google Vision REST ready")
-except Exception:
-    logger.exception("Google Vision initialization failed")
-    vision_client = None
 
 
 # ============================================================
@@ -139,11 +207,14 @@ def parse_json_text(text):
 # ============================================================
 
 def analyze_google(content):
-    if vision_client is None:
+    client = get_vision_client()
+    if client is None:
         raise HTTPException(503, "Google Cloud Vision chưa được cấu hình trên server.")
 
     try:
-        response = vision_client.annotate_image({
+        from google.cloud import vision
+
+        response = client.annotate_image({
             "image": vision.Image(content=content),
             "features": [
                 {
@@ -328,13 +399,18 @@ def build_candidates(signals):
 # GEMINI MULTIMODAL ANALYSIS
 # ============================================================
 
-def analyze_gemini(content, mime, signals):
+def analyze_gemini(content, mime, signals=None):
     global gemini_blocked, gemini_last_error
-    # Gemini is deliberately disabled: this service does not require paid credits.
-    return None
-    if not GEMINI_API_KEY or gemini_blocked:
+    api_key = (GEMINI_API_KEY or os.getenv("GEMINI_API_KEY", "")).strip()
+    model_name = (GEMINI_MODEL or os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")).strip() or "gemini-2.5-flash-lite"
+    if not api_key or gemini_blocked:
         return None
 
+    signals = signals or EMPTY_SIGNALS
+    has_signals = any(
+        bool(signals.get(k))
+        for k in ("landmarks", "entities", "guesses", "labels", "objects", "ocr")
+    )
     evidence = {
         "landmarks": signals["landmarks"][:5],
         "webEntities": signals["entities"][:8],
@@ -344,30 +420,33 @@ def analyze_gemini(content, mime, signals):
         "ocr": signals["ocr"][:400]
     }
 
+    evidence_note = (
+        "\nDỮ LIỆU PHỤ TRỢ:\n" + json.dumps(evidence, ensure_ascii=False)
+        if has_signals
+        else ""
+    )
+
     prompt = """
 Bạn là hệ thống phân tích hình ảnh TravelAI.
 
-Hãy QUAN SÁT TRỰC TIẾP ảnh đính kèm và sử dụng
-thông tin Google Vision bên dưới như bằng chứng phụ.
+Hãy QUAN SÁT TRỰC TIẾP ảnh đính kèm để nhận diện chính xác địa danh hoặc nội dung hình ảnh.
 
 QUY TẮC:
 1. Tất cả câu mô tả, giải thích phải bằng TIẾNG VIỆT.
 2. Nhận diện linh hoạt mọi loại ảnh: địa danh,
    món ăn, động vật, trang phục, đồ vật, cảnh vật...
 3. Không dùng danh sách tên địa danh cố định.
-4. Web Entities chỉ là gợi ý, không phải sự thật.
-5. Nếu không chắc tên địa danh cụ thể, để
+4. Nếu không chắc tên địa danh cụ thể, để
    exactName = null và mô tả cảnh thực sự thấy.
-6. Không tự bịa vị trí, lịch sử, nguồn gốc,
+5. Không tự bịa vị trí, lịch sử, nguồn gốc,
    nguyên liệu hoặc thông tin không thể xác minh.
-7. Nếu ảnh có nhiều đối tượng, mô tả đối tượng chính
+6. Nếu ảnh có nhiều đối tượng, mô tả đối tượng chính
    và các chi tiết quan trọng.
-8. Nếu chỉ nhận ra loại đối tượng, vẫn trả displayName
+7. Nếu chỉ nhận ra loại đối tượng, vẫn trả displayName
    bằng tiếng Việt.
-9. Nếu là tên riêng đã biết chắc, có thể giữ tên
-   quốc tế trong exactName; displayName ưu tiên
-   tên tiếng Việt thông dụng nếu biết.
-10. Trả về JSON hợp lệ, không markdown.
+8. Nếu là tên riêng đã biết chắc, điền exactName và ưu tiên
+   displayName bằng tiếng Việt thông dụng (ví dụ: Cầu Vàng, Vịnh Hạ Long, Chợ Bến Thành).
+9. Trả về JSON hợp lệ, không markdown.
 
 CẤU TRÚC JSON:
 {
@@ -396,14 +475,12 @@ searchQuery chỉ điền khi có tên riêng đủ rõ để
 tìm Wikipedia. Nếu không chắc, đặt null.
 
 locationHint là địa phương/quốc gia được hỗ trợ
-bởi bằng chứng, không được đoán từ IP người dùng.
-
-DỮ LIỆU GOOGLE VISION:
-""" + json.dumps(evidence, ensure_ascii=False)
+bởi bằng chứng hình ảnh, không được đoán từ IP người dùng.
+""" + evidence_note
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/"
-        f"models/{GEMINI_MODEL}:generateContent"
+        f"models/{model_name}:generateContent"
     )
 
     payload = {
@@ -432,11 +509,11 @@ DỮ LIỆU GOOGLE VISION:
         response = requests.post(
             url,
             headers={
-                "x-goog-api-key": GEMINI_API_KEY,
+                "x-goog-api-key": api_key,
                 "Content-Type": "application/json"
             },
             json=payload,
-            timeout=60
+            timeout=30
         )
         if not response.ok:
             error_text = response.text[:1400]
@@ -944,17 +1021,48 @@ def available_samples():
     return items
 
 
+def _match_catalog_landmark(*names):
+    for candidate_name in names:
+        norm = normalize(candidate_name)
+        if not norm:
+            continue
+        for row in LANDMARKS.values():
+            known = {
+                normalize(row["name"]),
+                normalize(row.get("wikipediaTitle")),
+                *(normalize(alias) for alias in row.get("aliases", [])),
+            }
+            if norm in known:
+                return row
+    return None
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "ok",
+        "version": "7.5.0",
+        "pipelineOrder": ["onnx", "gemini", "google_vision"],
+        "onnxAvailable": landmark_model.status()["available"],
+        "geminiConfigured": bool((GEMINI_API_KEY or os.getenv("GEMINI_API_KEY", "")).strip()),
+        "googleVisionConfigured": get_vision_client() is not None,
+    }
+
+
 @app.get("/")
 def home(request: Request = None):
     if request is not None and "text/html" in request.headers.get("accept", ""):
         return HTMLResponse(content=LANDMARK_UI_HTML)
+    active_gemini_key = (GEMINI_API_KEY or os.getenv("GEMINI_API_KEY", "")).strip()
+    active_gemini_model = (GEMINI_MODEL or os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")).strip()
     return {
         "message": "TravelAI AI Service Running",
-        "version": "7.4.0",
-        "googleVisionConfigured": vision_client is not None,
-        "geminiConfigured": bool(GEMINI_API_KEY),
+        "version": "7.5.0",
+        "pipelineOrder": ["onnx", "gemini", "google_vision"],
+        "googleVisionConfigured": get_vision_client() is not None,
+        "geminiConfigured": bool(active_gemini_key),
         "geminiBlocked": gemini_blocked,
-        "geminiModel": GEMINI_MODEL,
+        "geminiModel": active_gemini_model,
         "geminiLastError": gemini_last_error,
         "transport": "REST",
         "databaseRequired": False,
@@ -984,7 +1092,7 @@ def get_sample_image(filename: str):
 def detect(file: UploadFile = File(...), consent: bool = Form(False)):
     try:
         if not consent:
-            raise HTTPException(400, "Cần đồng ý gửi ảnh không chứa dữ liệu cá nhân đến Google Cloud Vision.")
+            raise HTTPException(400, "Cần đồng ý điều khoản xử lý hình ảnh trước khi nhận diện.")
         content = file.file.read(MAX_IMAGE_SIZE + 1)
 
         if not content:
@@ -1006,6 +1114,14 @@ def detect(file: UploadFile = File(...), consent: bool = Form(False)):
                 detail="Chỉ hỗ trợ JPEG, PNG và WEBP."
             )
 
+        active_gemini_key = (GEMINI_API_KEY or os.getenv("GEMINI_API_KEY", "")).strip()
+        gemini_enabled = bool(active_gemini_key and not gemini_blocked)
+        vision_enabled = get_vision_client() is not None
+        local_model_available = landmark_model.status()["available"]
+
+        # ------------------------------------------------------------
+        # TIER 1: Local ONNX EfficientNetV2-S
+        # ------------------------------------------------------------
         try:
             local = landmark_model.predict(content)
         except ValueError:
@@ -1013,185 +1129,250 @@ def detect(file: UploadFile = File(...), consent: bool = Form(False)):
         except Exception:
             logger.exception("Local inference failed")
             local = None
-        cloud_error = None
-        try:
-            signals = analyze_google(content)
-        except HTTPException as error:
-            cloud_error = error
-            if not local or not local["accepted"]:
-                raise
-            signals = dict(landmarks=[], entities=[], guesses=[], labels=[], objects=[], ocr="")
-        candidates = build_candidates(signals)
 
-        analysis = None  # Gemini disabled: prepaid credits depleted
-
-        used_gemini = analysis is not None
-
-        if analysis is None:
-            analysis = fallback_analysis(signals)
-
-        local_used = False
         if local and local["accepted"]:
             row = LANDMARKS[local["code"]]
-            generic = {'ha noi', 'da nang', 'sai gon', 'quan 1', 'song hong', 'song han', 'ho tay', 'nha nguyen', 'thoi ly', 'viet nam', 'quang nam', 'hue'}
-            aliases = {normalize(row['name']), normalize(row['wikipediaTitle'])}
-            aliases.update(normalize(a) for a in row['aliases'] if normalize(a) not in generic)
-            aliases = {a for a in aliases if len(a.split()) >= 2}
-            def aliases_match(label):
-                return normalize(label) in aliases
-            strong = [item for item in signals['landmarks'] if item['score'] >= .75]
-            landmark_agrees = any(aliases_match(item['name']) for item in strong)
-            ocr = ' ' + normalize(signals.get('ocr', '')) + ' '
-            ocr_agrees = any(' ' + alias + ' ' in ocr for alias in aliases)
-            cloud_name = analysis.get('exactName')
-            # An unrelated strong cloud landmark or named cloud result vetoes the closed-set model.
-            cloud_conflicts = ((cloud_name and not aliases_match(cloud_name)) or
-                any(not aliases_match(item['name']) for item in strong))
-            if not cloud_conflicts and (landmark_agrees or ocr_agrees):
-                local_used = True
-                analysis = dict(exactName=row['name'], displayName=row['name'], category='place',
-                    recognitionStatus='identified', description=row['description'], searchQuery=None,
-                    locationHint=row['province'], reason='Model và tín hiệu Google Vision hoặc chữ trong ảnh cùng phù hợp với địa danh này.')
-            elif ocr_agrees and not cloud_name:
-                local_used = True
-                analysis = dict(exactName=row['name'], displayName=row['name'], category='place',
-                    recognitionStatus='predicted', description=row['description'], searchQuery=None,
-                    locationHint=row['province'], reason='Model và chữ trong ảnh gợi ý địa danh này, nhưng Google Vision trả thêm địa danh khác; cần kiểm tra lại.')
-            elif cloud_error is not None:
-                local_used = True
-                analysis = dict(exactName=row['name'], displayName=row['name'], category='place',
-                    recognitionStatus='predicted', description=row['description'], searchQuery=None,
-                    locationHint=row['province'], reason='Model dự đoán; Google Vision hiện không khả dụng để đối chiếu.')
+            description = row["description"]
+            coordinates = {
+                "latitude": row["latitude"],
+                "longitude": row["longitude"],
+            }
+            logger.info("Recognition completed via tier=onnx: code=%s", row["code"])
+            return {
+                "success": True,
+                "tier": "onnx",
+                "engine": "onnx",
+                "source": "trained_model",
+                "location": row["name"],
+                "name": row["name"],
+                "displayName": row["name"],
+                "category": "place",
+                "description": description,
+                "imageSummary": description,
+                "recognitionStatus": "identified",
+                "isPrediction": False,
+                "reason": "Nhận diện trực tiếp bằng mô hình ONNX EfficientNetV2-S nội bộ.",
+                "landmarkCode": row["code"],
+                "province": row["province"],
+                "coordinates": coordinates,
+                "knowledgeSource": None,
+                "knowledgeUrl": None,
+                "knowledgeTitle": None,
+                "informationSource": None,
+                "city": None,
+                "country": "Việt Nam",
+                "placeId": None,
+                "imageUrl": None,
+                "inDatabase": True,
+                "confidence": local["confidence"],
+                "confidenceType": "model_softmax",
+                "modelCandidates": local["candidates"],
+                "googleDetected": None,
+                "ocrText": "",
+                "labels": [],
+                "objects": [],
+                "objectBounds": [],
+                "candidates": [],
+                "sceneRecognized": True,
+                "exactNameRecognized": True,
+                "message": "Đã nhận diện địa danh bằng mô hình ONNX nội bộ.",
+                "localModelAvailable": True,
+                "cloudAvailable": bool(gemini_enabled or vision_enabled),
+            }
 
-        name = analysis["exactName"]
-        display_name = analysis["displayName"]
-        category = analysis["category"]
-        status = analysis["recognitionStatus"]
+        # ------------------------------------------------------------
+        # TIER 2: Gemini Vision (GEMINI_API_KEY)
+        # ------------------------------------------------------------
+        gemini_attempted = False
+        if gemini_enabled:
+            gemini_attempted = True
+            analysis = analyze_gemini(content, mime, EMPTY_SIGNALS)
+            if analysis is not None:
+                name = analysis["exactName"]
+                display_name = analysis["displayName"]
+                category = analysis["category"]
+                status = analysis["recognitionStatus"]
+                wiki = None
+                if name and analysis["searchQuery"] and category in ("place", "nature"):
+                    wiki = wikipedia_lookup(
+                        query=analysis["searchQuery"],
+                        category=category,
+                        location_hint=analysis["locationHint"],
+                    )
+                description = analysis["description"]
+                if wiki and wiki["language"] == "vi":
+                    description += " Thông tin tham khảo từ Wikipedia: " + wiki["description"][:650]
 
-        # Only search for an explicitly identified
-        # entity, never for generic image labels.
-        wiki = None
+                matched = _match_catalog_landmark(name, display_name)
+                landmark_code = None
+                province = None
+                coordinates = None
+                if matched and status == "identified":
+                    landmark_code = matched["code"]
+                    province = matched["province"]
+                    coordinates = {
+                        "latitude": matched["latitude"],
+                        "longitude": matched["longitude"],
+                    }
+                elif matched and status == "predicted":
+                    province = matched["province"]
 
-        if name and analysis["searchQuery"] and category in ("place", "nature"):
-            wiki = wikipedia_lookup(
-                query=analysis["searchQuery"],
-                category=category,
-                location_hint=analysis["locationHint"]
+                logger.info("Recognition completed via tier=gemini: status=%s", status)
+                return {
+                    "success": True,
+                    "tier": "gemini",
+                    "engine": "gemini",
+                    "source": "gemini",
+                    "location": display_name,
+                    "name": name,
+                    "displayName": display_name,
+                    "category": category,
+                    "description": description,
+                    "imageSummary": description,
+                    "recognitionStatus": status,
+                    "isPrediction": status == "predicted",
+                    "reason": analysis["reason"],
+                    "landmarkCode": landmark_code,
+                    "province": province,
+                    "coordinates": coordinates,
+                    "knowledgeSource": "Wikipedia" if wiki else None,
+                    "knowledgeUrl": wiki["url"] if wiki else None,
+                    "knowledgeTitle": wiki["title"] if wiki else None,
+                    "informationSource": wiki,
+                    "city": None,
+                    "country": None,
+                    "placeId": None,
+                    "imageUrl": None,
+                    "inDatabase": bool(landmark_code),
+                    "confidence": local["confidence"] if local else None,
+                    "confidenceType": "unavailable",
+                    "modelCandidates": local["candidates"] if local else [],
+                    "googleDetected": None,
+                    "ocrText": "",
+                    "labels": [],
+                    "objects": [],
+                    "objectBounds": [],
+                    "candidates": [],
+                    "sceneRecognized": True,
+                    "exactNameRecognized": bool(name),
+                    "message": "Đã phân tích ảnh bằng Gemini Vision.",
+                    "localModelAvailable": local_model_available,
+                    "cloudAvailable": True,
+                }
+
+        # ------------------------------------------------------------
+        # TIER 3: Google Cloud Vision (only if configured)
+        # ------------------------------------------------------------
+        if vision_enabled:
+            signals = analyze_google(content)
+            candidates = build_candidates(signals)
+            analysis = fallback_analysis(signals)
+
+            name = analysis["exactName"]
+            display_name = analysis["displayName"]
+            category = analysis["category"]
+            status = analysis["recognitionStatus"]
+
+            wiki = None
+            if name and analysis["searchQuery"] and category in ("place", "nature"):
+                wiki = wikipedia_lookup(
+                    query=analysis["searchQuery"],
+                    category=category,
+                    location_hint=analysis["locationHint"],
+                )
+            if wiki:
+                vi_title = wikipedia_vietnamese_title(wiki)
+                if vi_title:
+                    display_name = vi_title
+                    analysis["displayName"] = vi_title
+
+            description = analysis["description"]
+            if wiki and wiki["language"] == "vi":
+                description += " Thông tin tham khảo từ Wikipedia: " + wiki["description"][:650]
+
+            coordinates = None
+            if name:
+                for landmark in signals["landmarks"]:
+                    if similarity(name, landmark["name"]) >= 0.85:
+                        coordinates = landmark["coordinates"]
+                        break
+
+            has_scene = bool(
+                signals["labels"]
+                or signals["objects"]
+                or signals["entities"]
+                or signals["landmarks"]
+            )
+            matched = _match_catalog_landmark(name, display_name)
+            landmark_code = None
+            province = None
+            if matched and status == "identified":
+                landmark_code = matched["code"]
+                province = matched["province"]
+                coordinates = {
+                    "latitude": matched["latitude"],
+                    "longitude": matched["longitude"],
+                }
+
+            logger.info("Recognition completed via tier=google_vision: status=%s", status)
+            return {
+                "success": has_scene,
+                "tier": "google_vision",
+                "engine": "google_vision",
+                "source": "google_vision_fallback",
+                "location": display_name,
+                "name": name,
+                "displayName": display_name,
+                "category": category,
+                "description": description,
+                "imageSummary": description,
+                "recognitionStatus": status,
+                "isPrediction": status == "predicted",
+                "reason": analysis["reason"],
+                "landmarkCode": landmark_code,
+                "province": province,
+                "coordinates": coordinates,
+                "knowledgeSource": "Wikipedia" if wiki else None,
+                "knowledgeUrl": wiki["url"] if wiki else None,
+                "knowledgeTitle": wiki["title"] if wiki else None,
+                "informationSource": wiki,
+                "city": None,
+                "country": None,
+                "placeId": None,
+                "imageUrl": None,
+                "inDatabase": bool(landmark_code),
+                "confidence": None,
+                "confidenceType": "unavailable",
+                "modelCandidates": local["candidates"] if local else [],
+                "googleDetected": (
+                    signals["entities"][0]["name"]
+                    if signals["entities"] else None
+                ),
+                "ocrText": signals["ocr"],
+                "labels": [item["name"] for item in signals["labels"]],
+                "objects": [item["name"] for item in signals["objects"]],
+                "objectBounds": [
+                    {"name": item["name"], "score": item["score"], "vertices": item.get("bounds", [])}
+                    for item in signals["objects"] if item.get("bounds")
+                ],
+                "candidates": candidates,
+                "sceneRecognized": has_scene,
+                "exactNameRecognized": bool(name),
+                "message": "Đã phân tích ảnh bằng Google Cloud Vision.",
+                "localModelAvailable": local_model_available,
+                "cloudAvailable": True,
+            }
+
+        if gemini_attempted:
+            raise HTTPException(
+                502,
+                "Gemini Vision không xử lý được yêu cầu nhận diện ảnh. Kiểm tra GEMINI_API_KEY và hạn mức.",
             )
 
-        # A verified Wikipedia article may supply the localized proper name.
-        if wiki and not used_gemini:
-            vi_title = wikipedia_vietnamese_title(wiki)
-            if vi_title:
-                display_name = vi_title
-                analysis["displayName"] = vi_title
-
-        # Add Vietnamese Wikipedia context when available; never copy
-        # English extracts into the user-facing Vietnamese description.
-        # The description from fallback stays conservative.
-        # The Vietnamese Gemini description is
-        # always the primary user-facing description.
-        # English Wikipedia extracts are not copied
-        # directly into the description field.
-        description = analysis["description"]
-        if wiki and wiki["language"] == "vi":
-            description += " Thông tin tham khảo từ Wikipedia: " + wiki["description"][:650]
-
-        coordinates = None
-
-        if name:
-            for landmark in signals["landmarks"]:
-                if similarity(
-                    name, landmark["name"]
-                ) >= 0.85:
-                    coordinates = landmark["coordinates"]
-                    break
-
-        result = {
-            "success": bool(signals["labels"] or signals["objects"] or signals["entities"] or signals["landmarks"] or used_gemini),
-            "location": display_name,
-            "name": name,
-            "displayName": display_name,
-            "category": category,
-            "description": description,
-            "recognitionStatus": status,
-            "isPrediction": status == "predicted",
-            "reason": analysis["reason"],
-            "source": (
-                "gemini+google_vision"
-                if used_gemini
-                else "google_vision_fallback"
-            ),
-            "knowledgeSource": (
-                "Wikipedia" if wiki else None
-            ),
-            "knowledgeUrl": (
-                wiki["url"] if wiki else None
-            ),
-            "knowledgeTitle": (
-                wiki["title"] if wiki else None
-            ),
-            "informationSource": wiki,
-            "coordinates": coordinates,
-            "city": None,
-            "country": None,
-            "placeId": None,
-            "imageUrl": None,
-            "inDatabase": False,
-            "confidence": None,
-            "confidenceType": "unavailable",
-            "googleDetected": (
-                signals["entities"][0]["name"]
-                if signals["entities"] else None
-            ),
-            "ocrText": signals["ocr"],
-            "labels": [
-                item["name"]
-                for item in signals["labels"]
-            ],
-            "objects": [
-                item["name"]
-                for item in signals["objects"]
-            ],
-            "objectBounds": [
-                {"name": item["name"], "score": item["score"], "vertices": item.get("bounds", [])}
-                for item in signals["objects"] if item.get("bounds")
-            ],
-            "candidates": candidates,
-            "imageSummary": description,
-            "sceneRecognized": bool(signals["labels"] or signals["objects"] or signals["entities"] or signals["landmarks"] or used_gemini),
-            "exactNameRecognized": bool(name),
-            "message": (
-                "Đã phân tích ảnh"
-                if used_gemini
-                else "Đang sử dụng chế độ dự phòng"
-            ),
-            "engine": (
-                "google_vision+gemini"
-                if used_gemini
-                else "google_vision"
-            )
-        }
-
-        matched = next((row for row in LANDMARKS.values()
-                        if name and normalize(name) in {normalize(row['name']), *(normalize(a) for a in row['aliases'])}), None)
-        using_local = bool(local_used and local and matched and matched['code'] == local['code'])
-        if matched and status == "identified":
-            result.update(landmarkCode=matched['code'], province=matched['province'],
-                coordinates={'latitude': matched['latitude'], 'longitude': matched['longitude']})
-        else:
-            result.update(landmarkCode=None, province=None)
-        if using_local:
-            result.update(success=True, sceneRecognized=True, exactNameRecognized=True,
-                confidence=local['confidence'], confidenceType='model_softmax',
-                engine='onnx+google_vision' if cloud_error is None else 'onnx',
-                source='trained_model', modelCandidates=local['candidates'],
-                message='Đã chạy model địa danh; thông tin dịch vụ do backend cung cấp.')
-        result['localModelAvailable'] = landmark_model.status()['available']
-        result['cloudAvailable'] = cloud_error is None
-        logger.info("Recognition completed: status=%s", status)
-
-        return result
+        raise HTTPException(
+            503,
+            "Chưa cấu hình dịch vụ nhận diện đám mây (GEMINI_API_KEY hoặc Google Vision) cho ảnh ngoài tập mô hình ONNX nội bộ.",
+        )
 
     finally:
         file.file.close()

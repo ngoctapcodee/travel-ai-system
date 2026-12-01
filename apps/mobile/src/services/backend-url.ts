@@ -26,6 +26,13 @@ function localHost(host: string) {
 export function resolveBackendUrl(address: BackendAddress) {
   const configured = address.configured?.trim();
   if (configured) {
+    if (configured.startsWith("/") && !configured.startsWith("//")) {
+      if (!address.webOrigin) throw configurationError();
+      const originUrl = new URL(address.webOrigin);
+      if (!["http:", "https:"].includes(originUrl.protocol) || originUrl.username || originUrl.password)
+        throw configurationError();
+      return `${originUrl.origin}${configured.replace(/\/+$/, "")}`;
+    }
     const url = new URL(configured);
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password)
       throw configurationError();

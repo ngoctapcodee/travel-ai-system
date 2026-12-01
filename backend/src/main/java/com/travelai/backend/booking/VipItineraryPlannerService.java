@@ -60,7 +60,7 @@ public class VipItineraryPlannerService {
         this.clock = clock;
         this.json = json == null ? new ObjectMapper() : json;
         this.geminiKey = geminiKey == null ? "" : geminiKey.trim();
-        this.geminiModel = (geminiModel == null || geminiModel.isBlank()) ? "gemini-3.5-flash-lite" : geminiModel.trim();
+        this.geminiModel = (geminiModel == null || geminiModel.isBlank()) ? "gemini-2.5-flash-lite" : geminiModel.trim();
         String base = (geminiBaseUrl == null || geminiBaseUrl.isBlank())
                 ? "https://generativelanguage.googleapis.com"
                 : geminiBaseUrl.trim();
@@ -73,7 +73,7 @@ public class VipItineraryPlannerService {
             Clock clock,
             ObjectMapper json,
             @Value("${GEMINI_API_KEY:}") String geminiKey,
-            @Value("${GEMINI_MODEL:gemini-3.5-flash-lite}") String geminiModel
+            @Value("${GEMINI_MODEL:gemini-2.5-flash-lite}") String geminiModel
     ) {
         this(monetizationService, clock, json, geminiKey, geminiModel, "https://generativelanguage.googleapis.com");
     }

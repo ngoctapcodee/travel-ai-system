@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 
 export interface RecognitionResult {
   success: boolean;
+  tier?: "onnx" | "gemini" | "google_vision" | string;
   landmarkCode?: string | null;
   province?: string | null;
   confidence?: number | null;
@@ -27,9 +28,28 @@ export interface RecognitionResult {
 
 export function recognitionApiUrl() {
   const configured = process.env.EXPO_PUBLIC_AI_API_URL?.trim();
-  if (configured) return configured.replace(/\/$/, "");
-  if (Platform.OS === "web")
-    return `${window.location.protocol}//${window.location.hostname}:8000`;
+  if (configured) {
+    if (
+      configured.startsWith("/") &&
+      !configured.startsWith("//") &&
+      Platform.OS === "web" &&
+      typeof window !== "undefined"
+    ) {
+      return `${window.location.origin}${configured.replace(/\/+$/, "")}`;
+    }
+    return configured.replace(/\/+$/, "");
+  }
+  if (Platform.OS === "web") {
+    const { protocol, hostname, origin } = window.location;
+    if (
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname.endsWith(".local")
+    ) {
+      return `${protocol}//${hostname}:8000`;
+    }
+    return `${origin}/ai`;
+  }
   const hostUri = Constants.expoConfig?.hostUri;
   if (hostUri) return `http://${new URL(`http://${hostUri}`).hostname}:8000`;
   throw new Error(

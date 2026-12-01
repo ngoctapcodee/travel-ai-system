@@ -21,3 +21,16 @@ test('remote HTTPS web cannot accidentally send credentials to a guessed port', 
 test('a public hostname beginning with a private-looking number is not a LAN address', () => {
   assert.throws(() => resolveBackendUrl({ expoHost: '10.example.com:8084' }), /EXPO_PUBLIC_API_URL/);
 });
+
+test('relative /api proxy path resolves against HTTPS webOrigin on Vercel', () => {
+  assert.equal(
+    resolveBackendUrl({ configured: '/api/', webOrigin: 'https://travel-ai.vercel.app' }),
+    'https://travel-ai.vercel.app/api',
+  );
+});
+
+test('protocol-relative // URLs are rejected for relative proxy paths', () => {
+  assert.throws(
+    () => resolveBackendUrl({ configured: '//evil.example.com/api', webOrigin: 'https://travel-ai.vercel.app' }),
+  );
+});

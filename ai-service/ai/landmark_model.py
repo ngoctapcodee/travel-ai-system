@@ -53,14 +53,19 @@ class LandmarkModel:
             try:
                 if not MODEL_PATH.is_file() or not CLASSES_PATH.is_file():
                     raise ValueError('model_or_classes_missing')
-                if hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest() != EXPECTED_SHA256:
+                file_hash = hashlib.sha256()
+                with MODEL_PATH.open('rb') as model_file:
+                    for chunk in iter(lambda: model_file.read(1024 * 1024), b''):
+                        file_hash.update(chunk)
+                if file_hash.hexdigest() != EXPECTED_SHA256:
                     raise ValueError('model_checksum_mismatch')
                 classes = json.loads(CLASSES_PATH.read_text())
                 if set(classes) != {str(i) for i in range(len(classes))} or set(classes.values()) != set(LANDMARKS):
                     raise ValueError('class_mapping_mismatch')
                 import onnxruntime as ort
                 options = ort.SessionOptions()
-                options.intra_op_num_threads = 2
+                options.intra_op_num_threads = 1
+                options.inter_op_num_threads = 1
                 session = ort.InferenceSession(str(MODEL_PATH), sess_options=options, providers=['CPUExecutionProvider'])
                 if session.get_outputs()[0].shape[-1] != len(classes):
                     raise ValueError('output_class_count_mismatch')

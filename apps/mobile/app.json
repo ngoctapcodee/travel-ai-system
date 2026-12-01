@@ -20,7 +20,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -41,7 +41,6 @@
           "microphonePermission": "Cho phép TravelAI sử dụng micro khi bạn ghi âm tin nhắn."
         }
       ],
-      "expo-secure-store",
       "expo-secure-store",
       [
         "expo-camera",

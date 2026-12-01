@@ -248,11 +248,16 @@ LANDMARK_UI_HTML = """<!DOCTYPE html>
         if (!res.ok) throw new Error('status ' + res.status);
         const info = await res.json();
         const onnxReady = Boolean(info && info.localLandmarkModel && info.localLandmarkModel.available);
+        const geminiReady = Boolean(info && info.geminiConfigured && !info.geminiBlocked);
         const visionReady = Boolean(info && info.googleVisionConfigured);
         if (onnxReady) {
           badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
           label.textContent = 'ONNX Model Ready';
+        } else if (geminiReady) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-300 border border-sky-500/20';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse';
+          label.textContent = 'Gemini Vision Ready';
         } else if (visionReady) {
           badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-300 border border-sky-500/20';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse';

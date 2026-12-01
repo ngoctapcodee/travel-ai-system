@@ -39,7 +39,7 @@ public class AiController {
                         String geminiBaseUrl) {
         this.json = json;
         this.key = key == null ? "" : key.trim();
-        this.model = model == null ? "" : model.trim();
+        this.model = (model == null || model.isBlank()) ? "gemini-2.5-flash-lite" : model.trim();
         this.monetization = monetization;
         String base = (geminiBaseUrl == null || geminiBaseUrl.isBlank())
                 ? "https://generativelanguage.googleapis.com"
@@ -48,7 +48,7 @@ public class AiController {
     }
     @org.springframework.beans.factory.annotation.Autowired
     public AiController(@Value("${GEMINI_API_KEY:}") String key,
-                        @Value("${GEMINI_MODEL:gemini-3.5-flash-lite}") String model,
+                        @Value("${GEMINI_MODEL:gemini-2.5-flash-lite}") String model,
                         ObjectMapper json,
                         @org.springframework.beans.factory.annotation.Autowired(required = false) com.travelai.backend.booking.MonetizationService monetization) {
         this(json, key, model, monetization, "https://generativelanguage.googleapis.com");
